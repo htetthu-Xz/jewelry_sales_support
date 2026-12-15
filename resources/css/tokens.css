@@ -1,0 +1,13 @@
+:root {
+    --canvas:#f3f0e9;
+    --surface:#fffefa;
+    --surface-2:#f8f6f1;
+    --ink:#292925;
+    --muted:#74736c;
+    --line:#e6e1d7;
+    --bronze:#8a6543;
+    --bronze-dark:#725235;
+    --error:#a33c35;
+    --focus:#bb7d42;
+    --shadow:0 18px 48px #372b1c12;
+}

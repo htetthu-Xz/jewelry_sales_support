@@ -1,6 +1,6 @@
 # Jewelry Development Status
 
-**Current status, 2026-12-15 (Myanmar time).** XZ authorized Stage 3 for Laravel authentication and authorization consolidation after closing Stage 2. Feature development is suspended. Stage 4 onward, full browser admin acceptance and independent technical review remain paused.
+**Current status, 2026-12-15 (Myanmar time).** XZ authorized Stage 4 frontend recovery after Stage 3. Feature development is suspended. Stage 5, full browser admin acceptance and independent technical review remain paused.
 
 ## Local recovery baseline
 
@@ -39,15 +39,23 @@ Apache recorded the reported HTTP 419 responses. A fresh Laragon sign-in page re
 - `php artisan test` passed 6 tests and 87 assertions, including 5 authentication feature tests and 1 existing scaffold test. The feature tests covered guest redirects, invalid input, non-admin rejection and dashboard denial, throttling, admin sign-in with session rotation, admin dashboard access, revocation across requests, and sign-out with session invalidation and CSRF token regeneration. PHP syntax and route checks passed.
 - The local Laragon hostname resolved to loopback and the vhost pointed to Laravel's public directory. The Codex in-app browser transport closed before the smoke checks, so the Stage 3 guest redirect and invalid sign-in were verified through feature tests only. Those tests do not exercise real browser cookie or request-forgery behavior. Full authenticated browser verification and independent review remain pending.
 
-## Later: inventory identity and gold-rate history
-
 ### Stage 4 extraction
 
 XZ authorized Stage 4 frontend recovery. The Vue root coordinates screen and locale, with separate sign-in and dashboard pages, an admin layout, and password, language and account components. The native form paths and CSRF contract are preserved. The incremental Vite build passed. Live verification follows after localization and styling. Stage 5 and independent review remain paused.
 
 ### Stage 4 localization
 
-English and Myanmar now use 27 matching keys, including the navigation accessible label. A source check confirmed all keys are used and all referenced keys exist in both dictionaries. The incremental Vite build passed. Only the language preference is persisted. Storage denial falls back to in-memory switching.
+English and Myanmar now use 26 matching keys, including the navigation accessible label. A source check confirmed all keys are used and all referenced keys exist in both dictionaries. The incremental Vite build passed. Only the language preference is persisted. Storage denial falls back to in-memory switching.
+
+### Stage 4 styling and live evidence
+
+CSS now has readable token, base, sign-in, admin-layout and responsive files. Removed preview selectors were confirmed absent from application templates. All retained declaration values matched the baseline. The final Vite build passed. Backend, Blade, entry point, dependency manifests and the accepted reference artifact matched Stage 3.
+
+The Codex in-app browser displayed the actual Laragon sign-in in English and Myanmar at 1440 × 900 and 390 × 844. Screenshots retained the warm light, charcoal and bronze treatment. Phone width had no horizontal overflow. A native invalid submission returned the friendly error, which switched languages. Keyboard Tab produced visible focus, and the visibility button references its controlled input.
+
+The phone screenshot visibly matched the exact synthetic email and visible password after Show and a language change. Both fields remained populated after Hide and further language changes. Programmatic equality checks returned redacted results, so exact hidden-password equality across every transition remains unverified. No synthetic input was added to source or storage. PasswordField retains one input element and switches only its type. No authenticated dashboard was available for this review, so the extracted live dashboard and account menu remain unverified. The static reference supplies design evidence only.
+
+## Later: inventory identity and gold-rate history
 
 Not started. Confirm task scope before implementation. Check applicable rules in [AGENTS.md](../AGENTS.md), [requirements.md](requirements.md), and [decisions.md](decisions.md).
 

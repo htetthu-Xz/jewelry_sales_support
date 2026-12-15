@@ -1,0 +1,145 @@
+@media(max-width:760px) {
+    .toolbar {
+        padding:10px 15px;
+    }
+
+    .stage {
+        padding:10px 14px 28px;
+        min-height:calc(100vh - 86px);
+    }
+
+    .signin-wrap {
+        grid-template-columns:1fr;
+        min-height:0;
+        border-radius:12px;
+    }
+
+    .intro {
+        padding:23px 24px 20px;
+        border-right:0;
+        border-bottom:1px solid var(--line);
+    }
+
+    .brand-mark {
+        width:38px;
+        height:38px;
+    }
+
+    .intro-copy {
+        margin:26px 0 19px;
+    }
+
+    .intro h1 {
+        font-size:24px;
+        margin:8px 0;
+    }
+
+    .intro p {
+        font-size:13px;
+    }
+
+    .intro-foot {
+        display:none;
+    }
+
+    .form-pane {
+        padding:27px 24px 29px;
+    }
+
+    .form-card {
+        max-width:none;
+    }
+
+    .form-sub {
+        margin-bottom:20px;
+    }
+
+    .dashboard {
+        height:calc(100vh - 135px);
+        min-height:490px;
+        border-radius:10px;
+        grid-template-rows:58px 1fr;
+    }
+
+    .dash-header {
+        padding:0 14px;
+    }
+
+    .menu-btn {
+        display:inline-block;
+    }
+
+    .dash-main {
+        grid-template-columns:1fr;
+    }
+
+    .sidebar {
+        position:absolute;
+        z-index:5;
+        top:110px;
+        bottom:22px;
+        left:14px;
+        width:min(270px,calc(100vw - 48px));
+        border:1px solid var(--line);
+        border-radius:10px;
+        box-shadow:var(--shadow);
+        display:none;
+    }
+
+    .sidebar.open {
+        display:block;
+    }
+
+    .mobile-backdrop.open {
+        display:block;
+        position:fixed;
+        inset:100px 0 0;
+        background:#29292530;
+        z-index:4;
+    }
+
+    .workarea {
+        padding:28px 22px;
+    }
+
+    .empty {
+        height:calc(100% - 86px);
+    }
+
+    .account-label {
+        display:none;
+    }
+}
+
+@media(max-width:390px) {
+    .toolbar {
+        gap:5px;
+    }
+
+    .control {
+        padding:7px 8px;
+    }
+
+    .stage {
+        padding-left:9px;
+        padding-right:9px;
+    }
+
+    .intro {
+        padding-left:18px;
+        padding-right:18px;
+    }
+
+    .form-pane {
+        padding-left:18px;
+        padding-right:18px;
+    }
+
+    .intro h1 {
+        font-size:22px;
+    }
+
+    .workarea {
+        padding:24px 17px;
+    }
+}
