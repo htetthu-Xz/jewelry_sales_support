@@ -56,6 +56,16 @@ button {
     padding:16px 32px 48px;
 }
 
+.dashboard-page .toolbar {
+    max-width:none;
+}
+
+.stage-dashboard {
+    display:block;
+    min-height:calc(100vh - 54px);
+    padding:0 24px 24px;
+}
+
 [hidden] {
     display:none!important;
 }

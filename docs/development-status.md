@@ -1,6 +1,6 @@
 # Jewelry Development Status
 
-**Current status, 2026-12-15 (Myanmar time).** XZ authorized Stage 4 frontend recovery after Stage 3. Feature development is suspended. Stage 5, full browser admin acceptance and independent technical review remain paused.
+**Current status, 2026-12-15 (Myanmar time).** XZ authorized bounded recovery through Stage 6. Stage 5 authenticated browser evidence is recorded; Stage 6 implementation and automated checks are complete, but its live browser check is blocked by the in-app browser bridge. Feature work, Stage 7, foundation acceptance and independent review remain paused.
 
 ## Local recovery baseline
 
@@ -54,6 +54,12 @@ CSS now has readable token, base, sign-in, admin-layout and responsive files. Re
 The Codex in-app browser displayed the actual Laragon sign-in in English and Myanmar at 1440 × 900 and 390 × 844. Screenshots retained the warm light, charcoal and bronze treatment. Phone width had no horizontal overflow. A native invalid submission returned the friendly error, which switched languages. Keyboard Tab produced visible focus, and the visibility button references its controlled input.
 
 The phone screenshot visibly matched the exact synthetic email and visible password after Show and a language change. Both fields remained populated after Hide and further language changes. Programmatic equality checks returned redacted results, so exact hidden-password equality across every transition remains unverified. No synthetic input was added to source or storage. PasswordField retains one input element and switches only its type. No authenticated dashboard was available for this review, so the extracted live dashboard and account menu remain unverified. The static reference supplies design evidence only.
+
+### Stage 5 and Stage 6 follow-up
+
+Stage 5 passed the unprivileged PHP suite (7 tests, 98 assertions), Vite build and locale parity checks. XZ then signed in privately with the separately approved local admin. The Codex in-app browser showed the empty dashboard in both languages at desktop and phone widths, the mobile drawer and account menu, and POST sign-out. A signed-in refresh returned dashboard 200. After logout, Back displayed a cached empty shell, while refresh and direct dashboard requests returned 302 to login. The login POST and browser session rotation were not observed by the agent. See [verification](verification.md).
+
+Stage 6 removes the dashboard's centered 1180px/740px cap and lets the admin shell occupy the available viewport width, retaining the sign-in composition and approved palette. It increases sign-in placeholder contrast, links generic credential errors to both fields with invalid states, and focuses the alert summary after a failed server submission. Four prior Pint flags were resolved by formatting only. Before tests, the effective test environment was verified as local loopback MySQL `jewelry_sales` with an InnoDB users table and array session/cache. The existing synthetic fixtures use `finally` rollback and post-rollback absence checks. The ordinary suite passed 7 tests and 98 assertions; Pint check, Vite build and 26-key English/Myanmar parity passed. The Stage 6 Codex in-app browser navigation timed out and its bridge then exited, so the new live layout and error-focus behavior were not verified. No alternate browser was used. No Stage 7 or acceptance is implied.
 
 ## Later: inventory identity and gold-rate history
 

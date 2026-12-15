@@ -110,6 +110,8 @@ class AdminAuthenticationTest extends TestCase
         $this->assertSame('127.0.0.1', $db->getConfig('host'));
         $this->assertSame(3306, (int) $db->getConfig('port'));
         $this->assertSame('jewelry_sales', $db->selectOne('select database() as db')->db);
+        $table = $db->selectOne('select ENGINE as storage_engine from information_schema.tables where table_schema = database() and table_name = ?', ['users']);
+        $this->assertSame('InnoDB', $table?->storage_engine);
         $this->assertSame('array', config('session.driver'));
         $this->assertSame('array', config('cache.default'));
 

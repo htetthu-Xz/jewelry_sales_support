@@ -55,7 +55,7 @@
     }
 
     .dashboard {
-        height:calc(100vh - 135px);
+        height:calc(100vh - 72px);
         min-height:490px;
         border-radius:10px;
         grid-template-rows:58px 1fr;
@@ -76,9 +76,9 @@
     .sidebar {
         position:absolute;
         z-index:5;
-        top:110px;
-        bottom:22px;
-        left:14px;
+        top:58px;
+        bottom:0;
+        left:0;
         width:min(270px,calc(100vw - 48px));
         border:1px solid var(--line);
         border-radius:10px;
@@ -92,14 +92,19 @@
 
     .mobile-backdrop.open {
         display:block;
-        position:fixed;
-        inset:100px 0 0;
+        position:absolute;
+        inset:58px 0 0;
         background:#29292530;
         z-index:4;
     }
 
     .workarea {
         padding:28px 22px;
+    }
+
+    .stage-dashboard {
+        min-height:calc(100vh - 55px);
+        padding:0 9px 9px;
     }
 
     .empty {

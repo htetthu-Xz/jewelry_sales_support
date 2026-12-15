@@ -132,7 +132,7 @@
 }
 
 .field input::placeholder {
-    color:#aaa69d;
+    color:#6b6962;
 }
 
 .field input[aria-invalid="true"] {
@@ -168,6 +168,11 @@
 
 .error-icon {
     font-weight:700;
+}
+
+.error-box:focus {
+    outline:3px solid var(--focus);
+    outline-offset:3px;
 }
 
 .primary {

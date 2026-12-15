@@ -4,7 +4,7 @@ Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748
 
 ## Current scope
 
-XZ authorized the local Git recovery baseline and documentation reconciliation only. Feature development, application setup, diagnostics, refactoring, operator provisioning, and further verification or independent review are paused pending XZ approval. The instructions below apply to future authorized work. See [development status](docs/development-status.md) for prior results.
+XZ separately authorized recovery Stages 0–6. Stage 6 covers the existing shell width, sign-in accessibility, formatting and verification follow-up. Feature development, Stage 7, independent review and foundation acceptance remain paused. See [development status](docs/development-status.md) and [verification](docs/verification.md).
 
 ## Historical setup evidence
 
@@ -33,5 +33,5 @@ For implementation review use http://jewelry_sales_supporting_system.test on Hte
 
 ## Admin access
 
-The additive `users.is_admin` migration was applied on the verified local database. The flag defaults to false. Operator provisioning requires separate XZ approval. Successful admin sign-in, dashboard rendering and sign-out in the browser remain unverified. Historical HTTP 419 responses remain unexplained. See [the sign-in evidence](docs/development-status.md#sign-in-regression-follow-up).
+The additive `users.is_admin` migration was applied on the verified local database. The flag defaults to false. XZ separately authorized a local admin, provisioned outside this task. Stage 5 observed the authenticated dashboard, bilingual layouts and POST sign-out in the Codex in-app browser; server requests after logout redirected to login. Back briefly displayed the cached empty shell, an accepted known limitation to revisit before live shop data appears. XZ closed the historical Firefox 419 issue after clearing affected Secure cookies; no application change was needed. See [verification](docs/verification.md).
 

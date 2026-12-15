@@ -13,9 +13,9 @@ provide('locale', { tr });
 </script>
 
 <template>
-    <div :class="{ my: language === 'my' }">
+    <div :class="{ my: language === 'my', 'dashboard-page': screen !== 'signin' }">
         <LanguageSwitcher v-model="language" />
-        <main class="stage">
+        <main class="stage" :class="{ 'stage-dashboard': screen !== 'signin' }">
             <SignInPage v-if="screen === 'signin'" :token="token" :previous-email="previousEmail" :error="error" />
             <AdminLayout v-else :token="token">
                 <DashboardPage />

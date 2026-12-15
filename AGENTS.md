@@ -1,8 +1,8 @@
 # Jewelry Sales Supporting System
 
 ## Current authorization
-- XZ authorized only Stage 0 (local Git recovery baseline) and Stage 1 (documentation reconciliation). Feature development is suspended. Stop after the documentation commit and its verification.
-- HTTP 419 diagnostics, backend and frontend refactoring, operator provisioning, further application verification, independent execution or review, and feature work each require further XZ authorization. See [decisions](docs/decisions.md) and [development status](docs/development-status.md).
+- XZ has authorized recovery Stages 0–6 in separate, bounded turns. Stage 6 permits the dashboard width, sign-in accessibility and formatting follow-up only. Feature development remains suspended; Stage 7, independent review and foundation acceptance are pending.
+- Stage 2 was closed by XZ after clearing the affected Firefox site's old Secure cookies restored normal sign-in feedback. Do not reopen it as an application defect without new evidence. See [decisions](docs/decisions.md), [development status](docs/development-status.md) and [verification](docs/verification.md).
 
 ## Before making changes
 - Confirm the task's scope and acceptance criteria. Read `LOCAL-SETUP.md`, applicable instructions in subdirectories, and the relevant project documentation. Use the Notion project record for approved scope and decisions; treat the October preliminary specification as a draft. If sources conflict or a required decision is missing, flag it before implementing the affected behavior.

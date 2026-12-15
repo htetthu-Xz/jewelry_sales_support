@@ -1,6 +1,7 @@
 .dashboard {
-    width:min(100%,1180px);
-    height:min(740px,calc(100vh - 155px));
+    position:relative;
+    width:100%;
+    height:calc(100vh - 78px);
     min-height:510px;
     background:var(--surface);
     border:1px solid #e9e4da;
