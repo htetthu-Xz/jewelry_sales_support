@@ -45,6 +45,10 @@ Apache recorded the reported HTTP 419 responses. A fresh Laragon sign-in page re
 
 XZ authorized Stage 4 frontend recovery. The Vue root coordinates screen and locale, with separate sign-in and dashboard pages, an admin layout, and password, language and account components. The native form paths and CSRF contract are preserved. The incremental Vite build passed. Live verification follows after localization and styling. Stage 5 and independent review remain paused.
 
+### Stage 4 localization
+
+English and Myanmar now use 27 matching keys, including the navigation accessible label. A source check confirmed all keys are used and all referenced keys exist in both dictionaries. The incremental Vite build passed. Only the language preference is persisted. Storage denial falls back to in-memory switching.
+
 Not started. Confirm task scope before implementation. Check applicable rules in [AGENTS.md](../AGENTS.md), [requirements.md](requirements.md), and [decisions.md](decisions.md).
 
 1. Record one representative piece with a unique item code, configurable purity, and Myanmar weight. Draft the QR identity; do not assume printer behavior or a label format.

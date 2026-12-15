@@ -11,17 +11,17 @@ const drawer = ref(false);
 <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title" @keydown.esc="drawer = false">
 <header class="dash-header">
 <div class="dash-left">
-<button class="menu-btn" id="menu-btn" type="button" :aria-expanded="drawer" @click="drawer = !drawer" aria-controls="sidebar" >{{ tr('Menu', 'မီနူး') }}</button>
-<div class="mini-brand" >{{ tr('Jewelry Sales Supporting System', 'လက်ဝတ်ရတနာ အရောင်းစီမံစနစ်') }}</div>
+<button class="menu-btn" id="menu-btn" type="button" :aria-expanded="drawer" @click="drawer = !drawer" aria-controls="sidebar" >{{ tr('navigation.menu') }}</button>
+<div class="mini-brand" >{{ tr('app.name') }}</div>
 </div>
 <AccountMenu :token="token" />
 </header>
 <div class="dash-main">
-<nav class="sidebar" :class="{open: drawer}" id="sidebar" aria-label="Main navigation">
-<div class="nav-label" >{{ tr('Workspace', 'လုပ်ငန်းခွင်') }}</div>
+<nav class="sidebar" :class="{open: drawer}" id="sidebar" :aria-label="tr('navigation.main')">
+<div class="nav-label" >{{ tr('navigation.workspace') }}</div>
 <div class="nav-item active" aria-current="page">
 <span class="nav-glyph" aria-hidden="true">⌂</span>
-<span >{{ tr('Dashboard', 'ဒက်ရှ်ဘုတ်') }}</span>
+<span >{{ tr('dashboard.title') }}</span>
 </div>
 </nav>
 <div class="mobile-backdrop" :class="{open: drawer}" @click="drawer = false">

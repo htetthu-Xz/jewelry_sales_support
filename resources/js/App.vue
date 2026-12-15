@@ -1,13 +1,9 @@
 <script setup>
-import { provide, ref, watch } from 'vue';
+import { provide } from 'vue';
+import { useLocale } from './i18n/useLocale';
 
 const { screen, token, email: previousEmail, error } = document.querySelector('#app').dataset;
-const language = ref(localStorage.getItem('jewelry-language') === 'my' ? 'my' : 'en');
-const tr = (english, myanmar) => language.value === 'my' ? myanmar : english;
-watch(language, value => {
-    document.documentElement.lang = value;
-    localStorage.setItem('jewelry-language', value);
-}, { immediate: true });
+const { language, tr } = useLocale();
 
 import SignInPage from './pages/SignInPage.vue';
 import DashboardPage from './pages/DashboardPage.vue';
