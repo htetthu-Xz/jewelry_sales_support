@@ -8,7 +8,7 @@
 
 - Use a light workspace with warm-white surfaces, charcoal text, and a restrained bronze accent, primarily for sign-in and active navigation. The dark-sidebar option remains a reference, not the selected direction.
 - Start with two admin screens: sign-in (normal and error states) and an empty protected dashboard layout. Review both in English and Myanmar. Do not add placeholder charts, sales metrics, or working business modules to the preview.
-- XZ reviewed and accepted the implemented preview on 2026-12-15. Refine necessary design details during each feature implementation and document changes here. This does not approve final branding or later module layouts.
+- XZ reviewed and accepted the [static preview](docs/design-preview/index.html) on 2026-12-15. Final branding and later module layouts remain open. Record design refinements here when feature work resumes with XZ approval.
 
 ## How to use this document
 
@@ -34,7 +34,7 @@ Keep research, design alternatives, approved visual decisions, flows, screen sta
 - **Sign-in:** A centered form with product name, visible email and password labels, Show/Hide Password, one primary Sign In button, and clear loading and error states. Support keyboard navigation, autofill, and paste. No public registration. Keep account-recovery policy out of this design until confirmed.
 - **Protected dashboard:** A compact header, a left sidebar on desktop, and a navigation drawer on narrow screens. Keep the body simple: page title and an honest empty state. No placeholder sales charts, invented KPIs, or links that appear usable before their features exist.
 - **Account controls:** Keep sign-out in the header account menu. An unauthenticated visit to the dashboard should lead to sign-in. The design preview is not proof that authentication works.
-- **After approval:** Implement sign-in, protected dashboard, and sign-out first. Inventory, QR labels, gold-rate management, and role-policy detail follow separately.
+- **Implementation order:** The admin screens and sign-out precede inventory, QR labels, gold-rate management and role-policy detail. Later features remain deferred.
 
 ## Visual directions
 
@@ -54,12 +54,14 @@ Use a simple sans-serif with tested Myanmar rendering. Do not use gold text for 
 
 ## Decisions for the first preview
 
-1. Direction A was approved. Validate the treatment in the preview.
+1. XZ accepted Direction A in the preview.
 2. Confirm the display name, logo, and any client colors. Use the project name as a neutral preview placeholder until confirmed.
 3. Validate the device assumption: design for a shop-counter desktop first, but make sign-in and navigation usable on a narrow screen. Confirm whether a tablet or phone is a regular operational device.
 4. Preview review completed: XZ accepted sign-in (normal and error states) and the empty dashboard baseline. New module designs remain open.
 
 ## Admin implementation
 
-The accepted preview now uses Laravel session authentication. The language switch persists across redirects, sign-in shows localized errors, and sign-out sits in the dashboard header account menu. The dashboard retains its empty state and mobile navigation drawer.
+The [review preview](docs/design-preview/VERIFICATION.md) simulates sign-in. The Laravel application uses session authentication. Its design retains the language switch across redirects, localized errors, a header account menu with sign-out, the empty dashboard and mobile navigation drawer.
+
+Application acceptance remains pending. Successful sign-in, dashboard rendering and sign-out still need verification in the Codex in-app browser at the Laragon host, including English and Myanmar on desktop and phone widths. Historical HTTP 419 responses remain unresolved. XZ authorized only the local baseline and documentation stages. See [development status](docs/development-status.md) for the limits of the evidence.
 
