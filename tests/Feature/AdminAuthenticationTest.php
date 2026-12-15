@@ -91,6 +91,18 @@ class AdminAuthenticationTest extends TestCase
         });
     }
 
+    public function test_admin_flag_defaults_to_false_and_cannot_be_mass_assigned(): void
+    {
+        $this->withSyntheticUser(false, function (User $user): void {
+            $user->refresh();
+            $this->assertFalse($user->is_admin);
+            $this->assertFalse($user->isFillable('is_admin'));
+            $user->fill(['is_admin' => true]);
+            $this->assertFalse($user->is_admin);
+            $this->assertFalse($user->isDirty('is_admin'));
+        });
+    }
+
     private function withSyntheticUser(bool $admin, Closure $check): void
     {
         $db = DB::connection();
