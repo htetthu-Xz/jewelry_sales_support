@@ -1,12 +1,12 @@
 # Jewelry Development Status
 
-**Current priority, 2026-12-15 (Myanmar time).** Preserve the local recovery point and reconcile the project guidance. XZ authorized only Stages 0 and 1. Feature development is suspended. Admin authentication is implemented with acceptance pending.
+**Current status, 2026-12-15 (Myanmar time).** XZ authorized Stage 3 for Laravel authentication and authorization consolidation after closing Stage 2. Feature development is suspended. Stage 4 onward, full browser admin acceptance and independent technical review remain paused.
 
 ## Local recovery baseline
 
 - Stage 0 tagged commit `21257eb1ede0596b65ba77f2fa2f24fa4139a069` as `recovery/stage-0-2026-12-15`. The local baseline includes the reviewed source, lockfiles, documentation, design preview and ignore rules. Local credentials, database contents, runtime data, dependencies and generated assets are excluded.
 - A Git archive extracted into a new temporary directory matched all 70 tagged paths and file contents. The SHA-256 of the sorted file manifest was `748793f1acdc69fafef63766718d347c7125604005d04c8fc830bdca0a1895c0`. Each UTF-8 line contains the lowercase SHA-256 of the Git blob contents, two spaces, the repository path using forward slashes and an LF terminator.
-- Stage 1 covers documentation only. HTTP 419 diagnostics, application refactoring, operator provisioning, further application checks and independent review await XZ authorization. A separate reviewer must assess the technical work before acceptance. See [decisions](decisions.md).
+- Stage 1 reconciled documentation. The [decision record](decisions.md) captures the original authorization. The updates below record XZ's subsequent Stage 2 closure and Stage 3 authorization. Operator provisioning and independent review remain pending. A separate reviewer must assess the technical work before acceptance.
 
 ## Historical setup evidence
 
@@ -29,7 +29,15 @@ The subsequent Vite build passed and PHPUnit passed 3 tests with 41 assertions, 
 
 Vue was restoring the server-provided email on each visibility toggle because the input used a one-way value binding. The sign-in form now initializes a reactive email value from the previous submission and updates it as the user types. Before the fix the browser showed the email become empty while the password remained populated. After the fix both fields stayed populated across Show and Hide at 1440 × 900 and 390 × 844. The browser tool redacted field contents, so exact value equality was unavailable.
 
-Apache recorded the reported HTTP 419 responses. A fresh Laragon sign-in page returned a 302 to the friendly credential error before the email fix and again at both review widths after it. Laravel resolved the database session driver and host-only default cookie settings. The cause of the 419 remains unresolved. The email fix established no causal link to the 419.
+Apache recorded the reported HTTP 419 responses. A fresh Laragon sign-in page returned a 302 to the friendly credential error before the email fix and again at both review widths after it. Laravel resolved the database session driver and host-only default cookie settings. Those checks established no causal link between the email fix and the historical 419 responses.
+
+### Stage 2 closure and Stage 3 verification
+
+- XZ closed Stage 2 after clearing the affected Firefox site's existing Secure session and XSRF cookies restored the normal invalid-credential response. No application or configuration change was needed.
+- Stage 3 moved credential validation to a form request and dashboard rendering to a separate controller. One gate controls both admin sign-in eligibility and dashboard access. The dashboard route lists authentication before the gate. Sign-out remains available to an authenticated user after revocation.
+- Before the suite, a read-only check confirmed PHPUnit's effective MySQL connection at 127.0.0.1:3306, the selected schema `jewelry_sales` on Htetthu-Xeno, and the InnoDB engine for the `users` table. Sessions and cache used array stores. Each synthetic account was inserted inside a transaction with rollback in `finally`. The successful tests verified that each fixture was absent after rollback.
+- `php artisan test` passed 6 tests and 87 assertions, including 5 authentication feature tests and 1 existing scaffold test. The feature tests covered guest redirects, invalid input, non-admin rejection and dashboard denial, throttling, admin sign-in with session rotation, admin dashboard access, revocation across requests, and sign-out with session invalidation and CSRF token regeneration. PHP syntax and route checks passed.
+- The local Laragon hostname resolved to loopback and the vhost pointed to Laravel's public directory. The Codex in-app browser transport closed before the smoke checks, so the Stage 3 guest redirect and invalid sign-in were verified through feature tests only. Those tests do not exercise real browser cookie or request-forgery behavior. Full authenticated browser verification and independent review remain pending.
 
 ## Later: inventory identity and gold-rate history
 

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -16,12 +19,9 @@ class AdminSessionController extends Controller
         return view('app', ['screen' => 'signin']);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'max:1024'],
-        ]);
+        $credentials = $request->validated();
 
         $key = 'admin-login:'.hash('sha256', Str::lower($credentials['email']).'|'.$request->ip());
 
@@ -31,7 +31,7 @@ class AdminSessionController extends Controller
 
         RateLimiter::hit($key, 60);
 
-        if (! Auth::attempt($credentials + ['is_admin' => true])) {
+        if (! Auth::attemptWhen($credentials, fn (User $user): bool => Gate::forUser($user)->allows('access-admin'))) {
             return back()->withInput($request->only('email'))->with('login_error', 'invalid');
         }
 
@@ -39,13 +39,6 @@ class AdminSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard');
-    }
-
-    public function dashboard(Request $request): View
-    {
-        abort_unless($request->user()->is_admin, 403);
-
-        return view('app', ['screen' => 'dashboard']);
     }
 
     public function destroy(Request $request): RedirectResponse
