@@ -4,7 +4,7 @@ Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748
 
 ## Current scope
 
-XZ separately authorized recovery Stages 0–6. Stage 6 covers the existing shell width, sign-in accessibility, formatting and verification follow-up. Feature development, Stage 7, independent review and foundation acceptance remain paused. See [development status](docs/development-status.md) and [verification](docs/verification.md).
+XZ accepted the current local foundation (`5b04533`) on 2026-12-15 (Myanmar time), and recovery is closed. This is local foundation acceptance, not production clearance or authorization to start features. Use the existing shared MySQL safeguards below. See [development status](docs/development-status.md) and [verification](docs/verification.md) for the remaining live-browser checks and accepted history behavior.
 
 ## Historical setup evidence
 

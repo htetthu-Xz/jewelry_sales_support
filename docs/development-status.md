@@ -1,12 +1,12 @@
 # Jewelry Development Status
 
-**Current status, 2026-12-15 (Myanmar time).** XZ authorized bounded recovery through Stage 6. Stage 5 authenticated browser evidence is recorded; Stage 6 implementation and automated checks are complete, but its live browser check is blocked by the in-app browser bridge. Feature work, Stage 7, foundation acceptance and independent review remain paused.
+**Current status, 2026-12-15 (Myanmar time): Recovery closed; dashboard-only refinements verified locally.** XZ accepted the local foundation at `5b04533` after the independent Stage 7 recheck, with the remaining authenticated-browser checks explicitly unverified at that time. Later instructions authorized an edge-to-edge dashboard shell and a narrow-screen header refinement only. The installed build, locale parity and authenticated browser checks at 320, 324, 390 and 1440 CSS px passed in both languages. Actual content scrolling remains untested because the dashboard is empty. No inventory or other shop features have started. Resume feature work only on a separate instruction from XZ. See [verification](verification.md) for evidence and limitations.
 
 ## Local recovery baseline
 
 - Stage 0 tagged commit `21257eb1ede0596b65ba77f2fa2f24fa4139a069` as `recovery/stage-0-2026-12-15`. The local baseline includes the reviewed source, lockfiles, documentation, design preview and ignore rules. Local credentials, database contents, runtime data, dependencies and generated assets are excluded.
 - A Git archive extracted into a new temporary directory matched all 70 tagged paths and file contents. The SHA-256 of the sorted file manifest was `748793f1acdc69fafef63766718d347c7125604005d04c8fc830bdca0a1895c0`. Each UTF-8 line contains the lowercase SHA-256 of the Git blob contents, two spaces, the repository path using forward slashes and an LF terminator.
-- Stage 1 reconciled documentation. The [decision record](decisions.md) captures the original authorization. The updates below record XZ's subsequent Stage 2 closure and Stage 3 authorization. Operator provisioning and independent review remain pending. A separate reviewer must assess the technical work before acceptance.
+- Stage 1 reconciled documentation. The [decision record](decisions.md) captures the staged approvals, subsequent independent review and XZ's acceptance.
 
 ## Historical setup evidence
 
@@ -37,11 +37,11 @@ Apache recorded the reported HTTP 419 responses. A fresh Laragon sign-in page re
 - Stage 3 moved credential validation to a form request and dashboard rendering to a separate controller. One gate controls both admin sign-in eligibility and dashboard access. The dashboard route lists authentication before the gate. Sign-out remains available to an authenticated user after revocation.
 - Before the suite, a read-only check confirmed PHPUnit's effective MySQL connection at 127.0.0.1:3306, the selected schema `jewelry_sales` on Htetthu-Xeno, and the InnoDB engine for the `users` table. Sessions and cache used array stores. Each synthetic account was inserted inside a transaction with rollback in `finally`. The successful tests verified that each fixture was absent after rollback.
 - `php artisan test` passed 6 tests and 87 assertions, including 5 authentication feature tests and 1 existing scaffold test. The feature tests covered guest redirects, invalid input, non-admin rejection and dashboard denial, throttling, admin sign-in with session rotation, admin dashboard access, revocation across requests, and sign-out with session invalidation and CSRF token regeneration. PHP syntax and route checks passed.
-- The local Laragon hostname resolved to loopback and the vhost pointed to Laravel's public directory. The Codex in-app browser transport closed before the smoke checks, so the Stage 3 guest redirect and invalid sign-in were verified through feature tests only. Those tests do not exercise real browser cookie or request-forgery behavior. Full authenticated browser verification and independent review remain pending.
+- The local Laragon hostname resolved to loopback and the vhost pointed to Laravel's public directory. The Codex in-app browser transport closed before the smoke checks, so the Stage 3 guest redirect and invalid sign-in were verified through feature tests only. Those tests do not exercise real browser cookie or request-forgery behavior. At Stage 3, full authenticated browser verification and independent review were still pending.
 
 ### Stage 4 extraction
 
-XZ authorized Stage 4 frontend recovery. The Vue root coordinates screen and locale, with separate sign-in and dashboard pages, an admin layout, and password, language and account components. The native form paths and CSRF contract are preserved. The incremental Vite build passed. Live verification follows after localization and styling. Stage 5 and independent review remain paused.
+XZ authorized Stage 4 frontend recovery. The Vue root coordinates screen and locale, with separate sign-in and dashboard pages, an admin layout, and password, language and account components. The native form paths and CSRF contract are preserved. The incremental Vite build passed. Live verification follows after localization and styling. Stage 5 and independent review were still paused at that point.
 
 ### Stage 4 localization
 
@@ -70,3 +70,9 @@ Not started. Confirm task scope before implementation. Check applicable rules in
 3. Verify validation, code uniqueness, and rate history with synthetic data and non-destructive tests. Update the affected docs with test evidence and any limitation.
 
 Defer sale execution, discounts, price overrides, valuation, buyback, exchange, and financial reporting until their rules are confirmed.
+
+## Dashboard baseline closure and next planning step
+
+On 2026-12-15 (Myanmar time), XZ approved closing the dashboard work locally. The final compact shell includes the 256 px desktop sidebar, decorative temporary diamond mark, accessible mobile menu icon and a single-row mobile header. Live English/Myanmar checks passed at 320, 324, 390 and 1440 CSS px; they did not demonstrate scrolling with real overflowing content. The approved recovery closure and dashboard work are kept local, with no publication. See [verification](verification.md).
+
+The [initial inventory plan](inventory-plan.md) is a proposal only. Inventory and other business-feature implementation remain on hold pending separate approval.

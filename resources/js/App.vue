@@ -13,13 +13,15 @@ provide('locale', { tr });
 </script>
 
 <template>
-    <div :class="{ my: language === 'my', 'dashboard-page': screen !== 'signin' }">
-        <LanguageSwitcher v-model="language" />
-        <main class="stage" :class="{ 'stage-dashboard': screen !== 'signin' }">
-            <SignInPage v-if="screen === 'signin'" :token="token" :previous-email="previousEmail" :error="error" />
-            <AdminLayout v-else :token="token">
+    <div :class="{ my: language === 'my' }">
+        <template v-if="screen === 'signin'">
+            <LanguageSwitcher v-model="language" />
+            <main class="stage">
+                <SignInPage :token="token" :previous-email="previousEmail" :error="error" />
+            </main>
+        </template>
+        <AdminLayout v-else v-model:language="language" :token="token">
                 <DashboardPage />
-            </AdminLayout>
-        </main>
+        </AdminLayout>
     </div>
 </template>
