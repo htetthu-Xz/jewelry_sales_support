@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jewelry Sales Supporting System</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+    <div id="app" data-screen="{{ $screen }}" data-token="{{ csrf_token() }}" data-email="{{ old('email') }}" data-error="{{ session('login_error', $errors->any() ? 'invalid' : '') }}"></div>
+</body>
+</html>
+
