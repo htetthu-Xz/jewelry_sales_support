@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\InventoryItem;
+use App\Models\PurityGrade;
+use App\Support\GrossWeight;
+use App\Support\ItemQr;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use InvalidArgumentException;
+
+class InventoryController extends Controller
+{
+    private function options(): array
+    {
+        return [
+            'categories' => config('inventory.categories'),
+            'grades' => PurityGrade::query()->where('is_active', true)->orderBy('id')->get(['id', 'code', 'label_en', 'label_my'])->toArray(),
+        ];
+    }
+
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:160'],
+            'category' => ['nullable', Rule::in(config('inventory.categories'))],
+            'grade' => ['nullable', 'integer', 'exists:purity_grades,id'],
+            'status' => ['nullable', Rule::in(['available', 'unavailable'])],
+        ]);
+
+        $items = InventoryItem::query()->with('purityGrade:id,code,label_en,label_my')
+            ->when($filters['q'] ?? null, function ($query, $value): void {
+                $query->where(function ($query) use ($value): void {
+                    $query->where('item_code', 'like', '%'.$value.'%')->orWhere('name', 'like', '%'.$value.'%');
+                });
+            })
+            ->when($filters['category'] ?? null, fn ($query, $value) => $query->where('category', $value))
+            ->when($filters['grade'] ?? null, fn ($query, $value) => $query->where('purity_grade_id', $value))
+            ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->latest('id')->paginate(20)->withQueryString();
+
+        return view('app', ['screen' => 'inventory-list', 'payload' => array_merge($this->options(), [
+            'filters' => $filters,
+            'items' => $items->through(fn ($item) => [
+                'code' => $item->item_code, 'name' => $item->name, 'category' => $item->category,
+                'grade' => $item->purityGrade, 'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
+                'status' => $item->status,
+            ])->toArray(),
+        ])]);
+    }
+
+    public function create(): View
+    {
+        return view('app', ['screen' => 'inventory-register', 'payload' => array_merge($this->options(), ['old' => old()])]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $this->validatedItem($request);
+
+        $weight = $this->weight($data);
+
+        $item = new InventoryItem;
+        $item->forceFill([
+            'item_code' => 'JSS-'.strtoupper(bin2hex(random_bytes(6))),
+            'name' => $data['name'], 'category' => $data['category'],
+            'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
+            'source' => $data['source'], 'gross_weight_hundredths' => $weight,
+            'status' => 'available', 'created_by' => Auth::id(),
+        ])->save();
+
+        return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.created');
+    }
+
+    private function validatedItem(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'category' => ['required', Rule::in(config('inventory.categories'))],
+            'purity_grade_id' => ['required', 'integer', Rule::exists('purity_grades', 'id')->where('is_active', true)],
+            'intake_date' => ['required', 'date_format:Y-m-d'],
+            'source' => ['required', Rule::in(['purchased', 'in_house'])],
+            'kyattha' => ['required', 'regex:/^(0|[1-9][0-9]{0,9})$/D'],
+            'pae' => ['required', 'regex:/^(?:[0-9]|1[0-5])$/D'],
+            'yway' => ['required', 'regex:/^[0-7](?:\.[0-9]{1,2})?$/D'],
+        ], [
+            'name.required' => 'inventory.error.nameRequired',
+            'name.string' => 'inventory.error.nameRequired',
+            'name.max' => 'inventory.error.nameMax',
+            'category.required' => 'inventory.error.category',
+            'category.in' => 'inventory.error.category',
+            'purity_grade_id.required' => 'inventory.error.purity',
+            'purity_grade_id.integer' => 'inventory.error.purity',
+            'purity_grade_id.exists' => 'inventory.error.purity',
+            'intake_date.required' => 'inventory.error.intakeDate',
+            'intake_date.date_format' => 'inventory.error.intakeDate',
+            'source.required' => 'inventory.error.source',
+            'source.in' => 'inventory.error.source',
+            'kyattha.required' => 'inventory.error.kyattha',
+            'kyattha.regex' => 'inventory.error.kyattha',
+            'pae.required' => 'inventory.error.pae',
+            'pae.regex' => 'inventory.error.pae',
+            'yway.required' => 'inventory.error.yway',
+            'yway.regex' => 'inventory.error.yway',
+        ]);
+
+    }
+
+    private function weight(array $data): int
+    {
+        try {
+            return GrossWeight::toHundredths($data['kyattha'], $data['pae'], $data['yway']);
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages(['yway' => 'inventory.error.weightPositive']);
+        }
+    }
+
+    public function edit(string $code): View
+    {
+        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
+
+        return view('app', ['screen' => 'inventory-edit', 'payload' => array_merge($this->options(), [
+            'item' => $this->itemPayload($item), 'old' => old(),
+        ])]);
+    }
+
+    public function update(Request $request, string $code): RedirectResponse
+    {
+        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
+        $data = $this->validatedItem($request);
+        $weight = $this->weight($data);
+        $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]], [
+            'status.required' => 'inventory.error.status', 'status.in' => 'inventory.error.status',
+        ])['status'];
+        $item->forceFill([
+            'name' => $data['name'], 'category' => $data['category'],
+            'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
+            'source' => $data['source'], 'gross_weight_hundredths' => $weight, 'status' => $status,
+        ])->save();
+
+        return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.updated');
+    }
+
+    public function availability(Request $request, string $code): RedirectResponse
+    {
+        $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]])['status'];
+        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
+        $item->forceFill(['status' => $status])->save();
+
+        return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.availability');
+    }
+
+    public function destroy(string $code): RedirectResponse
+    {
+        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
+        $item->delete();
+
+        return redirect()->route('inventory.index')->with('inventory_notice', 'inventory.notice.deleted');
+    }
+
+    private function itemPayload(InventoryItem $item): array
+    {
+        return [
+            'code' => $item->item_code, 'name' => $item->name, 'category' => $item->category,
+            'grade' => $item->purityGrade, 'purity_grade_id' => $item->purity_grade_id,
+            'intakeDate' => $item->intake_date->format('Y-m-d'), 'source' => $item->source,
+            'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
+            'status' => $item->status, 'creator' => $item->creator->name,
+            'createdAt' => $item->created_at->toIso8601String(), 'updatedAt' => $item->updated_at->toIso8601String(),
+        ];
+    }
+
+    public function show(string $code): View
+    {
+        $item = InventoryItem::query()->with(['purityGrade:id,code,label_en,label_my', 'creator:id,name'])->where('item_code', $code)->firstOrFail();
+
+        return view('app', ['screen' => 'inventory-detail', 'payload' => [
+            'item' => $this->itemPayload($item),
+            'qrImage' => 'data:image/svg+xml;base64,'.base64_encode(ItemQr::svg($this->qrPayload($item))),
+        ]]);
+    }
+
+    private function qrPayload(InventoryItem $item): string
+    {
+        $weight = GrossWeight::parts((int) $item->gross_weight_hundredths);
+
+        return implode("\n", [$item->item_code, $item->name, $item->purityGrade->label_en.' / '.$item->purityGrade->label_my,
+            $weight['kyattha'].' / '.$weight['pae'].' / '.$weight['yway'].' kyattha / pae / yway']);
+    }
+
+    public function label(string $code): View
+    {
+        $item = InventoryItem::query()->with('purityGrade:id,label_en,label_my')->where('item_code', $code)->firstOrFail();
+
+        return view('inventory-label', [
+            'item' => $item,
+            'qrImage' => 'data:image/svg+xml;base64,'.base64_encode(ItemQr::svg($this->qrPayload($item))),
+            'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
+        ]);
+    }
+}

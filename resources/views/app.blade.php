@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <div id="app" data-screen="{{ $screen }}" data-token="{{ csrf_token() }}" data-email="{{ old('email') }}" data-error="{{ session('login_error', $errors->any() ? 'invalid' : '') }}"></div>
+    <div id="app" data-screen="{{ $screen }}" data-token="{{ csrf_token() }}" data-email="{{ old('email') }}" data-error="{{ session('login_error', $errors->any() ? 'invalid' : '') }}" data-inventory-notice="{{ session('inventory_notice', '') }}" data-payload="{{ json_encode($payload ?? []) }}" data-field-errors="{{ json_encode($errors->messages()) }}"></div>
 </body>
 </html>
 

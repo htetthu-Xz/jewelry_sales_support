@@ -237,3 +237,15 @@
     right: 0;
     width: max-content;
 }
+
+/* Shared authenticated chrome for Dashboard and Inventory. */
+.dashboard { background:#f8f2ec; }
+.dashboard .sidebar { background:#2b1b17; color:#fff7ed; border-right:0; }
+.dashboard .sidebar-brand { color:#fff7ed; border-bottom-color:#60453a; font-family:Georgia,'Noto Sans Myanmar',serif; font-size:16px; letter-spacing:.035em; }
+.dashboard .sidebar-mark { color:#c99b63; }
+.dashboard .nav-label { color:#d2bda8; }
+.dashboard .nav-item { color:#f6ede3; font-family:Georgia,'Noto Sans Myanmar',serif; font-size:18px; }
+.dashboard .nav-item.active { background:#553b2b; color:white; border-left:4px solid #b98a53; border-radius:0; }
+.dashboard .inventory-nav-icon { width:22px; height:22px; flex:none; margin-right:9px; vertical-align:middle; }
+.dashboard .dash-header { background:#faf5ef; border-color:#d7c9bb; }
+.dashboard .dash-main { background:#faf5ef; }

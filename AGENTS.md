@@ -1,7 +1,7 @@
 # Jewelry Sales Supporting System
 
 ## Current authorization
-- On 2026-12-15 (Myanmar time), XZ accepted the current local foundation at `5b04533` with the documented verification gaps. Recovery Stages 0-7 are closed. Feature development remains suspended and requires a separate instruction from XZ. See [development status](docs/development-status.md) and [verification](docs/verification.md).
+- On 2026-12-15 (Myanmar time), XZ accepted the local foundation and separately authorized Inventory V1 for the single-shop academic simulation. Recovery Stages 0-7 are closed. Inventory's protected screens, additive schema and earlier UX corrections are local. Later approved desktop design, edit/status, soft-delete and action-notice follow-ups are implemented locally. The soft-delete migration was applied only to the verified local `jewelry_sales` database; real-item deletion was not browser tested. Owner visual acceptance and physical print remain open. An independent decoder verified the expanded synthetic QR payload. The permanent item code remains stable; the QR encodes code, name, purity and exact weight. Other business features remain on hold. See [inventory plan](docs/inventory-plan.md), [development status](docs/development-status.md) and [verification](docs/verification.md).
 - Stage 2 was closed by XZ after clearing the affected Firefox site's old Secure cookies restored normal sign-in feedback. Do not reopen it as an application defect without new evidence. See [decisions](docs/decisions.md), [development status](docs/development-status.md) and [verification](docs/verification.md).
 
 ## Before making changes
@@ -11,7 +11,7 @@
 
 ## Product constraints
 - V1 is a single-shop system. Keep one inventory record per physical piece and a unique item code/QR identity per piece. Support English and Myanmar in the UI; keep repository documentation and task reports in professional English.
-- XZ accepted the local admin sign-in, protected dashboard shell and sign-out foundation with documented verification gaps. Inventory identity, purity and weight, and versioned buying and selling gold rates are deferred. Sales require full settlement, with no debt or installment flow. Do not expand into excluded features such as online payment gateways, full accounting, or multi-branch operation.
+- XZ accepted the local admin sign-in, protected dashboard shell and sign-out foundation with documented verification gaps. Inventory identity, purity and gross weight are the current bounded slice; versioned buying and selling gold rates remain deferred. Sales require full settlement, with no debt or installment flow. Do not expand into excluded features such as online payment gateways, full accounting, or multi-branch operation.
 - Do not invent or silently change pricing, rounding, weight precision, discount, override, buyback, exchange, or reversal rules. Keep monetary calculations exact, enforce authorization on the server, and preserve rate and calculation snapshots for historical transactions. Add sales and financial behavior only when its rules are approved.
 
 ## Validation and handoff

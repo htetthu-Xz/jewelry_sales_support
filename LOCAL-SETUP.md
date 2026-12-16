@@ -4,7 +4,9 @@ Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748
 
 ## Current scope
 
-XZ accepted the current local foundation (`5b04533`) on 2026-12-15 (Myanmar time), and recovery is closed. This is local foundation acceptance, not production clearance or authorization to start features. Use the existing shared MySQL safeguards below. See [development status](docs/development-status.md) and [verification](docs/verification.md) for the remaining live-browser checks and accepted history behavior.
+XZ accepted the current local foundation (`5b04533`) on 2026-12-15 (Myanmar time), and recovery is closed. XZ subsequently authorized only the local Inventory V1 slice for an academic simulation; this is not production clearance or authorization for other business features. Use the existing shared MySQL safeguards below. See [inventory plan](docs/inventory-plan.md), [development status](docs/development-status.md) and [verification](docs/verification.md) for current scope, remaining checks and accepted history behavior.
+
+The later approved soft-delete follow-up added only nullable `inventory_items.deleted_at` through targeted migration `2026_12_16_000003_add_deleted_at_to_inventory_items_table` (local batch 4). Its preflight confirmed loopback MySQL `jewelry_sales`, InnoDB and no other pending migration. Do not reset this shared database to repeat verification.
 
 ## Historical setup evidence
 

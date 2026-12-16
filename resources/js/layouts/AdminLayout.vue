@@ -5,13 +5,13 @@ import AccountMenu from '../components/AccountMenu.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 
 const { tr } = inject('locale');
-defineProps({ token: String });
+defineProps({ token: String, screen: String });
 const language = defineModel('language', { type: String, required: true });
 const drawer = ref(false);
 </script>
 
 <template>
-    <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title" @keydown.esc="drawer = false">
+    <section class="dashboard" :class="{ 'inventory-shell': screen.startsWith('inventory') }" id="dashboard" :aria-labelledby="screen === 'dashboard' ? 'dashboard-title' : undefined" :aria-label="screen.startsWith('inventory') ? tr('inventory.title') : undefined" @keydown.esc="drawer = false">
         <aside class="sidebar" :class="{open: drawer}" id="sidebar" :aria-label="tr('navigation.main')">
             <div class="sidebar-brand">
                 <svg class="sidebar-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
@@ -22,10 +22,11 @@ const drawer = ref(false);
             </div>
             <nav>
                 <div class="nav-label">{{ tr('navigation.workspace') }}</div>
-                <div class="nav-item active" aria-current="page">
+                <a class="nav-item" :class="{ active: screen === 'dashboard' }" :aria-current="screen === 'dashboard' ? 'page' : undefined" href="/dashboard">
                     <span class="nav-glyph" aria-hidden="true">⌂</span>
                     <span>{{ tr('dashboard.title') }}</span>
-                </div>
+                </a>
+                <a class="nav-item" :class="{ active: screen.startsWith('inventory') }" :aria-current="screen.startsWith('inventory') ? 'page' : undefined" href="/inventory"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>{{ tr('inventory.title') }}</a>
             </nav>
         </aside>
         <div class="dashboard-column">

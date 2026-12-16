@@ -11,16 +11,18 @@
 | 2026-12-15 | XZ approved the recovery plan and authorized execution of Stage 0 (local Git baseline and recovery check) and Stage 1 (documentation reconciliation) only. | Keep the repository local, with no remote or publication. Feature development remains suspended. |
 | 2026-12-15 | XZ subsequently authorized bounded recovery Stages 2–6 in separate turns. Stage 2 was closed after the affected Firefox Secure cookies were cleared; Stage 5 included a separately authorized local admin and private owner sign-in. Stage 6 permits full-width dashboard styling, sign-in accessibility, formatting and verification follow-up. | Preserve the existing stack and local shared MySQL. At that point Stage 7, feature work, independent recheck and foundation acceptance were still pending. |
 | 2026-12-15 | XZ accepted the Stage 5 browser-history limitation for the current empty shell. | Back can display the prior empty shell after logout; refresh and direct dashboard requests redirected to login. Revisit cache behavior before sensitive or live shop data is shown. |
+| 2026-12-15 | XZ authorized Inventory V1 for a local single-shop academic simulation: finished stone-free individual pieces, four demo grades, exact gross weight in hundredths of a yway, and code-only QR identity. | Implement protected inventory identity and bilingual screens on shared local MySQL. QR labeling remains incomplete while the approved machine cannot reach the package registry; no rate or sales behavior is implied. |
+| 2026-12-16 | XZ authorized Detail-only Inventory soft delete and localized action feedback. | Retain the row and unique code, hide deleted pieces from active views and routes, use an admin-protected CSRF DELETE form with an in-app confirmation dialog, and show one-request success notices. No force-delete or restore UI. |
 
 ## Further authorization required
 
-Stage 7 was independently rechecked and XZ accepted the current local foundation with the evidence gaps listed in [verification](verification.md). Further feature work and changes outside this accepted baseline require separate XZ approval. See [development status](development-status.md).
+Stage 7 was independently rechecked and XZ accepted the current local foundation with the evidence gaps listed in [verification](verification.md). XZ later authorized the Inventory V1 slice and its bounded follow-ups recorded in [inventory plan](inventory-plan.md). Further feature work requires separate XZ approval. See [development status](development-status.md).
 
 ## Not yet approved
 
-- Weight precision, fractional Yway handling, monetary rounding, rate effective-time rules, and how to correct a published rate without changing history.
+- Monetary rounding, rate effective-time rules, and how to correct a published rate without changing history. Inventory gross-weight precision is settled for the approved slice; future net-weight rules remain open.
 - Role matrix and sensitive actions: rate changes, cost/profit visibility, discounts, overrides, stock adjustments, buyback, exchange, and reversals. The October permission matrix is a proposal, not permission to implement.
-- Exact buyback deductions and exchange settlement cases, receipt fields, supported payment methods, QR payload and printer requirements.
+- Exact buyback deductions and exchange settlement cases, receipt fields, supported payment methods, and physical printer requirements. The initial code-only QR payload was later expanded by separate approval to code, name, purity and exact weight.
 - The October document also described the project as a thesis. No current academic requirement is assumed for the client delivery.
 
 When XZ confirms a decision, record its date, source, and affected scope here; keep superseded entries for traceability.
