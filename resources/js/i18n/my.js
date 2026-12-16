@@ -125,5 +125,6 @@ export default {
     "category.earrings": "နားကပ်",
     "navigation.main": "ပင်မ လမ်းညွှန်",
     "navigation.menu": "မီနူး",
-    "navigation.workspace": "လုပ်ငန်းခွင်"
+    "navigation.workspace": "လုပ်ငန်းခွင်",
+    "inventory.notice.dismiss": "အသိပေးချက် ပိတ်ရန်"
 };

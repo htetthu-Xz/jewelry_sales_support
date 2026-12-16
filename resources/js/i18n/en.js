@@ -125,5 +125,6 @@ export default {
     "category.earrings": "Earrings",
     "navigation.main": "Main navigation",
     "navigation.menu": "Menu",
-    "navigation.workspace": "Workspace"
+    "navigation.workspace": "Workspace",
+    "inventory.notice.dismiss": "Dismiss notice"
 };
