@@ -23,11 +23,14 @@ const drawer = ref(false);
             <nav>
                 <div class="nav-label">{{ tr('navigation.workspace') }}</div>
                 <a class="nav-item" :class="{ active: screen === 'dashboard' }" :aria-current="screen === 'dashboard' ? 'page' : undefined" href="/dashboard">
-                    <span class="nav-glyph" aria-hidden="true">⌂</span>
+                    <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Zm6 11v-8h6v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <span>{{ tr('dashboard.title') }}</span>
                 </a>
                 <a class="nav-item" :class="{ active: screen.startsWith('inventory') }" :aria-current="screen.startsWith('inventory') ? 'page' : undefined" href="/inventory"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>{{ tr('inventory.title') }}</a>
             </nav>
+            <svg class="sidebar-ornament" viewBox="0 0 220 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M0 12h84m52 0h84M90 6l6 6-6 6-6-6 6-6Zm20-4 10 10-10 10-10-10 10-10Zm20 4 6 6-6 6-6-6 6-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            </svg>
         </aside>
         <div class="dashboard-column">
             <header class="dash-header">

@@ -9,6 +9,7 @@ Route::redirect('/', '/dashboard');
 Route::get('/login', [AdminSessionController::class, 'show'])->middleware('guest')->name('login');
 Route::post('/login', [AdminSessionController::class, 'store'])->middleware('guest');
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'can:access-admin'])->name('dashboard');
+Route::post('/dashboard/gold-rates/refresh', [DashboardController::class, 'refresh'])->middleware(['auth', 'can:access-admin'])->name('dashboard.gold-rates.refresh');
 Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::get('/inventory/register', [InventoryController::class, 'create'])->name('inventory.create');

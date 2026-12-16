@@ -8,6 +8,10 @@ XZ accepted the current local foundation (`5b04533`) on 2026-12-15 (Myanmar time
 
 The later approved soft-delete follow-up added only nullable `inventory_items.deleted_at` through targeted migration `2026_12_16_000003_add_deleted_at_to_inventory_items_table` (local batch 4). Its preflight confirmed loopback MySQL `jewelry_sales`, InnoDB and no other pending migration. Do not reset this shared database to repeat verification.
 
+Dashboard reference gold rates use the optional local `SETLIVE_API_KEY` variable. Set it only in the local Laravel environment; do not put it in source, browser code, logs or documentation. When absent, the Dashboard shows rates and estimates as unavailable. The server requests only SetLive's gold endpoint and caches normalized quotes; sales panels remain demos. No scheduler or webhook is required.
+
+Normal Dashboard loading reads a three-minute versioned gold cache and fetches only on a cache miss. The admin-only, CSRF-protected Refresh button can request an upstream check through a same-origin POST, subject to a shared 20-second cooldown and one-minute failure backoff. A failed check retains any usable cached quote and reports the failure; it does not claim a newer quote time.
+
 ## Historical setup evidence
 
 - Node 24.24.0 and PHP 8.3.16 were available on Htetthu-Xeno.

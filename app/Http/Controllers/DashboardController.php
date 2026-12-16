@@ -2,12 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InventoryItem;
+use App\Services\ReferenceGoldRates;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function refresh(ReferenceGoldRates $goldRates): JsonResponse
     {
-        return view('app', ['screen' => 'dashboard']);
+        return response()->json($goldRates->refresh());
+    }
+
+    public function __invoke(ReferenceGoldRates $goldRates): View
+    {
+        $today = CarbonImmutable::now('Asia/Yangon')->startOfDay();
+        $startUtc = $today->setTimezone('UTC');
+        $endUtc = $today->addDay()->setTimezone('UTC');
+
+        return view('app', ['screen' => 'dashboard', 'payload' => [
+            'available' => InventoryItem::query()->where('status', 'available')->count(),
+            'unavailable' => InventoryItem::query()->where('status', 'unavailable')->count(),
+            'newToday' => InventoryItem::query()->where('created_at', '>=', $startUtc)
+                ->where('created_at', '<', $endUtc)->count(),
+            'goldRates' => $goldRates->get(),
+        ]]);
     }
 }

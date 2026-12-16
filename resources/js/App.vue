@@ -62,7 +62,7 @@ provide('locale', { tr, language });
                     </button>
                 </div>
             </Transition>
-            <DashboardPage v-if="screen === 'dashboard'" />
+            <DashboardPage v-if="screen === 'dashboard'" :payload="payload" :token="token" />
             <InventoryListPage v-else-if="screen === 'inventory-list'" :payload="payload" />
             <InventoryRegisterPage v-else-if="screen === 'inventory-register'" :payload="payload" :errors="fieldErrors" :token="token" />
             <InventoryRegisterPage v-else-if="screen === 'inventory-edit'" :payload="payload" :errors="fieldErrors" :token="token" edit />

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\InventoryItem;
 use App\Models\PurityGrade;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -12,6 +13,47 @@ use Tests\TestCase;
 
 class InventoryTest extends TestCase
 {
+    public function test_dashboard_counts_active_stock_and_yangon_registration_day(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $user->forceFill(['is_admin' => true])->save();
+            $this->actingAs($user);
+            $this->travelTo(CarbonImmutable::parse('2026-12-16 12:00:00', 'Asia/Yangon'));
+
+            try {
+                $start = CarbonImmutable::parse('2026-12-16 00:00:00', 'Asia/Yangon')->utc();
+                $end = $start->addDay();
+                $baseAvailable = InventoryItem::query()->where('status', 'available')->count();
+                $baseUnavailable = InventoryItem::query()->where('status', 'unavailable')->count();
+                $baseToday = InventoryItem::query()->where('created_at', '>=', $start)
+                    ->where('created_at', '<', $end)->count();
+                $grade = PurityGrade::query()->firstOrFail();
+                $rows = [
+                    ['available', '2026-12-15 17:29:59', null],
+                    ['available', '2026-12-15 17:30:00', null],
+                    ['unavailable', '2026-12-16 17:29:59', null],
+                    ['available', '2026-12-16 17:30:00', null],
+                    ['available', '2026-12-16 06:00:00', '2026-12-16 07:00:00'],
+                ];
+                foreach ($rows as [$status, $created, $deleted]) {
+                    DB::table('inventory_items')->insert([
+                        'item_code' => 'JSS-'.strtoupper(Str::random(12)), 'name' => 'Synthetic dashboard',
+                        'category' => 'ring', 'purity_grade_id' => $grade->id, 'intake_date' => '2026-12-16',
+                        'source' => 'in_house', 'gross_weight_hundredths' => 100, 'status' => $status,
+                        'created_by' => $user->id, 'created_at' => $created, 'updated_at' => $created,
+                        'deleted_at' => $deleted,
+                    ]);
+                }
+
+                $this->get('/dashboard')->assertOk()->assertViewHas('payload', fn ($payload) => $payload['available'] === $baseAvailable + 3
+                    && $payload['unavailable'] === $baseUnavailable + 1
+                    && $payload['newToday'] === $baseToday + 2);
+            } finally {
+                $this->travelBack();
+            }
+        });
+    }
+
     public function test_edit_availability_and_label_payload_preserve_identity(): void
     {
         $this->withFixture(function (User $user): void {

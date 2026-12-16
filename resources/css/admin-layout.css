@@ -241,6 +241,9 @@
 /* Shared authenticated chrome for Dashboard and Inventory. */
 .dashboard { background:#f8f2ec; }
 .dashboard .sidebar { background:#2b1b17; color:#fff7ed; border-right:0; }
+.dashboard .sidebar { display:flex; flex-direction:column; }
+.dashboard .sidebar nav { min-height:0; overflow-y:auto; }
+.dashboard .sidebar-ornament { display:block; width:calc(100% - 44px); max-width:220px; height:24px; flex:none; margin:auto auto 26px; color:#a67b53; }
 .dashboard .sidebar-brand { color:#fff7ed; border-bottom-color:#60453a; font-family:Georgia,'Noto Sans Myanmar',serif; font-size:16px; letter-spacing:.035em; }
 .dashboard .sidebar-mark { color:#c99b63; }
 .dashboard .nav-label { color:#d2bda8; }

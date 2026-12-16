@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'setlive' => [
+        'key' => env('SETLIVE_API_KEY'),
+    ],
+
 ];
