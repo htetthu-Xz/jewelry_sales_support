@@ -27,6 +27,7 @@ const drawer = ref(false);
                     <span>{{ tr('dashboard.title') }}</span>
                 </a>
                 <a class="nav-item" :class="{ active: screen.startsWith('inventory') }" :aria-current="screen.startsWith('inventory') ? 'page' : undefined" href="/inventory"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>{{ tr('inventory.title') }}</a>
+                <a class="nav-item" :class="{ active: screen === 'sale-draft' }" :aria-current="screen === 'sale-draft' ? 'page' : undefined" href="/sales/new"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M3 4h2l2 12h12l2-9H6m3 13a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ tr('sale.nav') }}</a>
             </nav>
             <svg class="sidebar-ornament" viewBox="0 0 220 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M0 12h84m52 0h84M90 6l6 6-6 6-6-6 6-6Zm20-4 10 10-10 10-10-10 10-10Zm20 4 6 6-6 6-6-6 6-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />

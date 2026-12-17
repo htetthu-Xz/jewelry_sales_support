@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject } from 'vue';
 import InventoryCategoryIcon from '../components/InventoryCategoryIcon.vue';
+import InventoryActionIcon from '../components/InventoryActionIcon.vue';
 
 const { tr, language } = inject('locale');
 const props = defineProps({ payload: Object });
@@ -30,11 +31,11 @@ const statusUrl = status => {
             </div>
         </div>
 
-        <div class="inventory-list-controls"><strong class="inventory-count">{{ resultCount }}</strong><div class="inventory-status-filters" :aria-label="tr('inventory.status')"><a :href="statusUrl('available')" class="inventory-status-chip" :aria-current="payload.filters.status === 'available' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'available' ? '✓' : '□' }}</span>{{ tr('inventory.available') }}</a><a :href="statusUrl('unavailable')" class="inventory-status-chip" :aria-current="payload.filters.status === 'unavailable' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'unavailable' ? '✓' : '□' }}</span>{{ tr('inventory.unavailable') }}</a></div><a class="inventory-action" href="/inventory/register">＋ {{ tr('inventory.register') }}</a></div>
+        <div class="inventory-list-controls"><strong class="inventory-count">{{ resultCount }}</strong><div class="inventory-status-filters" :aria-label="tr('inventory.status')"><a :href="statusUrl('available')" class="inventory-status-chip" :aria-current="payload.filters.status === 'available' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'available' ? '✓' : '□' }}</span>{{ tr('inventory.available') }}</a><a :href="statusUrl('unavailable')" class="inventory-status-chip" :aria-current="payload.filters.status === 'unavailable' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'unavailable' ? '✓' : '□' }}</span>{{ tr('inventory.unavailable') }}</a></div><a class="inventory-action inventory-icon-action" href="/inventory/register"><InventoryActionIcon name="add" />{{ tr('inventory.register') }}</a></div>
 
         <form class="inventory-filters" action="/inventory" method="get" role="search" :aria-label="tr('inventory.filterTitle')">
             <div class="inventory-filter-heading">{{ tr('inventory.filterTitle') }}</div>
-            <label>{{ tr('inventory.search') }}<input name="q" :value="payload.filters.q || ''" maxlength="160"></label>
+            <label>{{ tr('inventory.search') }}<span class="inventory-search-field"><InventoryActionIcon name="search" /><input name="q" :value="payload.filters.q || ''" maxlength="160"></span></label>
             <label>{{ tr('inventory.category') }}<select name="category"><option value="">{{ tr('inventory.all') }}</option><option v-for="category in payload.categories" :key="category" :value="category" :selected="payload.filters.category === category">{{ tr(`category.${category}`) }}</option></select></label>
             <label>{{ tr('inventory.purity') }}<select name="grade"><option value="">{{ tr('inventory.all') }}</option><option v-for="grade in payload.grades" :key="grade.id" :value="grade.id" :selected="String(payload.filters.grade || '') === String(grade.id)">{{ gradeLabel(grade) }}</option></select></label>
             <input v-if="payload.filters.status" type="hidden" name="status" :value="payload.filters.status">

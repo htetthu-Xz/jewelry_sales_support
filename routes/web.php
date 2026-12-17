@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\SaleInventoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -20,5 +21,9 @@ Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
     Route::delete('/inventory/{code}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
     Route::get('/inventory/{code}/label', [InventoryController::class, 'label'])->name('inventory.label');
     Route::get('/inventory/{code}', [InventoryController::class, 'show'])->name('inventory.show');
+    Route::get('/sales/new', [SaleInventoryController::class, 'show'])->name('sales.new');
+    Route::get('/sales/inventory', [SaleInventoryController::class, 'index'])->name('sales.inventory.index');
+    Route::get('/sales/inventory/{code}', [SaleInventoryController::class, 'lookup'])
+        ->where('code', 'JSS-[A-F0-9]{12}')->name('sales.inventory.lookup');
 });
 Route::post('/logout', [AdminSessionController::class, 'destroy'])->middleware('auth')->name('logout');

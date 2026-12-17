@@ -13,6 +13,119 @@ use Tests\TestCase;
 
 class InventoryTest extends TestCase
 {
+    public function test_sale_draft_uses_only_available_inventory_and_current_defaults(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $this->get('/sales/new')->assertRedirect('/login');
+            $this->getJson('/sales/inventory')->assertUnauthorized();
+            $this->getJson('/sales/inventory/JSS-000000000000')->assertUnauthorized();
+            $this->actingAs($user);
+            $this->getJson('/sales/inventory')->assertForbidden();
+            $this->getJson('/sales/inventory/JSS-000000000000')->assertForbidden();
+            $user->forceFill(['is_admin' => true])->save();
+
+            $grade = PurityGrade::query()->firstOrFail();
+            $prefix = 'Synthetic sales '.Str::uuid();
+            $codes = array_map(fn () => 'JSS-'.strtoupper(bin2hex(random_bytes(6))), range(1, 5));
+            foreach ([
+                [$codes[0], 'ring', 'available', null, null, null],
+                [$codes[1], 'ring', 'available', 0, 0, null],
+                [$codes[2], 'ring', 'unavailable', null, null, null],
+                [$codes[3], 'ring', 'available', null, null, now()],
+                [$codes[4], 'pendant', 'available', 928, 25000, null],
+            ] as [$code, $category, $status, $wastage, $workmanship, $deleted]) {
+                DB::table('inventory_items')->insert([
+                    'item_code' => $code, 'name' => $prefix,
+                    'category' => $category, 'purity_grade_id' => $grade->id, 'intake_date' => '2026-12-16',
+                    'source' => 'in_house', 'gross_weight_hundredths' => 100, 'status' => $status,
+                    'created_by' => $user->id, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => $deleted,
+                    'default_wastage_hundredths' => $wastage, 'default_workmanship_mmk' => $workmanship,
+                ]);
+            }
+
+            $this->get('/sales/new')->assertOk()->assertViewHas('screen', 'sale-draft');
+            $this->getJson('/sales/inventory?'.http_build_query(['q' => $prefix, 'category' => 'ring', 'grade' => $grade->id]))
+                ->assertOk()->assertJsonCount(2, 'items')
+                ->assertJsonPath('items.0.code', $codes[1])->assertJsonPath('items.0.wastage.yway', '0.00')
+                ->assertJsonPath('items.0.workmanship', 0)
+                ->assertJsonPath('items.1.code', $codes[0])->assertJsonPath('items.1.wastage', null)
+                ->assertJsonPath('items.1.workmanship', null)->assertJsonPath('hasMore', false);
+            $this->getJson('/sales/inventory?'.http_build_query(['q' => $codes[4]]))
+                ->assertOk()->assertJsonCount(1, 'items')->assertJsonPath('items.0.code', $codes[4]);
+            $this->getJson('/sales/inventory?'.http_build_query(['q' => $prefix, 'grade' => $grade->id + 99999]))
+                ->assertOk()->assertJsonCount(0, 'items');
+            $this->getJson('/sales/inventory?'.http_build_query(['q' => $prefix.'%']))
+                ->assertOk()->assertJsonCount(0, 'items');
+            $this->getJson('/sales/inventory?category=invalid')->assertUnprocessable();
+            $this->getJson('/sales/inventory/'.$codes[4])->assertOk()
+                ->assertJsonPath('wastage.pae', 1)->assertJsonPath('wastage.yway', '1.28')
+                ->assertJsonPath('workmanship', 25000);
+            $this->getJson('/sales/inventory/'.$codes[2])->assertNotFound();
+            $this->getJson('/sales/inventory/'.$codes[3])->assertNotFound();
+
+            InventoryItem::query()->where('item_code', $codes[0])->update(['status' => 'unavailable']);
+            $this->getJson('/sales/inventory/'.$codes[0])->assertNotFound();
+        });
+    }
+
+    public function test_optional_sale_defaults_round_trip_without_erasing_omitted_updates(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $user->forceFill(['is_admin' => true])->save();
+            $this->actingAs($user);
+            $grade = PurityGrade::query()->firstOrFail();
+            $data = ['name' => 'Synthetic defaults '.Str::random(9), 'category' => 'ring',
+                'purity_grade_id' => $grade->id, 'intake_date' => '2026-12-16', 'source' => 'in_house',
+                'kyattha' => '0', 'pae' => '1', 'yway' => '0'];
+
+            $this->post('/inventory', $data)->assertRedirect();
+            $unset = InventoryItem::query()->where('name', $data['name'])->firstOrFail();
+            $this->assertNull($unset->default_wastage_hundredths);
+            $this->assertNull($unset->default_workmanship_mmk);
+
+            $data['name'] .= ' set';
+            $this->post('/inventory', $data + [
+                'default_wastage_pae' => '0', 'default_wastage_yway' => '0', 'default_workmanship_mmk' => '0',
+            ])->assertRedirect();
+            $item = InventoryItem::query()->where('name', $data['name'])->firstOrFail();
+            $this->assertSame(0, (int) $item->default_wastage_hundredths);
+            $this->assertSame(0, (int) $item->default_workmanship_mmk);
+
+            $code = $item->item_code;
+            $this->put("/inventory/$code", $data + ['status' => 'available',
+                'default_wastage_pae' => '2', 'default_wastage_yway' => '1.28',
+                'default_workmanship_mmk' => '50000'])->assertRedirect();
+            $this->assertSame(1728, (int) $item->fresh()->default_wastage_hundredths);
+            $this->assertSame(50000, (int) $item->fresh()->default_workmanship_mmk);
+            $this->get("/inventory/$code/edit")->assertOk()->assertViewHas('payload', fn ($payload) => $payload['item']['saleDefaults']['wastage']['pae'] === 2
+                && $payload['item']['saleDefaults']['wastage']['yway'] === '1.28'
+                && (int) $payload['item']['saleDefaults']['workmanship'] === 50000);
+
+            $this->put("/inventory/$code", array_replace($data, ['name' => $data['name'].' renamed', 'status' => 'available']))->assertRedirect();
+            $this->assertSame(1728, (int) $item->fresh()->default_wastage_hundredths);
+            $this->assertSame(50000, (int) $item->fresh()->default_workmanship_mmk);
+
+            $this->from("/inventory/$code/edit")->put("/inventory/$code", $data + ['status' => 'available',
+                'default_wastage_pae' => '16', 'default_wastage_yway' => '0',
+                'default_workmanship_mmk' => '1000000000'])
+                ->assertSessionHasErrors(['default_wastage_pae', 'default_workmanship_mmk'])
+                ->assertSessionHas('_old_input.default_wastage_pae', '16');
+            $this->assertSame(1728, (int) $item->fresh()->default_wastage_hundredths);
+
+            $this->from("/inventory/$code/edit")->put("/inventory/$code", $data + ['status' => 'available',
+                'default_wastage_yway' => '8'])->assertSessionHasErrors('default_wastage_yway');
+            $this->assertSame(1728, (int) $item->fresh()->default_wastage_hundredths);
+
+            $this->put("/inventory/$code", $data + ['status' => 'available',
+                'default_wastage_pae' => '', 'default_wastage_yway' => '',
+                'default_workmanship_mmk' => ''])->assertRedirect();
+            $this->assertNull($item->fresh()->default_wastage_hundredths);
+            $this->assertNull($item->fresh()->default_workmanship_mmk);
+            $this->put("/inventory/$code", $data + ['status' => 'available', 'default_wastage_yway' => '0.25'])->assertRedirect();
+            $this->assertSame(25, (int) $item->fresh()->default_wastage_hundredths);
+        });
+    }
+
     public function test_dashboard_counts_active_stock_and_yangon_registration_day(): void
     {
         $this->withFixture(function (User $user): void {

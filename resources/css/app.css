@@ -5,6 +5,7 @@
 @import './admin-layout.css';
 @import './dashboard-overview.css';
 @import './inventory.css';
+@import './sale-preview.css';
 @import './responsive.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

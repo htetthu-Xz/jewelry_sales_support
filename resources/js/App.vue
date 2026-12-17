@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage.vue';
 import InventoryListPage from './pages/InventoryListPage.vue';
 import InventoryRegisterPage from './pages/InventoryRegisterPage.vue';
 import InventoryDetailPage from './pages/InventoryDetailPage.vue';
+import SaleDraftPage from './pages/SaleDraftPage.vue';
 import AdminLayout from './layouts/AdminLayout.vue';
 import LanguageSwitcher from './components/LanguageSwitcher.vue';
 
@@ -67,6 +68,7 @@ provide('locale', { tr, language });
             <InventoryRegisterPage v-else-if="screen === 'inventory-register'" :payload="payload" :errors="fieldErrors" :token="token" />
             <InventoryRegisterPage v-else-if="screen === 'inventory-edit'" :payload="payload" :errors="fieldErrors" :token="token" edit />
             <InventoryDetailPage v-else-if="screen === 'inventory-detail'" :payload="payload" />
+            <SaleDraftPage v-else-if="screen === 'sale-draft'" :payload="payload" />
         </AdminLayout>
     </div>
 </template>

@@ -64,6 +64,7 @@ class InventoryController extends Controller
         $data = $this->validatedItem($request);
 
         $weight = $this->weight($data);
+        $defaults = $this->saleDefaults($request, $data);
 
         $item = new InventoryItem;
         $item->forceFill([
@@ -72,6 +73,7 @@ class InventoryController extends Controller
             'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
             'source' => $data['source'], 'gross_weight_hundredths' => $weight,
             'status' => 'available', 'created_by' => Auth::id(),
+            ...$defaults,
         ])->save();
 
         return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.created');
@@ -88,6 +90,9 @@ class InventoryController extends Controller
             'kyattha' => ['required', 'regex:/^(0|[1-9][0-9]{0,9})$/D'],
             'pae' => ['required', 'regex:/^(?:[0-9]|1[0-5])$/D'],
             'yway' => ['required', 'regex:/^[0-7](?:\.[0-9]{1,2})?$/D'],
+            'default_wastage_pae' => ['sometimes', 'nullable', 'regex:/^(?:[0-9]|1[0-5])$/D'],
+            'default_wastage_yway' => ['sometimes', 'nullable', 'regex:/^[0-7](?:\.[0-9]{1,2})?$/D'],
+            'default_workmanship_mmk' => ['sometimes', 'nullable', 'regex:/^(0|[1-9][0-9]{0,8})$/D'],
         ], [
             'name.required' => 'inventory.error.nameRequired',
             'name.string' => 'inventory.error.nameRequired',
@@ -107,6 +112,9 @@ class InventoryController extends Controller
             'pae.regex' => 'inventory.error.pae',
             'yway.required' => 'inventory.error.yway',
             'yway.regex' => 'inventory.error.yway',
+            'default_wastage_pae.regex' => 'inventory.error.defaultWastagePae',
+            'default_wastage_yway.regex' => 'inventory.error.defaultWastageYway',
+            'default_workmanship_mmk.regex' => 'inventory.error.defaultWorkmanship',
         ]);
 
     }
@@ -120,12 +128,37 @@ class InventoryController extends Controller
         }
     }
 
+    private function saleDefaults(Request $request, array $data): array
+    {
+        $defaults = [];
+        if ($request->exists('default_wastage_pae') || $request->exists('default_wastage_yway')) {
+            $pae = $data['default_wastage_pae'] ?? null;
+            $yway = $data['default_wastage_yway'] ?? null;
+            if ($pae === null && $yway === null) {
+                $defaults['default_wastage_hundredths'] = null;
+            } else {
+                [$whole, $fraction] = array_pad(explode('.', $yway ?? '0', 2), 2, '');
+                $defaults['default_wastage_hundredths'] = ((int) ($pae ?? '0') * 800)
+                    + ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+            }
+        }
+        if ($request->exists('default_workmanship_mmk')) {
+            $defaults['default_workmanship_mmk'] = ($data['default_workmanship_mmk'] ?? null) === null
+                ? null : (int) $data['default_workmanship_mmk'];
+        }
+
+        return $defaults;
+    }
+
     public function edit(string $code): View
     {
         $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
 
         return view('app', ['screen' => 'inventory-edit', 'payload' => array_merge($this->options(), [
-            'item' => $this->itemPayload($item), 'old' => old(),
+            'item' => array_merge($this->itemPayload($item), ['saleDefaults' => [
+                'wastage' => $item->default_wastage_hundredths === null ? null : GrossWeight::parts((int) $item->default_wastage_hundredths),
+                'workmanship' => $item->default_workmanship_mmk,
+            ]]), 'old' => old(),
         ])]);
     }
 
@@ -134,6 +167,7 @@ class InventoryController extends Controller
         $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
         $data = $this->validatedItem($request);
         $weight = $this->weight($data);
+        $defaults = $this->saleDefaults($request, $data);
         $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]], [
             'status.required' => 'inventory.error.status', 'status.in' => 'inventory.error.status',
         ])['status'];
@@ -141,6 +175,7 @@ class InventoryController extends Controller
             'name' => $data['name'], 'category' => $data['category'],
             'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
             'source' => $data['source'], 'gross_weight_hundredths' => $weight, 'status' => $status,
+            ...$defaults,
         ])->save();
 
         return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.updated');
@@ -170,6 +205,10 @@ class InventoryController extends Controller
             'grade' => $item->purityGrade, 'purity_grade_id' => $item->purity_grade_id,
             'intakeDate' => $item->intake_date->format('Y-m-d'), 'source' => $item->source,
             'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
+            'saleDefaults' => [
+                'wastage' => $item->default_wastage_hundredths === null ? null : GrossWeight::parts((int) $item->default_wastage_hundredths),
+                'workmanship' => $item->default_workmanship_mmk,
+            ],
             'status' => $item->status, 'creator' => $item->creator->name,
             'createdAt' => $item->created_at->toIso8601String(), 'updatedAt' => $item->updated_at->toIso8601String(),
         ];

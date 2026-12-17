@@ -1,6 +1,7 @@
 <script setup>
 import { inject, nextTick, ref } from 'vue';
 import InventoryCategoryIcon from '../components/InventoryCategoryIcon.vue';
+import InventoryActionIcon from '../components/InventoryActionIcon.vue';
 
 const { tr, language } = inject('locale');
 const props = defineProps({ payload: Object });
@@ -57,7 +58,7 @@ const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.l
             </div>
         </div>
 
-        <div class="inventory-detail-actions"><a class="inventory-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`">{{ tr('inventory.edit') }}</a><button class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action" type="button" @click="openPreview">{{ tr('inventory.labelPreview') }}</button><button class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
+        <div class="inventory-detail-actions"><a class="inventory-action inventory-icon-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`"><InventoryActionIcon name="edit" />{{ tr('inventory.edit') }}</a><button class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action inventory-icon-action" type="button" @click="openPreview"><InventoryActionIcon name="label" />{{ tr('inventory.labelPreview') }}</button><button class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
         <form v-if="availability" class="inventory-availability-change" method="post" :action="`/inventory/${encodeURIComponent(item.code)}/availability`"><input type="hidden" name="_token" :value="documentToken"><input type="hidden" name="_method" value="PATCH"><p>{{ tr('inventory.chooseAvailability') }}</p><label><input type="radio" name="status" value="available" :checked="item.status === 'available'">{{ tr('inventory.available') }}</label><label><input type="radio" name="status" value="unavailable" :checked="item.status === 'unavailable'">{{ tr('inventory.unavailable') }}</label><button class="inventory-action" type="submit">{{ tr('inventory.saveChanges') }}</button></form>
 
         <div class="inventory-detail-content-grid"><section class="inventory-detail-panel" :aria-label="tr('inventory.pieceInformation')">
@@ -68,6 +69,8 @@ const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.l
                 <div><dt>{{ tr('inventory.category') }}</dt><dd>{{ tr(`category.${item.category}`) }}</dd></div>
                 <div><dt>{{ tr('inventory.intakeDate') }}</dt><dd>{{ date(item.intakeDate) }}</dd></div>
                 <div><dt>{{ tr('inventory.source') }}</dt><dd>{{ tr(item.source === 'purchased' ? 'inventory.purchased' : 'inventory.inHouse') }}</dd></div>
+                <div><dt>{{ tr('inventory.wastageAllowance') }}</dt><dd v-if="item.saleDefaults.wastage">{{ item.saleDefaults.wastage.pae }} {{ tr('inventory.pae') }} / {{ item.saleDefaults.wastage.yway }} {{ tr('inventory.yway') }}</dd><dd v-else>{{ tr('inventory.unset') }}</dd></div>
+                <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ item.saleDefaults.workmanship === null ? tr('inventory.unset') : `${Number(item.saleDefaults.workmanship).toLocaleString(language === 'my' ? 'my-MM' : 'en-US')} MMK` }}</dd></div>
             </dl>
         </section>
         <section class="inventory-detail-panel inventory-audit" :aria-label="tr('inventory.recordHistory')">
