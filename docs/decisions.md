@@ -60,3 +60,7 @@ XZ approved a standalone Sales History menu below Sales and server-side paginati
 
 ## Sales History receipt preview and Back controls
 On 2026-12-19, XZ approved the print-first Sales History receipt mockup and requested button-style Back controls throughout the app. History preview and checkout completion use the same immutable voucher snapshot but different entry points. The preview remains read-only and must not include buyer contact fields or replay the checkout animation.
+
+
+## Completed sales on the Dashboard
+On 2026-12-19, XZ approved attaching the existing Dashboard layout to completed sales. Use the immutable sale total after receipt discount, not gross cash tendered or current gold rates. Count pieces via the saved sale lines. Do not include drafts, buybacks or exchanges. No data is written by the Dashboard.

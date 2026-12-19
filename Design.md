@@ -141,3 +141,10 @@ Adding a piece may refresh rates in the background. Do not repeat the pending st
 ## Sales History receipt preview and Back controls
 View receipt opens a dedicated preview of the existing customer voucher using its saved data and PAID watermark. Keep Sales History selected. The preview uses an outlined Back to Sales History action and a separate Print receipt button. Printing uses the browser and excludes shell chrome and preview controls; no automatic print or PDF file generation. The checkout confirmation receipt and animation stay separate. A legacy sale without a saved shop identity must not print under a later shop identity.
 Use outlined button styling for page-level Back actions, not bare underlined text. Keep an anchor with its real destination for navigation and a button for same-page actions. Apply the shared style to Sales History, Inventory Details/Create/Edit and Manage Purities; preserve existing Back to draft behavior.
+
+
+## Completed sales on the Dashboard
+Keep the approved overview and panel positions. Replace sales demos with completed sale totals, voucher count and sold line count for today in Asia/Yangon. Show the last seven Yangon dates including today in Sales Trend, filling empty days with zero. Recent Transactions lists up to five completed sales, newest first; View all opens Sales History. When no sales are recorded, use zero and an explicit empty table message. Keep the Gold Rates and Quick Estimate reference-only behavior unchanged.
+
+
+Dashboard copy for shop use: no introductory filler, data-source key, or Real/Demo badges on recorded sales and stock. Keep reference-rate units, source and timestamp, useful stale/unavailable status, and one clear note distinguishing estimates from shop prices used at checkout.

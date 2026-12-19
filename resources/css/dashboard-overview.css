@@ -3,7 +3,6 @@
 .dashboard-page-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 .dashboard-overview-page h1 { margin: 0 0 2px; font-family: Georgia, 'Noto Sans Myanmar', serif; font-size: clamp(32px, 3vw, 40px); line-height: 1.08; font-weight: 700; letter-spacing: -.03em; }
 .dashboard-page-heading p { margin: 0; color: #5e514a; font-size: 17px; }
-.dashboard-demo-key { max-width: 360px; padding: 6px 10px; border: 1px solid #d6bba6; border-radius: 6px; background: #f4e9df; color: #67442e; font-size: 12px; line-height: 1.3; }
 .dashboard-panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-items: start; }
 .dashboard-panel-stack { display:grid; gap:16px; align-content:start; min-width:0; }
 .dashboard-panel { min-width: 0; padding: 12px 17px 14px; border: 1px solid #cdb5a6; border-radius: 12px; background: #fcf7f2; }
@@ -24,7 +23,6 @@
 .dashboard-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px 15px; }
 .dashboard-stat { display: grid; align-content: space-between; min-width: 0; min-height: 76px; padding: 9px 13px; border: 1px solid #d9c3b4; border-radius: 9px; background: #f6ece4; }
 .dashboard-stat > span { font: 15px/1.3 Arial, 'Noto Sans Myanmar', sans-serif; }
-.dashboard-stat small, .dashboard-shop-foot small { margin-left: 4px; color: #80654f; font: 10px/1.2 Arial, 'Noto Sans Myanmar', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .dashboard-stat strong { font: 700 clamp(20px, 2vw, 28px)/1.15 Arial, 'Noto Sans Myanmar', sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .dashboard-shop-foot { display: flex; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; margin-top: 12px; padding: 10px 10px 0; border-top: 1px solid #d7c5b8; font-size: 15px; }
 .dashboard-panel-subtitle { margin: -9px 0 9px; color: #574940; font-size: 16px; }
@@ -72,3 +70,6 @@
 @media (max-width: 1100px) { .dashboard-panel-grid { grid-template-columns: 1fr; } .dashboard-panel-stack { display:contents; } .dashboard-shop-panel { order:1; } .dashboard-rates-panel { order:2; } .dashboard-trend-panel { order:3; } .dashboard-estimate-panel { order:4; } .dashboard-transactions-panel { grid-column: auto; order:5; } }
 @media (max-width: 760px) { .dashboard-overview-page { padding: 21px 16px 35px; } .dashboard-page-heading { align-items: start; flex-direction: column; } .dashboard-overview-page h1 { font-size: 32px; } .dashboard-panel { padding: 15px; } .dashboard-stat-grid { gap: 9px; } .dashboard-stat { padding: 10px; } .dashboard-stat strong { font-size: 20px; } .dashboard-estimate-fields { grid-template-columns: repeat(3,minmax(0,1fr)); } .dashboard-estimate-fields label:first-child { grid-column: 1 / -1; } .dashboard-estimate-result { align-items: start; flex-direction: column; } }
 @media (max-width: 390px) { .dashboard-stat-grid { grid-template-columns: 1fr; } .dashboard-shop-foot { display: grid; } .dashboard-estimate-tabs button { font-size: 12px; } }
+.dashboard-history-link { text-decoration:none; font-weight:600; }
+.dashboard-history-link:hover { background:#efdfd0; }
+.dashboard-transactions-panel th[scope="row"] { overflow-wrap:anywhere; }

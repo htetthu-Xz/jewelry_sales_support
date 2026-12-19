@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InventoryItem;
+use App\Services\DashboardSales;
 use App\Services\ReferenceGoldRates;
 use App\Services\ShopGoldRates;
 use Carbon\CarbonImmutable;
@@ -16,7 +17,7 @@ class DashboardController extends Controller
         return response()->json($goldRates->refresh());
     }
 
-    public function __invoke(ReferenceGoldRates $goldRates, ShopGoldRates $shopRates): View
+    public function __invoke(ReferenceGoldRates $goldRates, ShopGoldRates $shopRates, DashboardSales $sales): View
     {
         $today = CarbonImmutable::now('Asia/Yangon')->startOfDay();
         $startUtc = $today->setTimezone('UTC');
@@ -27,6 +28,7 @@ class DashboardController extends Controller
             'unavailable' => InventoryItem::query()->where('status', 'unavailable')->count(),
             'newToday' => InventoryItem::query()->where('created_at', '>=', $startUtc)
                 ->where('created_at', '<', $endUtc)->count(),
+            'sales' => $sales->overview($today),
             'goldRates' => $goldRates->get(),
             'missingShopGrades' => $shopRates->missingShopGrades($today),
         ]]);

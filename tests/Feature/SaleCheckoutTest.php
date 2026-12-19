@@ -248,6 +248,59 @@ final class SaleCheckoutTest extends TestCase
         });
     }
 
+    public function test_dashboard_uses_completed_sales_and_yangon_day_boundaries(): void
+    {
+        $this->localTransaction(function (): void {
+            [$data, $piece, $grade] = $this->sample();
+            $this->get('/dashboard')->assertOk()->assertViewHas('payload', fn (array $payload): bool =>
+                $payload['sales']['amount'] === '0' && $payload['sales']['receipts'] === 0
+                && $payload['sales']['pieces'] === 0 && count($payload['sales']['trend']) === 7
+            );
+
+            $post = function (string $utc, int $pieceCount = 1) use ($data, $piece, $grade): string {
+                $request = $data;
+                $request['request_id'] = (string) Str::uuid();
+                $request['items'] = [];
+                for ($i = 0; $i < $pieceCount; $i++) {
+                    $next = $this->piece($piece->created_by, $grade);
+                    $request['items'][] = array_replace($data['items'][0], ['code' => $next->item_code]);
+                }
+                $request['discount'] = '1';
+                $request['expected_total'] = (string) ($pieceCount * 3 - 1);
+                $request['payment']['received'] = '10';
+                $code = basename($this->postJson('/sales/checkout', $request)->assertOk()->json('receipt'));
+                DB::table('sales')->where('receipt_code', $code)->update(['sold_at' => $utc]);
+
+                return $code;
+            };
+
+            $old = $post('2030-04-05 17:29:59');
+            $firstDay = $post('2030-04-05 17:30:00');
+            $yesterday = $post('2030-04-11 17:29:59');
+            $today = $post('2030-04-11 17:30:00', 2);
+            $latest = $post('2030-04-11 17:30:00');
+
+            $this->assertSame('available', $piece->fresh()->status);
+            $this->get('/dashboard')->assertOk()->assertViewHas('payload', function (array $payload) use ($latest, $today, $yesterday, $firstDay, $old): bool {
+                $sales = $payload['sales'];
+                $this->assertSame('7', $sales['amount']);
+                $this->assertSame(2, $sales['receipts']);
+                $this->assertSame(3, $sales['pieces']);
+                $this->assertSame(['2030-04-06', '2030-04-07', '2030-04-08', '2030-04-09', '2030-04-10', '2030-04-11', '2030-04-12'], array_column($sales['trend'], 'date'));
+                $this->assertSame(['2', '0', '0', '0', '0', '2', '7'], array_column($sales['trend'], 'amount'));
+                $this->assertSame([$latest, $today, $yesterday, $firstDay, $old], array_column($sales['recent'], 'reference'));
+                $this->assertSame(['2', '5', '2', '2', '2'], array_column($sales['recent'], 'amount'));
+
+                return true;
+            });
+
+            DB::table('sales')->where('receipt_code', $latest)->update(['total_mmk' => '9007199254740993']);
+            $this->get('/dashboard')->assertOk()->assertViewHas('payload', fn (array $payload): bool =>
+                $payload['sales']['amount'] === '9007199254740998'
+            );
+        });
+    }
+
     private function sample(): array
     {
         $this->travelTo(CarbonImmutable::parse('2030-04-12T03:00:00Z'));

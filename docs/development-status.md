@@ -230,3 +230,10 @@ The duplicate draft-footer loading text was removed, and Confirm sale remains bu
 
 ## Sales History receipt preview and Back controls
 History links now open the admin-only GET /sales/history/receipts/{code} in the existing shell. The route shares the saved receipt payload with checkout. The customer receipt component and print typography are reused for on-screen preview and paper output. A narrow-screen sidebar specificity issue found while testing Back was corrected without changing the desktop navigation. No migration or stock update was needed.
+
+
+## Completed sales on the Dashboard
+DashboardSales reads saved sale summaries, line counts and recent vouchers using date/index-bounded queries and returns exact whole-MMK strings. The seven chart dates use Asia/Yangon midnight boundaries converted to UTC. Inventory counts, rate notices and the reference estimator still use their existing sources. No migration was needed.
+
+
+Dashboard copy was cleaned up in English and Myanmar: no introductory filler, Real/Demo labels, or duplicated reference text. Gold-rate source, timestamp and actionable status remain. No data or calculation changes.

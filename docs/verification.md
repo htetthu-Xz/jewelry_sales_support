@@ -423,3 +423,9 @@ The recording shows the draft-footer rate text while adding a piece, and the Ret
 
 ## 2026-12-19: Sales History receipt preview and Back controls
 The loopback MySQL rollback-only suite passed 41 tests / 676 assertions, including protected access, shared immutable receipt payload, separate history view, and contact privacy. Vite production build passed. Signed-in local HTTPS Edge verified View receipt from History, no checkout animation, manual browser print invocation and voucher-only print CSS, Myanmar at 390px, a mobile sidebar that opens and closes correctly, and Back navigation. Manage Purities and Inventory Register Back actions were checked for an outline without an underline. No physical print, permanent test sale, stock change, commit, or push.
+
+## Completed sales on the Dashboard
+Vite build, 8 frontend tests and the local MySQL rollback-only Laravel suite (42 tests / 706 assertions) passed. Tests cover the zero state, exact Yangon midnight boundaries, net sales after discount, receipt and piece counts, zero-filled days, stable recent ordering, and exact amounts beyond the JavaScript safe integer. Signed-in Laragon HTTPS Edge verified cards against the server payload, seven plotted dates, recent sales, Myanmar at 390px and View all navigation. The browser did not write sales or stock. No commit or push.
+
+
+Dashboard copy follow-up: Vite build passed. Signed-in local Edge confirmed the title-only heading and absence of prototype labels, the reference-rate note in English and Myanmar, and the unchanged cards, seven chart dates, recent sales and History link. No sales or stock changed.
