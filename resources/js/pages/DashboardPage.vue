@@ -86,6 +86,14 @@ const chartFill = `${chartLine} L ${chartPoints.at(-1).x} 216 L ${chartPoints[0]
             <span class="dashboard-demo-key">{{ tr('dashboard.dataKey') }}</span>
         </div>
 
+        <div v-if="payload.missingShopGrades?.length" class="shop-rate-banner" role="status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            <div>
+                <strong>{{ tr('shopRates.dashboardMissing') }}</strong>
+                <p>{{ payload.missingShopGrades.map(grade => language === 'my' ? grade.label_my : grade.label_en).join(', ') }} · {{ tr('shopRates.dashboardReference') }}</p>
+            </div>
+            <a class="shop-rate-primary" href="/shop-rates">{{ tr('shopRates.set') }}</a>
+        </div>
         <div class="dashboard-panel-grid">
             <div class="dashboard-panel-stack">
 <section class="dashboard-panel dashboard-shop-panel" :aria-label="tr('dashboard.shopOverview')">

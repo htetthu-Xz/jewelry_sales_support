@@ -6,7 +6,12 @@
 @import './dashboard-overview.css';
 @import './inventory.css';
 @import './sale-preview.css';
+@import './sales-history.css';
+@import './shop-rates.css';
+@import './shop-profile.css';
 @import './responsive.css';
+@import './sale-receipt.css';
+@import './customer-receipt.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -15,3 +20,13 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Back navigation uses a real link when it changes page, presented as an outlined action. */
+.back-action {
+    display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:40px;
+    padding:.45rem .8rem; border:1px solid #ba967a; border-radius:8px;
+    background:#fcf7f0; color:#68442b; text-decoration:none; font-size:.87rem; font-weight:600;
+}
+.back-action:hover { background:#f2e6d9; }
+.back-action:focus-visible { outline:2px solid #825630; outline-offset:2px; }
+.back-action svg { width:17px; height:17px; flex:none; }

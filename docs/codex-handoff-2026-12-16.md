@@ -57,9 +57,24 @@ This document records all actions, git commits, code changes, verification resul
 
 ---
 
-## 4. Current Git State
+## 4. All-Actions Success Notice Audit
 
-- **Uncommitted changes after commit `53ae388`:**
-  - Modified: `resources/css/inventory.css`, `resources/js/App.vue`, `resources/js/i18n/en.js`, `resources/js/i18n/my.js`
-  - New: `docs/codex-handoff-2026-12-16.md`
-  - Built output in `public/build/` (gitignored).
+Verified all mutation routes in `routes/web.php` and controllers:
+
+| Action | Route & Controller Method | Redirect Target | Session Notice Key | EN / MY Parity |
+| --- | --- | --- | --- | --- |
+| Create / Register piece | `POST /inventory` → `InventoryController::store` | `inventory.show` (`inventory-detail`) | `inventory.notice.created` | Verified |
+| Edit / Update piece | `PUT /inventory/{code}` → `InventoryController::update` | `inventory.show` (`inventory-detail`) | `inventory.notice.updated` | Verified |
+| Change availability | `PATCH /inventory/{code}/availability` → `InventoryController::availability` | `inventory.show` (`inventory-detail`) | `inventory.notice.availability` | Verified |
+| Soft-delete piece | `DELETE /inventory/{code}` → `InventoryController::destroy` | `inventory.index` (`inventory-list`) | `inventory.notice.deleted` | Verified |
+
+- Non-inventory actions (`POST /login` and `POST /logout` in `AdminSessionController`) redirect directly to `/dashboard` and `/login` without a toast notice.
+- `tests/Feature/InventoryTest.php` asserts `inventory_notice` is flashed on all four inventory actions and cleared on subsequent requests.
+
+---
+
+## 5. Git Commits Recorded
+
+- **`53ae388`** (`main`, local only): `Implement Inventory V1, QR labels, editing, soft delete, and action notices` (33 files).
+- **`227a8c6`** (`main`, local only): `Convert inventory action notice to toast and add Codex handoff doc` (5 files: `resources/css/inventory.css`, `resources/js/App.vue`, `resources/js/i18n/en.js`, `resources/js/i18n/my.js`, and this handoff file).
+- Built output in `public/build/` remains gitignored.

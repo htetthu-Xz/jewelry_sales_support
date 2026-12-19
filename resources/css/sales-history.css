@@ -1,0 +1,21 @@
+.history-filters { display:flex; flex-wrap:wrap; align-items:end; gap:.65rem; padding:1rem; margin-bottom:1rem; }
+.history-filters label { display:block; margin-bottom:.38rem; font-size:.85rem; font-weight:700; }
+.history-search { flex:1 1 19rem; min-width:0; }
+.history-search > div { position:relative; }
+.history-search svg { position:absolute; inset-inline-start:.65rem; top:50%; transform:translateY(-50%); width:1rem; height:1rem; pointer-events:none; }
+.history-filters :is(input,select) { display:block; box-sizing:border-box; min-height:2.65rem; border:1px solid #cdb59f; border-radius:7px; background:#fffaf5; color:#342319; padding:.55rem .7rem; font-size:.9rem; }
+.history-search input { width:100%; padding-inline-start:2rem; }
+.history-filters select { min-width:9rem; }
+.history-table { min-width:51rem; }
+.history-table td:first-child, .history-table th:first-child { width:15%; }
+.history-table code { font-size:.82rem; overflow-wrap:anywhere; }
+.history-table td small { display:block; color:#685246; margin-top:.2rem; }
+.history-table td { overflow-wrap:anywhere; }
+.history-table :is(th,td):nth-child(5), .history-table :is(th,td):last-child { text-align:end; }
+.history-table .shop-rate-secondary { gap:.35rem; white-space:nowrap; padding:.48rem .6rem; font-size:.82rem; }
+.history-table svg { width:1rem; height:1rem; flex:none; }
+.history-pages { padding:.75rem 1rem; border-top:1px solid #e4d1c0; display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.6rem; font-size:.86rem; color:#685246; }
+.history-pages nav { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; }
+@media (max-width:760px) {
+    .dashboard:has(.sales-history-page) .sidebar:not(.open) { display:none; }
+}

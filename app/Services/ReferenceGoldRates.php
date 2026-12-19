@@ -41,7 +41,39 @@ class ReferenceGoldRates
         }
 
         $this->fetch(trim($key));
+
         return $this->fallback();
+    }
+
+    public function series(): array
+    {
+        return array_values(self::GRADES);
+    }
+
+    public function saleQuotes(bool $refresh = true): array
+    {
+        // Missing credentials, outage, or expired cache must not promote the last-good reference.
+        $key = config('services.setlive.key');
+        if (! is_string($key) || trim($key) === '') {
+            return [];
+        }
+
+        if ($refresh) {
+            $this->get();
+        }
+        $cached = Cache::get(self::FRESH, []);
+        $quotes = [];
+        foreach ($cached as $quote) {
+            $expires = CarbonImmutable::parse($quote['recordedAt'])->addHours(24);
+            if (! $quote['stale'] && $quote['sell'] > 0 && $expires->isFuture()) {
+                $quotes[$quote['code']] = [
+                    'sell' => $quote['sell'],
+                    'expiresAt' => $expires->toIso8601String(),
+                ];
+            }
+        }
+
+        return $quotes;
     }
 
     public function refresh(): array
@@ -58,6 +90,7 @@ class ReferenceGoldRates
         }
 
         $success = $this->fetch(trim($key));
+
         return ['goldRates' => $this->fallback(), 'feedback' => $success ? 'completed' : 'failed'];
     }
 
@@ -71,6 +104,7 @@ class ReferenceGoldRates
                 if ($rates !== []) {
                     Cache::put(self::FRESH, $rates, now()->addMinutes(3));
                     Cache::put(self::LAST_GOOD, $rates, now()->addHours(24));
+
                     return true;
                 }
             }
@@ -78,6 +112,7 @@ class ReferenceGoldRates
             // No raw provider response or credential is logged.
         }
         Cache::put('setlive.gold.backoff', true, now()->addMinute());
+
         return false;
     }
 
@@ -92,6 +127,7 @@ class ReferenceGoldRates
             return $this->present($lastGood, true);
         }
         $old = Cache::get('setlive.gold.last_good');
+
         return is_array($old) ? $this->present($old, true) : ['status' => 'unavailable', 'rates' => []];
     }
 
@@ -158,6 +194,7 @@ class ReferenceGoldRates
                 $ordered[] = $rates[$grade];
             }
         }
+
         return $ordered;
     }
 
@@ -168,6 +205,7 @@ class ReferenceGoldRates
         }
 
         $amount = (int) $value;
+
         return abs($amount) <= 999999999999 ? $amount : null;
     }
 }

@@ -95,3 +95,49 @@ The subsequent approved SetLive integration replaces the illustrative gold rows 
 
 Dashboard polish keeps two independent desktop stacks: Shop Overview above Sales Trend on the left, Gold Rates above Quick Estimate on the right, with Recent Transactions below both. Each card follows its own content height. The narrow order remains Overview, Rates, Trend, Estimate. The normal Reference badge was removed from the Gold Rates header because its source line already states reference-only; stale and unavailable badges remain. Refresh stays right-aligned with a stable label and icon while checking.
 
+## Inventory form and New Sale design previews
+
+XZ approved the local `Jewelry-Inventory-Form-Mockup.png` and `Jewelry-New-Sale-Mockup.png` as desktop content references. Create and Edit share left Piece details and right Weight and sale defaults cards with a compact Edit identity band and Save/Cancel footer. Existing Inventory fields retain their native server forms and validation. Wastage and workmanship values are disabled, visibly marked design previews, and have no form names or saved representation. The protected `/sales/new` screen is a fixture-only two-pane preview reachable from Sales navigation; search, filters and sample selection work locally. Scan QR, charge editing and sale review are disabled. No live stock, approved pricing, checkout or sale record is involved. The existing admin chrome, locale controls and Dashboard remain unchanged.
+
+The later approved Inventory-only persistence step replaces the disabled example defaults with optional saved wastage pae/yway and whole-MMK workmanship inputs on Create and Edit. Blank means unset, while typed `0` is an explicit zero. The same two-column design and form error summary remain. These are stored defaults only; the Sales screen remains a fixture preview and no checkout calculation consumes them.
+
+Inventory icon rule: use restrained 18px outline SVGs with current text color and consistent stroke only when they help scan or distinguish an action. Pair icons with visible localized text for primary, destructive and non-obvious actions; treat paired icons as decorative (`aria-hidden`, unfocusable), and give any truly icon-only control a localized accessible name. Reserve space with a flex gap or input padding so icons cannot cover labels or search text. The list Register action and search field, plus Detail Edit and Label Preview, use icons. Routine row, filter, Cancel, Save and Delete controls stay text-led. Keep hit targets and keyboard focus intact.
+
+## New Sale draft behavior
+
+The approved two-pane layout now shows current Inventory and a temporary list of selected pieces. Search, filters, pagination and Scan QR populate the left pane; the right pane displays each piece with its saved units and a Remove action. Unset charges are shown explicitly rather than as zero. The review button remains disabled while pricing and checkout are not implemented.
+
+
+## Daily Shop Rates and draft rate notices
+
+Keep the existing dashboard grid and New Sale split panels. Put the shop-rate notice immediately below the Dashboard title; hide it when all active purities have today's shop rate. Shop Rates uses the existing workspace chrome. Keep the everyday table to purity, today's shop rate, and text status, with a separate collapsible SetLive mapping section. In New Sale show the resolved source on each item and a compact notice above the right-hand draft items for missing rates. Preserve Edit charges and do not put a gold-rate override in the staff-facing draft.
+
+
+## Review Sale
+
+Switch from the existing New Sale view without reloading the admin shell. In Review, keep the outlined Back to draft action beside the heading, per-piece breakdown cards in the left panel, and the receipt-wide discount and emphasized amount due in the right panel. Stack panels at narrower widths. Preserve the draft on return and do not show a payment or posting action in the review-only slice.
+
+When Review sale is clicked, keep the fresh rate check and show the loading spinner inside the action immediately. Keep the label, button size and position stable, suppress the duplicate inline loading hint for this action, and preserve rate error feedback. Do not delay a successful response for animation.
+
+
+## Cash Checkout and saved receipt
+
+The approved Payment section sits directly under Amount due in Review Sale. V1 displays a Cash badge, a whole-MMK Cash received field, Exact amount, Change to give, and Confirm sale. Underpayment blocks confirmation. A pending submission shows the existing in-button spinner. A response of unknown outcome offers a retry of the same confirmation. A successful confirmation opens a saved on-screen receipt with a New sale link and does not auto-print.
+
+## Success feedback
+
+After a server-confirmed change, use the shared dismissible success toast in the app shell. Do not add inline success text or a page banner. The toast auto-dismisses after five seconds and does not change the page layout. Keep errors and validation next to the affected action.
+
+
+## Sales History and optional checkout customer details
+
+Use a standalone Sales History sidebar entry below Sales. Keep one row per voucher with date/time, piece summary, customer name or masked phone, total, and View receipt. Use Today by default and show ten results per page. Add the compact, optional Customer details card between Amount due and Payment in Review Sale. Leave cash checkout and printing unchanged; the phone number is internal only.
+
+
+## Checkout loading feedback follow-up
+Adding a piece may refresh rates in the background. Do not repeat the pending status below Review sale; retain its rate validation, actionable error feedback, and existing in-button spinner when Review sale is pressed. Keep Confirm sale disabled and spinning from successful confirmation through navigation to the saved receipt. Offer Retry confirmation only for an uncertain confirmation result, using the original request.
+
+
+## Sales History receipt preview and Back controls
+View receipt opens a dedicated preview of the existing customer voucher using its saved data and PAID watermark. Keep Sales History selected. The preview uses an outlined Back to Sales History action and a separate Print receipt button. Printing uses the browser and excludes shell chrome and preview controls; no automatic print or PDF file generation. The checkout confirmation receipt and animation stay separate. A legacy sale without a saved shop identity must not print under a later shop identity.
+Use outlined button styling for page-level Back actions, not bare underlined text. Keep an anchor with its real destination for navigation and a button for same-page actions. Apply the shared style to Sales History, Inventory Details/Create/Edit and Manage Purities; preserve existing Back to draft behavior.

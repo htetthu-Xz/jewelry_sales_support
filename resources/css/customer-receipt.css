@@ -1,0 +1,94 @@
+.customer-print { display:none; }
+.sale-receipt-page .receipt-unavailable { margin:16px auto; text-align:center; color:#6b4630; font-size:.86rem; }
+.shop-profile-open { display:inline-block; margin-top:5px; text-decoration:underline; }
+
+@page customer-voucher { margin:10mm; }
+@media print {
+    .sale-receipt-page { page:customer-voucher; }
+    .sale-receipt-page > :not(.customer-print,.receipt-unavailable) { display:none !important; }
+    .sale-receipt-page .receipt-unavailable { display:block !important; }
+    .customer-print { display:block; }
+}
+
+.customer-print {
+    --print-line:#c4b4a6; --print-ink:#292220; --print-accent:#624329;
+    max-width:128mm; margin-inline:auto; color:var(--print-ink);
+    font:8.5pt/1.35 system-ui,'Noto Sans Myanmar',sans-serif; font-variant-numeric:tabular-nums;
+}
+.customer-print-content { position:relative; z-index:1; }
+.customer-paid-watermark {
+    position:fixed; z-index:0; top:42%; left:50%; transform:translate(-50%,-50%) rotate(-26deg);
+    color:#e3ddd7; font:700 66pt/1 Georgia,serif; letter-spacing:.13em; pointer-events:none;
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+}
+.customer-shop { text-align:center; border-bottom:.65pt solid var(--print-line); padding-bottom:3mm; break-inside:avoid; }
+.customer-shop-rule { display:flex; align-items:center; gap:4mm; color:var(--print-accent); }
+.customer-shop-rule::before,.customer-shop-rule::after { content:""; flex:1; border-top:.65pt solid var(--print-line); }
+.customer-shop-rule svg { width:7mm; height:7mm; }
+.customer-shop h1 { margin:2.5mm 0 1mm; font:700 17pt/1.25 Georgia,'Noto Sans Myanmar',serif; overflow-wrap:anywhere; }
+.customer-shop address { display:flex; gap:1mm 4mm; flex-wrap:wrap; justify-content:center; font-style:normal; overflow-wrap:anywhere; }
+.customer-shop address span { white-space:pre-line; }
+.customer-meta { display:flex; justify-content:space-between; gap:4mm; padding:3mm 0; break-inside:avoid; break-after:avoid; }
+.customer-meta div { min-width:0; overflow-wrap:anywhere; }
+.customer-meta div:last-child { text-align:end; }
+.customer-meta :is(b,code,time) { display:block; }
+.customer-meta b,.customer-lines th { font-size:7.25pt; letter-spacing:.035em; color:var(--print-accent); }
+.customer-meta code { font-weight:700; }
+.customer-lines { table-layout:fixed; width:100%; border-collapse:collapse; }
+.customer-charges-column { width:42%; }
+.customer-lines thead { display:table-header-group; }
+.customer-lines th { border-block:.65pt solid var(--print-line); text-align:start; padding:1.5mm 0; }
+.customer-lines th:last-child { text-align:end; }
+.customer-lines td { vertical-align:top; padding:1.7mm 0; border-bottom:.55pt solid var(--print-line); overflow-wrap:anywhere; }
+.customer-lines tr { break-inside:avoid; }
+.customer-lines h2 { margin:0 0 .75mm; font:700 10pt/1.3 Georgia,'Noto Sans Myanmar',serif; }
+.customer-lines h2 small { font:700 7pt/1 system-ui,sans-serif; color:var(--print-accent); margin-inline-end:1mm; }
+.customer-line-meta { padding-inline-start:4mm; padding-inline-end:2mm; font-size:7.4pt; }
+.customer-line-meta b { margin-inline-start:1mm; white-space:nowrap; }
+.customer-line-total { display:block; text-align:end; margin-bottom:.8mm; font-size:10pt; }
+.customer-costs { border-inline-start:.55pt solid var(--print-line); padding-inline-start:2mm; margin:0; font-size:7.3pt; }
+.customer-costs small { font-size:6.4pt; }
+.customer-print dl div { display:flex; justify-content:space-between; align-items:baseline; gap:2mm; }
+.customer-print dd { margin:0; text-align:end; overflow-wrap:anywhere; }
+.customer-summary { padding-top:2mm; break-inside:avoid; }
+.customer-summary-table { margin:0 0 0 45%; }
+.customer-summary-table div { margin-block:.8mm; }
+.customer-due {
+    display:flex; align-items:center; justify-content:space-between; gap:3mm; padding:2mm;
+    margin:1.5mm 0; border-block:.65pt solid var(--print-line); color:var(--print-accent);
+}
+.customer-due > b { font-size:7pt; text-transform:uppercase; }
+.customer-due dl { width:55%; margin:0; font-size:10pt; line-height:1.25; font-weight:700; color:var(--print-ink); }
+.customer-keep { border-top:.55pt solid var(--print-line); padding-top:2mm; margin-top:6mm; font-size:7.25pt; }
+
+@media screen {
+    .sale-receipt-page.history-receipt-preview { max-width:none; margin:0; padding:24px clamp(14px,3vw,36px) 36px; }
+    .history-receipt-toolbar {
+        display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:24px;
+    }
+    .history-receipt-toolbar h1 {
+        margin:.55rem 0 0; font:700 clamp(1.85rem,3.2vw,2.65rem)/1.2 Georgia,'Noto Sans Myanmar',serif;
+    }
+    .history-receipt-print {
+        display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px;
+        padding:.45rem .9rem; border:1px solid #825430; border-radius:8px;
+        background:#825430; color:#fff6eb; font-weight:700; font-size:.9rem;
+    }
+    .history-receipt-print:hover { background:#6d4327; }
+    .history-receipt-print svg { width:18px; height:18px; flex:none; }
+    .history-receipt-preview .customer-print {
+        display:block; position:relative; isolation:isolate; overflow:hidden; max-width:600px;
+        padding:clamp(14px,3vw,32px); border:1px solid #d6c6b7; border-radius:4px;
+        background:#fffefa; box-shadow:0 8px 22px #3b251514;
+    }
+    .history-receipt-preview .customer-paid-watermark {
+        position:absolute; top:54%; font-size:clamp(44px,10vw,94px);
+    }
+    .history-receipt-preview .customer-lines td { padding-block:9px; }
+    @media (max-width:440px) {
+        .history-receipt-toolbar { align-items:flex-start; }
+        .history-receipt-preview .customer-meta { flex-wrap:wrap; }
+        .history-receipt-preview .customer-meta div:last-child { text-align:start; }
+        .history-receipt-preview .customer-summary-table { margin-inline-start:25%; }
+    }
+}

@@ -16,3 +16,7 @@ No payroll, mobile app, payment gateway, AI, e-commerce, multi-branch synchroniz
 ## Open rules
 
 See [decisions.md](decisions.md). Pricing, rounding, permission boundaries, discounts, overrides, buyback and exchange rules, receipts, and reversals must not be inferred from draft examples.
+
+## Approved New Sale inventory selection
+
+The New Sale draft must support live eligible stock lookup by name, item code, category, purity and printed QR identity. Only available non-deleted pieces may be added. Each physical piece appears at most once per draft. Removing a piece is temporary. Saved Inventory defaults are displayed without calculation; an unset charge is not zero. This slice does not persist draft or sales records and never writes Inventory state.

@@ -46,19 +46,19 @@ const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.l
 
 <template>
     <div class="workarea inventory-page inventory-detail-page" :class="{ 'inventory-print-open': preview }">
-        <a class="inventory-back" href="/inventory">← {{ tr('inventory.title') }}</a>
+        <a class="inventory-back back-action" href="/inventory">← {{ tr('inventory.title') }}</a>
         <div class="inventory-detail-heading">
             <div class="inventory-detail-primary">
                 <InventoryCategoryIcon :category="item.category" />
                 <div>
                 <div class="crumb">{{ tr('inventory.recordPiece') }}</div>
                 <h1>{{ item.name }}</h1>
-                <div class="inventory-identity"><code>{{ item.code }}</code><span class="inventory-status" :class="{ 'is-unavailable': item.status === 'unavailable' }">{{ tr(`inventory.${item.status}`) }}</span></div>
+                <div class="inventory-identity"><code>{{ item.code }}</code><span class="inventory-status" :class="{ 'is-unavailable': item.status !== 'available' }">{{ tr(`inventory.${item.status}`) }}</span></div>
                 </div>
             </div>
         </div>
 
-        <div class="inventory-detail-actions"><a class="inventory-action inventory-icon-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`"><InventoryActionIcon name="edit" />{{ tr('inventory.edit') }}</a><button class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action inventory-icon-action" type="button" @click="openPreview"><InventoryActionIcon name="label" />{{ tr('inventory.labelPreview') }}</button><button class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
+        <div class="inventory-detail-actions"><a v-if="item.status !== 'sold'" class="inventory-action inventory-icon-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`"><InventoryActionIcon name="edit" />{{ tr('inventory.edit') }}</a><button v-if="item.status !== 'sold'" class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action inventory-icon-action" type="button" @click="openPreview"><InventoryActionIcon name="label" />{{ tr('inventory.labelPreview') }}</button><button v-if="item.status !== 'sold'" class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
         <form v-if="availability" class="inventory-availability-change" method="post" :action="`/inventory/${encodeURIComponent(item.code)}/availability`"><input type="hidden" name="_token" :value="documentToken"><input type="hidden" name="_method" value="PATCH"><p>{{ tr('inventory.chooseAvailability') }}</p><label><input type="radio" name="status" value="available" :checked="item.status === 'available'">{{ tr('inventory.available') }}</label><label><input type="radio" name="status" value="unavailable" :checked="item.status === 'unavailable'">{{ tr('inventory.unavailable') }}</label><button class="inventory-action" type="submit">{{ tr('inventory.saveChanges') }}</button></form>
 
         <div class="inventory-detail-content-grid"><section class="inventory-detail-panel" :aria-label="tr('inventory.pieceInformation')">

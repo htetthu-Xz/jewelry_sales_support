@@ -106,3 +106,55 @@
     .sale-add-toolbar { grid-template-columns:max-content minmax(0,1fr); align-items:stretch; }
     .sale-add-toolbar .sale-scan { width:auto; white-space:nowrap; padding-inline:12px; }
 }
+
+/* Review Sale shares the same workspace shell as its unsaved draft. */
+.sale-price-back { display:inline-flex; gap:8px; align-items:center; padding:10px 14px; }
+.sale-price-back svg { width:17px; height:17px; }
+.sale-price-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+.sale-price-items { padding:2px 8px 2px 2px; min-width:0; }
+.sale-price-items .sale-summary-card dd,.sale-price-summary dd { overflow-wrap:anywhere; }
+.sale-price-line-total { background:#f1dfcf; font-weight:700 !important; }
+.sale-price-discount { display:block; margin:14px 0 6px; font:600 14px/1.4 Arial,'Noto Sans Myanmar',sans-serif; }
+.sale-price-summary .sale-price-totals { margin:0; }
+.sale-price-error { margin:6px 0 0; color:var(--error); font:14px/1.4 Arial,'Noto Sans Myanmar',sans-serif; }
+.sale-price-summary input[aria-invalid="true"] { border-color:var(--error); }
+@media (min-width:1051px) and (min-height:460px) {
+    .sale-price-summary { overflow:auto; }
+}
+@media (max-width:1050px) {
+    .sale-price-grid { grid-template-columns:1fr; }
+}
+
+.sale-draft-footer .sale-review { position:relative; padding-inline:36px; }
+.sale-review[aria-busy="true"] { opacity:1; cursor:progress; }
+.sale-review-spinner {
+    position:absolute; inset-inline-end:13px; top:calc(50% - 8px); width:16px; height:16px;
+    border:2px solid currentColor; border-inline-end-color:transparent; border-radius:50%;
+    animation:sale-review-spin .8s linear infinite;
+}
+@keyframes sale-review-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .sale-review-spinner { animation:none; } }
+
+/* Cash checkout stays within the approved Review Sale summary. */
+.sale-payment { border-top:1px solid #dbc6b5; margin-top:20px; padding-top:18px; }
+.sale-payment-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.sale-payment-heading h3 { font:700 23px Georgia,'Noto Sans Myanmar',serif; margin:0; }
+.sale-payment-badge { font:600 12px Arial,'Noto Sans Myanmar',sans-serif; background:#f3e7d9; border:1px solid #cfb39b; color:#63432c; border-radius:6px; padding:5px 9px; }
+.sale-payment label { display:block; font:600 14px Arial,'Noto Sans Myanmar',sans-serif; margin-bottom:6px; }
+.sale-payment-cash { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.sale-payment-cash input { font-variant-numeric:tabular-nums; }
+.sale-price-summary .sale-payment-change { margin-top:13px; background:#f5ede3; border:1px solid #e0ccba; border-radius:7px; }
+.sale-payment-change div:last-child { border-bottom:0; }
+.sale-payment-change dd { font-weight:700; }
+.sale-payment-confirm { position:relative; padding-inline:36px; }
+.sale-payment .sale-preview-hint { margin-bottom:0; }
+.sale-receipt-meta { margin:7px 0 0; color:#6a5547; overflow-wrap:anywhere; }
+
+/* Optional customer details inside the approved Review Sale summary. */
+.sale-customer { margin-top:.8rem; padding:.7rem; border:1px solid #d9bea7; border-radius:8px; background:#f2e8db; }
+.sale-customer .sale-payment-heading { margin-bottom:.55rem; }
+.sale-customer .sale-payment-heading h3 { font-size:1.25rem; }
+.sale-customer-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+.sale-customer-fields label { display:block; margin-bottom:.3rem; font-size:.83rem; font-weight:700; }
+.sale-customer .sale-preview-hint { margin:.45rem 0 0; }
+@media (max-width:480px) { .sale-customer-fields { grid-template-columns:1fr; } }

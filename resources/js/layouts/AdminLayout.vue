@@ -5,7 +5,7 @@ import AccountMenu from '../components/AccountMenu.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 
 const { tr } = inject('locale');
-defineProps({ token: String, screen: String });
+defineProps({ token: String, screen: String, shopName: String });
 const language = defineModel('language', { type: String, required: true });
 const drawer = ref(false);
 </script>
@@ -18,7 +18,7 @@ const drawer = ref(false);
                     <path d="M16 3 29 16 16 29 3 16 16 3Z" stroke="currentColor" stroke-width="1.8" />
                     <path d="M16 9 23 16 16 23 9 16 16 9Z" stroke="currentColor" stroke-width="1.5" />
                 </svg>
-                <span>{{ tr('app.name') }}</span>
+                <span :class="{ 'sidebar-shop-name': shopName }" :title="shopName || undefined">{{ shopName || tr('app.name') }}</span>
             </div>
             <nav>
                 <div class="nav-label">{{ tr('navigation.workspace') }}</div>
@@ -27,7 +27,19 @@ const drawer = ref(false);
                     <span>{{ tr('dashboard.title') }}</span>
                 </a>
                 <a class="nav-item" :class="{ active: screen.startsWith('inventory') }" :aria-current="screen.startsWith('inventory') ? 'page' : undefined" href="/inventory"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>{{ tr('inventory.title') }}</a>
-                <a class="nav-item" :class="{ active: screen === 'sale-draft' }" :aria-current="screen === 'sale-draft' ? 'page' : undefined" href="/sales/new"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M3 4h2l2 12h12l2-9H6m3 13a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ tr('sale.nav') }}</a>
+                <a class="nav-item" :class="{ active: screen === 'sale-draft' || screen === 'sale-receipt' }" :aria-current="screen === 'sale-draft' || screen === 'sale-receipt' ? 'page' : undefined" href="/sales/new"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M3 4h2l2 12h12l2-9H6m3 13a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ tr('sale.nav') }}</a>
+                <a class="nav-item" :class="{ active: (screen === 'sales-history' || screen === 'sale-history-receipt') }" :aria-current="(screen === 'sales-history' || screen === 'sale-history-receipt') ? 'page' : undefined" href="/sales/history">
+                    <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6"/></svg>
+                    {{ tr('salesHistory.title') }}
+                </a>
+                <a class="nav-item" :class="{ active: screen.startsWith('shop-rates') }" :aria-current="screen === 'shop-rates' ? 'page' : undefined" href="/shop-rates">
+                    <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--sidebar, #34221b)"/><circle cx="15" cy="12" r="2" fill="var(--sidebar, #34221b)"/><circle cx="10" cy="17" r="2" fill="var(--sidebar, #34221b)"/></svg>
+                    {{ tr('shopRates.nav') }}
+                </a>
+                <a class="nav-item" :class="{ active: screen === 'shop-settings' }" :aria-current="screen === 'shop-settings' ? 'page' : undefined" href="/shop-settings">
+                    <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v10H4Zm-1 0 2-5h14l2 5M9 20v-5h6v5"/></svg>
+                    {{ tr('shopProfile.title') }}
+                </a>
             </nav>
             <svg class="sidebar-ornament" viewBox="0 0 220 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M0 12h84m52 0h84M90 6l6 6-6 6-6-6 6-6Zm20-4 10 10-10 10-10-10 10-10Zm20 4 6 6-6 6-6-6 6-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />

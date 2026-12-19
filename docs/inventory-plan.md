@@ -6,6 +6,8 @@ Later owner approvals added Edit, availability changes and, on 2026-12-16, Detai
 
 ## Identity and fields
 
+The later approved optional Inventory sale defaults use nullable `default_wastage_hundredths` (pae/yway converted with exact integer arithmetic) and nullable `default_workmanship_mmk` (whole MMK, 0–999,999,999). Both blank wastage inputs mean null; one entered component treats the other as zero; an explicit zero remains zero. Existing rows are not backfilled. Omitted fields on an update retain saved defaults, while explicitly cleared fields remove them. These fields are not a pricing or sale policy and do not change QR contents.
+
 - `purity_grades` has a stable unique code, English and Myanmar labels, and an active flag. The additive migration inserts only the four approved demo grades: 16 Pae, 15 Pae, 14 Pae 2 Pya, and 14 Pae.
 - `inventory_items` stores an immutable `JSS-` plus twelve hexadecimal-character code with a database unique index; name; one category from `config/inventory.php`; purity foreign key; intake date; purchased/in-house source; exact gross weight in hundredths of a yway; initial `available` status; creator foreign key to `users`; and timestamps. Both foreign keys restrict deletion. An administrator can list, search by code/name, filter by category/grade, register and view details through the existing admin gate.
 - Whole kyattha are nonnegative and capped at ten decimal digits, whole pae are 0–15, and yway is 0–7.99 with up to two decimal places. Total weight must be positive. Parsing uses decimal strings and integer arithmetic; `1 / 2 / 3.25` is stored as `14725` hundredths. The cap keeps arithmetic below PHP integer and MySQL unsigned-bigint limits. No gram conversion is inferred.

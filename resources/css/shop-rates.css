@@ -1,0 +1,103 @@
+.shop-rate-card { border: 1px solid #dbc3b2; border-radius: 14px; background: #f9f4ed; overflow: hidden; }
+.shop-rate-card-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.25rem; background:#f0e4d8; }
+.shop-rate-card-head h2 { margin:0; font-size:1.65rem; font-weight:700; }
+.shop-rate-card-head p, .shop-rate-actions p, .shop-rate-reference { margin:.2rem 0 0; color:#685246; font-size:.875rem; }
+.shop-rate-copy { text-align:end; }
+.shop-rate-table-wrap { overflow-x:auto; }
+.shop-rate-table { width:100%; border-collapse:collapse; text-align:start; font-family:Arial,sans-serif; font-size:.9375rem; }
+.my .shop-rate-table { font-family:inherit; }
+.shop-rate-table th, .shop-rate-table td { padding:.8rem 1.25rem; border-top:1px solid #e4d1c0; text-align:start; }
+.shop-rate-table thead { background:#f6eee5; color:#563a29; }
+.shop-rate-table input, .shop-rate-fallback select { display:block; width:min(100%, 19rem); min-width:8rem; padding:.62rem .75rem; border:1px solid #d1b7a4; border-radius:7px; color:#342319; background:#fffaf5; }
+.shop-rate-table input[aria-invalid="true"] { border-color:#9d3729; }
+.shop-rate-reference { display:inline-block; margin-inline-start:.4rem; }
+.shop-rate-status { display:inline-block; padding:.32rem .48rem; border-radius:5px; font-weight:700; font-size:.8rem; background:#f4e6d1; color:#694526; }
+.shop-rate-status.is-shop { background:#e5eadc; color:#3d4e33; }
+.shop-rate-status.is-setlive { background:#e9e2d8; color:#594c3b; }
+.shop-rate-primary, .shop-rate-secondary { display:inline-flex; align-items:center; justify-content:center; width:auto; flex:none; border-radius:8px; padding:.65rem .9rem; font-weight:700; text-decoration:none; text-align:center; }
+.shop-rate-primary { border:1px solid #895b37; background:#895b37; color:white; }
+.shop-rate-secondary { border:1px solid #b59277; background:#fcf6ef; color:#633f29; }
+.shop-rate-primary:disabled, .shop-rate-secondary:disabled { opacity:.55; cursor:not-allowed; }
+.shop-rate-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
+.shop-rate-actions p { margin-inline-end:auto; }
+.shop-rate-error { color:#9d3729 !important; font-size:.875rem; }
+.shop-rate-fallback { margin-top:1.25rem; }
+.shop-rate-fallback summary { cursor:pointer; list-style:none; background:#f5ece2; }
+.shop-rate-fallback summary::-webkit-details-marker { display:none; }
+.shop-rate-fallback summary h2 { font-size:1.25rem; }
+.shop-rate-fallback-form { padding:1rem 1.25rem; }
+.shop-rate-fallback-form > p { color:#685246; margin:0 0 .8rem; }
+.shop-rate-fallback-row { display:grid; grid-template-columns:minmax(7rem,12rem) 1fr; align-items:center; gap:.7rem; padding:.45rem 0; }
+.shop-rate-banner { display:flex; flex:none; align-items:flex-start; gap:.7rem; margin:0 0 .95rem; padding:.7rem .85rem; border:1px solid #ddba90; border-radius:9px; background:#f5e8d7; color:#4c3125; }
+.shop-rate-banner svg { flex:none; width:1.2rem; height:1.2rem; margin-top:.12rem; color:#8b5a36; }
+.shop-rate-banner strong { display:block; }
+.shop-rate-banner p { margin:.15rem 0 0; color:#675244; font-size:.875rem; }
+.shop-rate-banner .shop-rate-primary { margin-inline-start:auto; align-self:center; }
+.sale-rate-source { display:block; margin-top:.15rem; color:#675244; font-size:.8rem; }
+@media(max-width:640px) {
+    .shop-rate-card-head, .shop-rate-banner { flex-wrap:wrap; }
+    .shop-rate-banner .shop-rate-primary { margin-inline-start:0; }
+    .shop-rate-copy { text-align:start; }
+    .shop-rate-table th, .shop-rate-table td { padding:.65rem .55rem; }
+    .shop-rate-table input { min-width:6.5rem; }
+}
+
+/* Shop Rates panel and bilingual dialogs. */
+.shop-rate-today { min-width:37rem; }
+.shop-rate-grade,.shop-rate-amount,.shop-rate-purities small { display:block; }
+.shop-rate-grade { font:700 1.2rem/1.4 Georgia,'Noto Sans Myanmar',serif; }
+.shop-rate-amount { font-size:1.15rem; margin-bottom:.3rem; }
+.shop-rate-today th small,.shop-rate-purities small,.shop-rate-quiet,.shop-rate-manage p { color:#685246; font-size:.88rem; font-weight:400; }
+.shop-rate-status.is-shop { background:#f0e4d8; color:#725035; }
+.shop-rate-status.is-setlive { background:#e5eddb; color:#3c5531; }
+.shop-rate-status.is-missing { background:#f8e5d8; color:#87401f; }
+.shop-rate-local { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem .9rem; }
+.shop-rate-card-note { padding:.75rem 1.25rem; border-top:1px solid #e4d1c0; color:#685246; font-size:.9rem; }
+.shop-rate-manage { padding:1.15rem 1.3rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.3rem; }
+.shop-rate-manage h2,.shop-rate-dialog h2 { color:#302019; font:700 clamp(1.2rem,2.3vw,1.65rem)/1.4 Georgia,'Noto Sans Myanmar',serif; }
+.shop-rate-dialog { box-sizing:border-box; width:min(36rem,calc(100% - 1.5rem)); max-width:100%; max-height:calc(100dvh - 1.5rem); overflow:auto; overflow-wrap:anywhere; margin:auto; background:#fffaf3; color:#302019; border:1px solid #c49a73; border-radius:14px; padding:clamp(.85rem,3vw,1.6rem); }
+.shop-rate-dialog::backdrop { background:#281a1275; }
+.shop-rate-dialog-head { display:flex; align-items:flex-start; gap:.8rem; margin-bottom:1rem; }
+.shop-rate-dialog-head h2 { min-width:0; }
+.shop-rate-dialog-head svg { flex:none; width:2.2rem; height:2.2rem; padding:.4rem; color:#895b37; background:#efdfcd; border-radius:8px; }
+.shop-rate-dialog :is(p,button,label,strong) { line-height:1.6; }
+.my .shop-rate-dialog :is(h2,p,button,label,strong) { line-height:1.85; }
+.shop-rate-highlight { padding:.65rem .9rem; background:#f3e8dc; border:1px solid #e3cbb7; border-radius:8px; }
+.shop-rate-highlight small,.shop-rate-highlight strong { display:block; }
+.shop-rate-highlight small { color:#795334; font-weight:700; }
+.shop-rate-highlight strong { font-size:clamp(1rem,3vw,1.3rem); }
+.shop-rate-copy-block { display:grid; gap:.35rem; margin:.8rem 0 .55rem; }
+.shop-rate-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; margin-top:1rem; padding-top:.8rem; border-top:1px solid #e4d1c0; }
+.shop-rate-dialog-actions > * { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.shop-rate-dialog label { display:block; font-weight:700; margin-top:.5rem; }
+.shop-rate-dialog input { display:block; width:100%; margin:.3rem 0; padding:.5rem .65rem; border:1px solid #d1b7a4; border-radius:7px; background:#fffdfa; }
+.shop-rate-success { color:#365237; font-size:.9rem; margin:.35rem 0 .65rem; }
+.shop-rate-purities { margin:.8rem 0; }
+.shop-rate-purities li { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .75rem; padding:.6rem 0; border-bottom:1px solid #e4d1c0; }
+.shop-rate-purities li > div { flex:1 1 9rem; min-width:0; }
+@media(max-width:640px) { .shop-rate-today { min-width:31rem; } .shop-rate-dialog-actions button { flex:1 1 auto; } }
+
+
+/* Keep the closed drawer from covering Shop Rates actions at narrow widths. */
+@media (max-width:760px) {
+    .dashboard:has(.shop-rate-page) .sidebar:not(.open) { display:none; }
+}
+
+/* Manage Purities keeps the existing Shop Rates shell and table styles. */
+.purity-back { margin-bottom:.65rem; }
+.purity-card + .purity-card { margin-top:1rem; }
+.purity-list { margin:0; padding:0 1.25rem; list-style:none; }
+.purity-list li { padding:.8rem 0; }
+.purity-list li:last-child { border-bottom:0; }
+.purity-list li > div { overflow-wrap:anywhere; }
+.purity-list strong { font-size:1.15rem; }
+.purity-add { gap:.4rem; }
+.purity-empty { padding:1.6rem 1.25rem; text-align:center; color:#685246; }
+.purity-switch { width:2.85rem; height:1.6rem; padding:.18rem; border:1px solid #846c5a; border-radius:999px; background:#e8ddd2; flex:none; }
+.purity-switch span { display:block; width:1.05rem; height:1.05rem; border-radius:50%; background:#644d3b; }
+.purity-switch[aria-checked='true'] { background:#526747; border-color:#526747; }
+.purity-switch[aria-checked='true'] span { margin-inline-start:auto; background:#fffaf3; }
+.purity-switch:focus-visible { outline:2px solid #895b37; outline-offset:3px; }
+.purity-switch:disabled { opacity:.55; }
+.purity-add-dialog h2 { margin:0 0 .35rem; }
+.purity-add-dialog form > .shop-rate-quiet { margin-bottom:.85rem; }

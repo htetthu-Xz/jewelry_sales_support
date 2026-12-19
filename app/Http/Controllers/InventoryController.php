@@ -9,6 +9,7 @@ use App\Support\ItemQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -30,7 +31,7 @@ class InventoryController extends Controller
             'q' => ['nullable', 'string', 'max:160'],
             'category' => ['nullable', Rule::in(config('inventory.categories'))],
             'grade' => ['nullable', 'integer', 'exists:purity_grades,id'],
-            'status' => ['nullable', Rule::in(['available', 'unavailable'])],
+            'status' => ['nullable', Rule::in(['available', 'unavailable', 'sold'])],
         ]);
 
         $items = InventoryItem::query()->with('purityGrade:id,code,label_en,label_my')
@@ -154,6 +155,8 @@ class InventoryController extends Controller
     {
         $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
 
+        abort_if($item->status === 'sold', 409);
+
         return view('app', ['screen' => 'inventory-edit', 'payload' => array_merge($this->options(), [
             'item' => array_merge($this->itemPayload($item), ['saleDefaults' => [
                 'wastage' => $item->default_wastage_hundredths === null ? null : GrossWeight::parts((int) $item->default_wastage_hundredths),
@@ -164,38 +167,43 @@ class InventoryController extends Controller
 
     public function update(Request $request, string $code): RedirectResponse
     {
-        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
         $data = $this->validatedItem($request);
         $weight = $this->weight($data);
         $defaults = $this->saleDefaults($request, $data);
         $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]], [
             'status.required' => 'inventory.error.status', 'status.in' => 'inventory.error.status',
         ])['status'];
-        $item->forceFill([
+        DB::transaction(fn () => $this->lockEditable($code)->forceFill([
             'name' => $data['name'], 'category' => $data['category'],
             'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
             'source' => $data['source'], 'gross_weight_hundredths' => $weight, 'status' => $status,
             ...$defaults,
-        ])->save();
+        ])->save());
 
-        return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.updated');
+        return redirect()->route('inventory.show', $code)->with('inventory_notice', 'inventory.notice.updated');
     }
 
     public function availability(Request $request, string $code): RedirectResponse
     {
         $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]])['status'];
-        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
-        $item->forceFill(['status' => $status])->save();
+        DB::transaction(fn () => $this->lockEditable($code)->forceFill(['status' => $status])->save());
 
-        return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.availability');
+        return redirect()->route('inventory.show', $code)->with('inventory_notice', 'inventory.notice.availability');
     }
 
     public function destroy(string $code): RedirectResponse
     {
-        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
-        $item->delete();
+        DB::transaction(fn () => $this->lockEditable($code)->delete());
 
         return redirect()->route('inventory.index')->with('inventory_notice', 'inventory.notice.deleted');
+    }
+
+    private function lockEditable(string $code): InventoryItem
+    {
+        $item = InventoryItem::query()->where('item_code', $code)->lockForUpdate()->firstOrFail();
+        abort_if($item->status === 'sold', 409);
+
+        return $item;
     }
 
     private function itemPayload(InventoryItem $item): array

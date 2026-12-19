@@ -1,5 +1,17 @@
 # Jewelry Development Status
 
+**2026-12-17: Compact New Sale controls and draft cards.** Removed the visible draft badge, explanatory paragraph and duplicate Search label. Scan QR and Search share one row on desktop; the accessible Search name and screen-reader add announcement remain. In draft, errors and discard warnings still show. A light gold tint distinguishes card headers without moving their top-right actions.
+
+**2026-12-17: New Sale short-window follow-up.** The two-list desktop workspace no longer falls back to whole-page scrolling at 720 CSS pixels of height. The desktop workspace remains active down to 460 CSS pixels, with tighter spacing in shorter windows. Narrow and extremely short windows keep ordinary page scrolling. Edit charges and Remove share an explicit top-right action row above each piece name and item code; long titles no longer alter button placement. Pricing, checkout, and draft charge behavior are unchanged.
+
+**2026-12-17: New Sale workspace and charge edits.** On desktop, the Inventory results and selected draft pieces scroll separately. Scan QR, Search, filters and Review sale stay visible; narrow or short views retain page scrolling. Each draft piece has Edit charges for wastage (pae/yway) and workmanship (whole MMK). Inventory defaults initialize the draft; a saved edit applies to that draft piece only, is lost when the piece or draft is discarded, and does not write Inventory. Blank fields preserve an unset charge; explicit zero is a valid value. Pricing and checkout remain unchanged.
+
+**2026-12-17: One-click Scan QR.** Scan QR now starts the camera directly and becomes Stop camera while it is active. The intermediate Use camera button and separate QR text field were removed. The existing Search is the fallback for item names and codes. The camera still stops after a successful add.
+
+**2026-12-17: New Sale camera QR (earlier flow, superseded above).** Scan QR now has an optional Use camera action on trusted HTTPS. The on-device decoder reads the permanent JSS code and uses the same eligible Inventory lookup as the keyboard reader, pasted label and manual code. Camera frames are not uploaded or stored. Success, Stop camera, closing the scanner or leaving the page release the camera. Missing or blocked camera access leaves the manual methods available. No pricing, checkout, receipt or stock-write changes. See [verification](verification.md) for browser evidence and the physical-label gap.
+
+**2026-12-17: New Sale draft usability.** Inventory list failures offer in-page Retry with the current search, filters, page and selected pieces intact. A non-empty draft shows a themed discard dialog for in-app navigation and sign-out; browser reload and tab close retain the browser warning. Cancel keeps the draft. The item-list heading is Action. At that point the draft had no pricing, checkout, camera scanner or stock-writing path.
+
 **Current status, 2026-12-16 (Myanmar time): Recovery closed; approved Inventory follow-ups are local and under review.** XZ accepted the local foundation at `5b04533` after the independent Stage 7 recheck and later approved the dashboard refinements and Inventory V1. Protected Inventory now includes Edit, availability changes, Detail-only soft delete, one-request action notices and the expanded code/name/purity/weight QR payload. The targeted soft-delete migration ran on verified local MySQL; guarded tests, build, independent synthetic QR decode and signed-in read-only UI checks passed. Real-item deletion and successful browser Save/status/notice flows, physical printing and owner UI acceptance remain open. Gold rates, sales and other business features remain on hold. See [verification](verification.md) for evidence and limitations.
 
 ## Local recovery baseline
@@ -141,3 +153,80 @@ The owner requested personal verification after implementation began. No live Se
 The allowlist now displays feed series in this order when present: `16peye`, `15peye`, `new-16peye`, `new-15peye`. The two New series accept only their exact public-page code or slug forms, with distinct EN/MM labels. Missing provider rows are omitted; Inventory purity grades are not mapped to feed grades. Versioned `v2` cache keys avoid reusing an old two-grade fresh response. The older last-good cache is only a stale fallback after a failed/missing fresh response. The admin-only POST Refresh uses the existing CSRF/session gate and bypasses the three-minute fresh cache when the shared 20-second cooldown and one-minute failure backoff permit. The JSON response updates the table and estimate together without resetting weight inputs. Feedback distinguishes completed check, cooldown, backoff and failure without implying a new provider timestamp.
 
 XZ will verify personally. No live provider request, browser check or automated test was run for this follow-up; fake-HTTP coverage was updated but remains unexecuted. Only the local Vite build result is recorded in [verification](verification.md).
+
+## Inventory form and New Sale UI preview
+
+The two owner-approved desktop mockups were inspected before implementation. Create/Edit now present the existing saved Inventory fields in shared two-column cards and keep the native POST/PUT, CSRF, error summary and availability controls. Disabled wastage/workmanship example inputs are labelled preview-only, have no `name` attribute and are not submitted. The Sales navigation opens protected GET `/sales/new`, which renders isolated fixture data only. Its search, category/purity filters and selection change local display; QR scanning, charge edit and review/checkout are unavailable. No business backend, pricing rule, database schema or row changed. XZ requested to do the browser verification personally; only asset build and optional syntax check are in this turn's validation scope.
+
+### Optional Inventory sale-default persistence
+
+XZ approved persistence for optional wastage pae/yway and whole-MMK workmanship in Inventory Create/Edit only. The preview controls became real EN/MM inputs; the approved layout remains. The targeted nullable-column migration ran as batch 5 after verifying loopback MySQL `jewelry_sales`, InnoDB, absent columns and no other pending migration. Validation preserves blank versus explicit zero; omitted update fields keep previous values, while explicit blanks clear them. No existing row was backfilled or edited. The QR, Sales fixture, rates and checkout are unchanged. Focused synthetic rollback-only test and Vite evidence are in [verification](verification.md). XZ will perform the browser check.
+
+Display follow-up: Create/Edit now show MMK beside Workmanship, and Detail shows saved wastage and workmanship with units, distinguishing unset from zero. XZ reported that field-error messages can disrupt the form layout; that visual polish is deferred and was not changed here.
+
+XZ accepted the MMK and Detail display follow-up. The subsequent Inventory-only icon pass adds outline icons to list Register/search and Detail Edit/Label Preview. Existing text, actions and form layout remain; browser review is with XZ.
+
+## New Sale inventory draft
+
+The protected New Sale screen now uses current Inventory, not demo rows. Its read-only endpoints list available, non-deleted items with name/code search and category/purity filters, and recheck the exact item code before adding it to the draft. Multiple distinct pieces can be added or removed; the draft is kept only in the open page and does not reserve, update, or sell stock. Weight, wastage allowance, and workmanship come from the current server record. Unset defaults remain distinct from zero.
+
+The Scan QR control accepts input from a keyboard-style QR reader, pasted decoded label text, or a typed permanent JSS code. Only the first line (the code) identifies the item; the printed name, purity and weight are not trusted for draft data. Browser camera capture is not implemented in this slice. Price calculation, charge overrides, checkout and receipt generation remain out of scope.
+
+
+## 2026-12-18: Daily Shop Rates
+
+Added an admin-only Shop Rates page within the existing admin shell. The daily form shows purity, today's shop rate, and a saved rate status; a separate collapsible form manages persistent SetLive fallback mappings. Copy yesterday fills blank fields only and requires Save. The Dashboard links to settings when any active grade lacks a direct shop rate. No background job is required.
+
+New Sale shows read-only resolved rates and their source on draft items. A saved Yangon-day shop rate takes priority. SetLive applies only when explicitly mapped, the provider cache is fresh, the selected quote is not stale, and it is within the existing 24-hour quote age limit. Missing rates prompt the staff-facing admin instruction. Edit charges and QR/search behavior are unchanged. The existing application shell is still admin-only pending distinct staff accounts. Review remains disabled even when eligible rates exist until the next pricing and review slice. No transaction or stock change is created.
+
+
+## 2026-12-18: Review Sale
+
+Review is now available for eligible, non-empty drafts after a fresh lookup of server-resolved selling rates and confirmation that both charges are set on every piece. The in-page screen shows a per-piece breakdown and a sale summary with receipt discount and amount due. Back to draft preserves the selected pieces, draft-only charge edits, filters and entered discount without a browser reload. A changed or unavailable pricing rate while reviewing returns the user to the intact draft. Preview-only financial arithmetic uses integer hundredths of a yway and exact whole-MMK values. No checkout, persisted receipt, new endpoint, migration or Inventory write was added.
+
+
+## 2026-12-18: Cash Checkout
+
+The protected checkout endpoint revalidates rates, weights, purity, stock, whole-MMK totals and cash before posting. It writes the sale, payment and piece snapshots and moves all pieces to Sold in one transaction. Repeating the same submission returns the original receipt; a conflicting edit, stale rate or unavailable piece blocks the transaction. The saved receipt reads the stored amounts and source even after rates change. Sold pieces are read-only in Inventory and excluded from draft selection. Existing Dashboard demonstration summaries, printer layout, reversals and non-cash payments were not changed.
+
+## 2026-12-18: Sale Receipt motion and printing
+
+- Successful checkout opens the saved receipt directly. The 2.5-second printer and brass PAID stamp play once after checkout. Reopening, refresh and reduced-motion preferences bypass the animation.
+- The paper grows with each item and scrolls in the main pane. The seal follows the totals regardless of item count. Print is manual and omits the surrounding app interface.
+- Detailed item pricing remains available on screen. No checkout API, calculation, inventory or database changes.
+
+
+## 2026-12-18: Customer Receipt and Shop Settings
+
+- Admins must set a shop name in Shop Settings before confirming new sales. Phone and address are optional. A missing profile blocks posting without changing stock, and Review opens settings in a new tab so the draft can stay in place.
+- Every newly posted sale stores the shop name, phone and address with existing saved price and item details. Editing the profile affects future sales only. Older sales without a saved shop identity stay viewable, but customer printing is unavailable rather than filling them with current details.
+- The approved customer layout is print-only and uses the browser print dialog; the app does not create or store PDF files. The on-screen animation is unchanged. The print layout includes the per-piece weight, purity, rate and charges, totals, payment and a light PAID watermark. A5 is verified as a usable size, not forced.
+
+## 2026-12-19: Shop Settings saved profile and sidebar branding
+
+The approved Shop Settings design shows a read-only saved profile and a receipt-header preview. Edit opens the form; Cancel restores the saved view. First-time setup opens the form directly. Validation keeps attempted input separate from the persisted profile, so the sidebar and preview do not reflect unsaved values. The saved shop name brands the authenticated sidebar, with the localized application name as the empty-state fallback. Receipt snapshots, checkout rules, gold rates and database schema are unchanged.
+
+- First-time and edited Shop Settings saves show the same dismissible five-second success toast as Inventory. The message is based on a successful server save, not validation errors, and does not repeat on refresh.
+
+## 2026-12-19: Local rate selection and purity management
+
+The Shop Rates screen separates the effective selling price, current Local rate, and manual action. Only the fixed 15P and 16P grades can follow the matching regular Local Sell quote. The bilingual confirmation discloses live intraday changes, the Yangon day boundary, and the ability to replace the selection with a manual price. Missing or stale quotes block pricing for that grade. Dashboard warnings are based on effective rates; Sales keeps a draft when any selected piece cannot be priced. Manual rates and Local rate selections are date-scoped without a scheduled job. The old fallback records are retained but no longer apply automatically. The additive local migration preserves existing manual rates, items and historical receipt snapshots.
+
+Admins can add named purities in English and Myanmar and change whether a purity is active. The existing grade identities cannot be renamed or deleted by these endpoints. Added purities are manual-only; previous sales retain their captured grade and rate.
+
+## 2026-12-19: Manage Purities
+
+Shop Rates links to the admin-only `/shop-rates/purities` page. Default and shop-added grades are separated, status can be toggled in place, and the bilingual add form opens in a compact dialog. Legacy seed cleanup targets only the two obsolete codes and is blocked if referenced. Existing rate resolution, Inventory, and checkout behavior are unchanged.
+
+
+## 2026-12-19: Sales History and optional Checkout customer details
+
+Implemented the approved admin-only Sales History page with date filters, server-side search, ten completed sales per page, and links to original receipts. Search runs across matching sales rather than the current page and queries saved piece names, not mutable Inventory names. The optional customer fields are saved with checkout; past receipts do not need backfills. The full phone is not sent to the history list, included in URLs, or exposed by receipt responses. No customer account, ordering flows, or global layout changes are included.
+
+
+## 2026-12-19: Checkout loading feedback follow-up
+The duplicate draft-footer loading text was removed, and Confirm sale remains busy after a successful response while the receipt opens. No server contract, price, or stock behavior changed. The intermittent return from confirmation to the existing draft was not captured in the owner's recording and is tracked separately. The Sales History print-layout preview is a design mockup, not implemented.
+
+
+## Sales History receipt preview and Back controls
+History links now open the admin-only GET /sales/history/receipts/{code} in the existing shell. The route shares the saved receipt payload with checkout. The customer receipt component and print typography are reused for on-screen preview and paper output. A narrow-screen sidebar specificity issue found while testing Back was corrected without changing the desktop navigation. No migration or stock update was needed.

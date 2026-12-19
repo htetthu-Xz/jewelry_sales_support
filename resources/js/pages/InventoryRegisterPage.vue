@@ -35,7 +35,7 @@ onMounted(async () => {
 
 <template>
     <div class="workarea inventory-page inventory-register">
-        <a class="inventory-back" :href="edit ? `/inventory/${encodeURIComponent(payload.item.code)}` : '/inventory'">← {{ tr('inventory.title') }}</a>
+        <a class="inventory-back back-action" :href="edit ? `/inventory/${encodeURIComponent(payload.item.code)}` : '/inventory'">← {{ tr('inventory.title') }}</a>
         <div class="inventory-heading">
             <div class="crumb">{{ tr('inventory.recordPiece') }}</div>
             <h1>{{ tr(edit ? 'inventory.edit' : 'inventory.register') }}</h1>

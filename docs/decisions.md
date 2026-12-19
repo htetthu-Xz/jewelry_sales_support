@@ -30,3 +30,33 @@ When XZ confirms a decision, record its date, source, and affected scope here; k
 ## Foundation acceptance closure
 
 On 2026-12-15 at 21:01 Myanmar time, XZ accepted the current local foundation at `5b04533` after the Stage 7 independent technical recommendation of Partial Pass. The owner accepted closure with the unverified browser checks recorded, not a claim that they passed. Recovery is closed; feature development is not authorized. See [verification](verification.md).
+
+
+## 2026-12-18: Daily selling rates
+
+XZ approved the revised Dashboard notice, simplified daily Shop Rates screen, and staff-facing New Sale mockup in ChatGPT. The effective date follows Asia/Yangon. Prior dates are retained, never used automatically, and may be copied into blank inputs only; the copy is not active until saved. An admin may change today's table; past dates are not editable through this screen. Existing transactions are not changed by rate edits.
+
+Only administrators configure rates. An explicitly mapped, fresh SetLive selling quote is used automatically for a purity without a saved shop rate. The mapping persists separately from daily rates and does not imply a purity conversion. Staff must not choose or override gold rates. Wastage and workmanship remain editable per draft without altering inventory defaults. If any piece has no eligible rate, staff can continue editing the draft but cannot review or check out. The staff role itself, pricing calculations, persisted sales, rate snapshots, and checkout remain separate scope.
+
+
+## 2026-12-18: Review Sale arithmetic
+
+XZ explicitly approved this calculation for the unsaved Sell review. Per piece, value the gross gold weight and the separate wastage weight at the resolved selling rate. Round each of those two values independently to the nearest whole MMK, with half a kyat rounded up, and then add whole-MMK workmanship. Add all piece totals and subtract the optional non-negative whole-MMK receipt discount once; the discount cannot exceed the subtotal. Explicit zero is allowed for charges, but an unset wastage allowance or workmanship must be filled in the draft before Review. Review leaves checkout, persisted vouchers and stock transitions out of scope.
+
+
+## 2026-12-18: Cash-only checkout
+
+XZ approved Cash only for V1, full settlement, Exact amount, change calculation, and the Cash Checkout mockup. Keep payment-method validation and settlement separate from price calculation and stock posting so other methods can be added without rewriting checkout. Confirm sale creates one immutable sale with sufficient cash and snapshots current prices; only a committed sale moves its inventory pieces to Sold. Show the receipt after confirmation. Printing, other payment methods, reversals, and a full sales history are separate scope.
+
+## 2026-12-19: Manage Purities
+
+XZ approved a dedicated Manage Purities page under Shop Rates and a separate small Add a custom purity dialog. The only built-in purities are 15 Pae and 16 Pae, whose names cannot be edited. Both can be activated or deactivated. Shop-added purities use manual rates only. XZ authorized removal of the two unused legacy seed rows, 14 Pae and 14 Pae 2 Pya, without changing linked records. All future visual changes require an approved mockup before implementation.
+
+
+## 2026-12-19: Sales History and optional customer details
+
+XZ approved a standalone Sales History menu below Sales and server-side pagination of ten receipts per page. Show today's Yangon sales by default; allow date and historical search by saved item name, customer name, phone, or receipt code. View receipt opens the existing immutable voucher. Customer name and phone are individually optional on Review Sale. Do not create a customer account or add online ordering in this slice. Keep customer phone out of the voucher and show only a masked number in the history list. No app-wide scaling changes were authorized.
+
+
+## Sales History receipt preview and Back controls
+On 2026-12-19, XZ approved the print-first Sales History receipt mockup and requested button-style Back controls throughout the app. History preview and checkout completion use the same immutable voucher snapshot but different entry points. The preview remains read-only and must not include buyer contact fields or replay the checkout animation.

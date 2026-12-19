@@ -8,6 +8,8 @@ XZ accepted the current local foundation (`5b04533`) on 2026-12-15 (Myanmar time
 
 The later approved soft-delete follow-up added only nullable `inventory_items.deleted_at` through targeted migration `2026_12_16_000003_add_deleted_at_to_inventory_items_table` (local batch 4). Its preflight confirmed loopback MySQL `jewelry_sales`, InnoDB and no other pending migration. Do not reset this shared database to repeat verification.
 
+The optional Inventory sale-default fields were added by targeted migration `2026_12_16_000004_add_sale_defaults_to_inventory_items_table` (local batch 5). It adds two nullable columns only, with no backfill. Do not reset the shared database to verify them.
+
 Dashboard reference gold rates use the optional local `SETLIVE_API_KEY` variable. Set it only in the local Laravel environment; do not put it in source, browser code, logs or documentation. When absent, the Dashboard shows rates and estimates as unavailable. The server requests only SetLive's gold endpoint and caches normalized quotes; sales panels remain demos. No scheduler or webhook is required.
 
 Normal Dashboard loading reads a three-minute versioned gold cache and fetches only on a cache miss. The admin-only, CSRF-protected Refresh button can request an upstream check through a same-origin POST, subject to a shared 20-second cooldown and one-minute failure backoff. A failed check retains any usable cached quote and reports the failure; it does not claim a newer quote time.
@@ -41,3 +43,26 @@ For implementation review use http://jewelry_sales_supporting_system.test on Hte
 
 The additive `users.is_admin` migration was applied on the verified local database. The flag defaults to false. XZ separately authorized a local admin, provisioned outside this task. Stage 5 observed the authenticated dashboard, bilingual layouts and POST sign-out in the Codex in-app browser; server requests after logout redirected to login. Back briefly displayed the cached empty shell, an accepted known limitation to revisit before live shop data appears. XZ closed the historical Firefox 419 issue after clearing affected Secure cookies; no application change was needed. See [verification](docs/verification.md).
 
+## Testing New Sale selection
+
+Open `/sales/new` as a local admin on trusted HTTPS (`https://jewelry_sales_supporting_system.test`). **Scan QR** opens the camera directly; allow camera access if the browser asks. An eligible scanned piece is added to the draft and the camera closes. Use **Stop camera** to close without adding, or use the existing **Search** by name or item code if camera scanning is unavailable. The bundled decoder runs locally; frames are not uploaded or recorded. The draft remains unsaved.
+
+
+## Daily shop selling rates
+
+Migration `2026_12_18_000001_create_shop_rate_tables` is additive: it creates `shop_daily_gold_rates` and `shop_gold_rate_fallbacks` without mutating inventory or backfilling prices. On another local checkout, verify the effective loopback MySQL jewelry_sales database and run this migration by its explicit path. Open /shop-rates as the existing admin. Keep SetLive credentials server-side. No scheduler, new account provisioning or remote deployment is required.
+
+
+## Testing Review Sale
+
+Use today's shop rates or the applicable fresh, explicitly mapped SetLive fallback in the local app. Add a piece, set both draft charges (explicit zeros are valid), and open Review sale. Change the receipt discount and confirm the summary and validation; Back to draft must preserve the selection and draft charges. The pure arithmetic suite runs with `node --test tests/Frontend/review-pricing.test.js` and does not require MySQL. Review creates no record and does not affect stock.
+
+
+## Cash Checkout
+
+On a fresh local checkout with Shop Rates already migrated, verify loopback MySQL and apply only `database/migrations/2026_12_18_000002_create_sales_tables.php` when pending. The additive migration creates `sales`, `sale_pieces`, and `sale_payments`; it does not backfill or change Inventory. Confirming a real draft now persists a sale and marks its items Sold. For non-persistent smoke tests, use the rollback-only `SaleCheckoutTest` instead of confirming against existing pieces.
+
+
+## Sales History
+
+On a verified local MySQL checkout with Sales already migrated, apply only `database/migrations/2026_12_19_000003_add_customer_details_to_sales.php` if pending. This adds two nullable columns and the date-order index; do not reset or backfill existing sales. Open `/sales/history` as an admin. Use rollback-only fixture tests for any checkout that would otherwise change Inventory stock.

@@ -3,7 +3,11 @@
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\SaleCheckoutController;
+use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\SaleInventoryController;
+use App\Http\Controllers\ShopGoldRateController;
+use App\Http\Controllers\ShopReceiptProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -21,6 +25,20 @@ Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
     Route::delete('/inventory/{code}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
     Route::get('/inventory/{code}/label', [InventoryController::class, 'label'])->name('inventory.label');
     Route::get('/inventory/{code}', [InventoryController::class, 'show'])->name('inventory.show');
+    Route::get('/shop-settings', [ShopReceiptProfileController::class, 'show'])->name('shop-settings.show');
+    Route::patch('/shop-settings', [ShopReceiptProfileController::class, 'update'])->name('shop-settings.update');
+    Route::get('/shop-rates', [ShopGoldRateController::class, 'show'])->name('shop-rates.show');
+    Route::patch('/shop-rates', [ShopGoldRateController::class, 'daily'])->name('shop-rates.daily');
+    Route::patch('/shop-rates/local', [ShopGoldRateController::class, 'follow'])->name('shop-rates.local');
+    Route::get('/shop-rates/purities', [ShopGoldRateController::class, 'purities'])->name('shop-rates.purities.show');
+    Route::post('/shop-rates/purities', [ShopGoldRateController::class, 'createPurity'])->name('shop-rates.purities.create');
+    Route::patch('/shop-rates/purities/{grade}', [ShopGoldRateController::class, 'purityStatus'])->whereNumber('grade')->name('shop-rates.purities.status');
+    Route::post('/sales/rates', [ShopGoldRateController::class, 'forSale'])->name('sales.rates');
+    Route::get('/sales/history', [SaleHistoryController::class, 'show'])->name('sales.history');
+    Route::post('/sales/history/search', [SaleHistoryController::class, 'search'])->name('sales.history.search');
+    Route::get('/sales/history/receipts/{code}', [SaleCheckoutController::class, 'historyReceipt'])->whereUlid('code')->name('sales.history.receipt');
+    Route::post('/sales/checkout', [SaleCheckoutController::class, 'confirm'])->name('sales.checkout');
+    Route::get('/sales/receipts/{code}', [SaleCheckoutController::class, 'receipt'])->whereUlid('code')->name('sales.receipt');
     Route::get('/sales/new', [SaleInventoryController::class, 'show'])->name('sales.new');
     Route::get('/sales/inventory', [SaleInventoryController::class, 'index'])->name('sales.inventory.index');
     Route::get('/sales/inventory/{code}', [SaleInventoryController::class, 'lookup'])

@@ -283,3 +283,143 @@ The installed Vite build passed with a process-only 512 MiB Node heap setting (2
 The published SetLive gold documentation names four visible Myanmar gold grades; the example shows the `16peye` metadata. The owner supplied the New-grade public page identifiers `new-16peye` and `new-15peye`. The local allowlist accepts only those exact New code/slug forms, keeps stable four-grade order, and does not equate them with Inventory grades. Versioned cache keys make the next normal cache miss fetch use the new mapping rather than an earlier two-grade fresh cache. Manual Refresh is a same-origin admin-only CSRF POST with a 20-second shared cooldown, the existing one-minute failure backoff, and cached-quote fallback. Completed feedback means the provider was checked, not that the quote timestamp changed.
 
 The installed Vite build passed with a process-only 512 MiB Node heap (23 modules; CSS `app-BQhWz7ZU.css`, JS `app-NnZrWqE-.js`). The owner requested personal verification: no live API request, browser check, PHP test, Pint or separate QA was run for this follow-up. The fake-HTTP tests were updated but not executed. Actual provider codes, four-row rendering, refresh response/status and EN/MM UI remain unverified here.
+
+## Inventory form and New Sale preview handoff
+
+The approved Inventory Form and New Sale PNGs were visually inspected before editing. The frontend now exposes `/inventory/register`, existing `/inventory/{code}/edit`, and protected fixture-only `/sales/new`. Existing Inventory submit controls and server validation remain; disabled example sale-default inputs have no form names and do not submit. Sale search/filter/selection acts only on `salePreviewFixture.js`; Scan QR, charge edit and review are disabled. The installed Vite build passed (25 modules; CSS `app-BZu1BJJz.css`, JS `app-aL75noXd.js`) with a process-only 512 MiB heap, and `php -l routes/web.php` found no syntax error. XZ requested personal browser verification, so actual rendered desktop/mobile EN/MM comparison, form behavior and navigation were not checked in this turn. No tests, live API request or Inventory save were run.
+
+### Optional Inventory sale-default persistence
+
+Before migration, the effective connection was MySQL `127.0.0.1:3306/jewelry_sales`, `inventory_items` was InnoDB, both new columns were absent and `migrate:status` showed only `2026_12_16_000004_add_sale_defaults_to_inventory_items_table` pending. That exact additive migration ran and appears in batch 5. No backfill or other migration ran. The guarded rollback-only focused test passed 1 test / 36 assertions after final formatting: create unset versus explicit zero, nonzero update round trip and Edit prefill, omitted update preservation, invalid pae/yway/workmanship rejection with old input, explicit clear, and one-component entry. The fixture checks local target, InnoDB and array stores before synthetic writes and rolls back in `finally`. Vite built 25 modules with process-only 512 MiB heap (CSS `app-DniloDNg.css`, JS `app-YnhW1wMu.js`). The scoped Pint check and controller PHP syntax check passed. Full Pint check flagged the pre-existing `ReferenceGoldRates.php` formatting plus a new test formatting issue; only the new test file was formatted. XZ will verify Create/Edit in the browser personally; no real item Save was performed.
+
+Display follow-up: controller syntax check and Vite build passed (25 modules; JS `app-BI4SFxla.js`). Create/Edit Workmanship carries a visible MMK unit; Detail receives only the saved defaults for display and distinguishes null from zero. XZ is performing browser review, so actual rendered Detail and error-layout behavior were not checked here. XZ's report that field-error messages can disrupt the form layout is recorded as deferred.
+
+## New Sale inventory draft (16 December 2026)
+
+- Installed Vite production build passed (25 modules). Scoped Pint passed for the Sales Inventory controller, web routes and Inventory feature test.
+- Laravel suite passed: 31 tests, 373 assertions. The guarded MySQL test ran inside a rollback-only transaction and covered access restrictions, available and non-deleted results, search and filters, exact-code lookup with an availability recheck, and saved defaults including null versus zero.
+- Interactive browser, physical QR reader and printed-label checks remain for owner verification. Use two available pieces and one unavailable piece: add and remove both available pieces, try adding one twice, and paste a decoded label with outdated descriptive lines to confirm that display uses the current server record. Reloading clears the temporary draft. No camera, pricing, checkout or Inventory write path was enabled.
+
+### Follow-up browser review
+
+The Htetthu-Xeno signed-in browser connection timed out; the Laragon URL was reachable and returned the guest redirect. The production-built Vue and CSS were exercised in a separate Edge browser with synthetic Inventory API responses, not the signed-in Laravel session. Search and combined filters, add/remove, decoded multiline label lookup, zero versus unset, duplicate protection, and stale-item rejection behaved as expected. The page had no horizontal overflow at 390 and 320 CSS px and reported no uncaught JavaScript exceptions in this run.
+
+Fix before starting pricing: the error state tells staff to reload if Inventory loading fails, but has no inline Retry; reloading clears the draft. Add a retry that keeps selected items and show a warning before accidental navigation or reload can discard a non-empty draft. The Scan QR control is for keyboard-style scanner input or decoded text, not a camera scanner. Clarify the supported input next to the control; a signed-in browser and physical reader check remain open. No application code or Inventory records changed during this review.
+
+## New Sale draft usability follow-up (17 December 2026)
+
+- Vite production build passed (25 modules); English and Myanmar translation keys matched.
+- Signed-in isolated local Edge on trusted HTTPS: blocked only the Inventory-list request with a piece in the draft, confirmed the draft stayed intact, unblocked it, and used Retry to restore the filtered list with the selected piece still in the draft. The Action heading rendered.
+- Reload and normal Inventory navigation both raised the browser departure warning with a non-empty draft; cancel retained the draft. Removing its last piece allowed navigation without the warning. The browser controls warning wording; the draft is not persisted.
+- No price/sale, Inventory write, database migration, camera feature, commit or push was performed.
+
+## New Sale themed draft warning (17 December 2026)
+
+- Build passed (25 modules), with 233 matching EN/MM translation keys. Signed-in Edge on local HTTPS verified Retry with a retained draft and the Action heading.
+- In-app Inventory navigation and sign-out use the themed discard dialog. Keep editing receives initial focus, cancellation returns focus and preserves the draft, and Escape dismisses it. Confirming discard navigates with no second browser warning; reopening New Sale gives an empty draft. An empty draft does not interrupt navigation.
+- Browser reload still shows the native warning; tab-close behavior uses the same browser handler but was not separately exercised. No camera, pricing, checkout, persistence, Inventory record, or database changes.
+
+
+## New Sale camera QR scanner (17 December 2026)
+
+- Vite production build passed (28 modules); English and Myanmar have 242 matching translation keys. Pinned jsQR 1.4.0 is loaded only on camera use.
+- Signed-in Edge on trusted local Laragon HTTPS: a synthetic stream displayed generated QR frames. A valid multiline code added the existing Inventory piece using current server details, not the embedded text, and stopped the video track. Duplicate and non-inventory QR input added no extra piece. Stop camera and closing Scan QR stopped their tracks. The camera was not requested before Use camera, and the request used no audio.
+- Simulated permission denial showed an actionable message and manual JSS entry still added an eligible piece. The test performed only read-only stock lookups and kept checkout disabled.
+- A physical printed-label scan using the real camera and a hardware QR reader were not tested in this pass. No database, pricing, checkout, commit or push changes.
+
+
+## One-click Scan QR (17 December 2026)
+
+- Vite build passed (28 modules); EN/MM have 239 matching keys.
+- Signed-in Edge over local HTTPS confirmed that one Scan QR click requests camera access, the extra camera button and text field are absent, and Search still finds an item by code after a permission denial. A synthetic QR video feed added the correct eligible piece and stopped the video track automatically. Checkout remained disabled.
+- No physical printed label was scanned; no database writes, commit, or push. The separate manual QR field described in the previous entry is superseded by Search.
+
+
+## New Sale workspace scrolling and charge editor (17 December 2026)
+
+- Vite production build passed (28 modules). Signed-in local HTTPS Edge at 1440 × 760 used three existing eligible pieces and extra presentation-only result rows to exercise overflow. Wheel scrolling either list left the other list, main scroll position, Scan QR, Search and Review sale fixed. The 390-pixel viewport had no horizontal overflow.
+- The charge editor rejected an out-of-range wastage value without changing the draft, preserved blank wastage versus explicit zero workmanship, and applied valid wastage and workmanship to one draft item only. Cancel kept the saved draft values. A read-only Inventory lookup returned identical stored defaults before and after. Checkout remained disabled. No database writes, commit, or push.
+
+
+## New Sale short-window scroll and top-right item actions (17 December 2026)
+
+- Reproduced the reported symptom before changing code: Edge at 1280 × 607 CSS pixels with 1.5 device scale and four real eligible draft pieces scrolled the whole page, moving Scan QR offscreen. The previous `min-height: 720px` media query disabled independent scrolling below that height.
+- After correction, independently checked signed-in Firefox and Edge in temporary profiles at 1280 × 607 and 1152 × 520 CSS pixels. Actual wheel input confirmed that the lists scrolled without moving the page or the Scan QR, Search and Review controls. Long-name checks (including a synthetic longer name) kept Edit charges and Remove aligned above the name, and Edit charges still opened. At 390 CSS pixels the page had no horizontal overflow. Vite production build passed (28 modules). No Inventory write, pricing, checkout, commit, or push.
+
+
+## Compact New Sale controls and highlighted cards (17 December 2026)
+
+- Vite build passed (28 modules). Signed-in Firefox at 1280 x 607 CSS pixels with four draft pieces measured 140 CSS pixels of Inventory results height before and 262 after. Wheel testing confirmed independent scrolling with extra presentation-only rows to force overflow. At 1152 x 520 controls stayed visible, and at 390 CSS pixels there was no horizontal overflow.
+- Verified one-row Scan QR and Search, accessible Search name, hidden visual add confirmation, light gold headers and top-right action alignment. Edit charges opened and a simulated camera denial was displayed. No Inventory writes, pricing, checkout, commit or push.
+
+
+## 2026-12-18: Shop Rates and New Sale rate states
+
+- Effective connection verified as loopback MySQL (127.0.0.1), jewelry_sales, with InnoDB. Applied only the additive shop-rate migration after confirming the earlier migrations were already applied.
+- PHPUnit: 34 passed, 416 assertions. New checks cover unauthenticated/non-admin access, Yangon midnight rollover, preservation of yesterday's rates, admin mapping validation, shop-rate precedence, and rejecting stale fallback quotes. Database-backed test changes were rolled back; SetLive was faked.
+- Vite production build passed (29 modules). Signed-in local HTTPS Edge smoke test verified the simplified settings table, all four fallback options, inline rejection of zero, the Dashboard link, adding a real item to an unsaved draft, the missing-rate notice, disabled Review, and Edit charges access. No uncaught JavaScript exception. The browser did not save real rates or inventory changes. Real staff accounts and the Review/checkout flow are outside this slice.
+
+
+## 2026-12-18: Review Sale
+
+- Five Node tests passed: exact conversion and multi-line totals, separate half-up rounding, unset vs. zero charges, discount validation including Myanmar digits, and values above JavaScript's safe integer range. Vite production build passed (31 modules), and all 301 EN/MM translation keys matched.
+- The Codex in-app browser startup timed out. A temporary signed-in Edge profile on local Laragon HTTPS verified real Inventory and the rate endpoint. The endpoint had no eligible rates for the tested stock; deterministic tab-only rate responses were used for the positive review path, without editing shop rates. The browser verified missing-rate blocking, two-piece review, same-document navigation, charge and discount preservation, exact discounted total, excessive-discount feedback, unchanged Inventory records and no horizontal page overflow at 390 CSS pixels. No payment action or backend write was exercised.
+- No migration, Git commit or push. The implementation adds no PHP changes; backend coverage for configured rate resolution is recorded in the Shop Rates entry above.
+
+- Review loading follow-up: signed-in local Edge with a held test rate response confirmed an immediate spinner, unchanged button bounds, no duplicate footer message, and a fresh rate request. Success opened Review; a simulated failure removed the spinner and kept the Retry control. All five pricing tests and the Vite build passed.
+
+
+## 2026-12-18: Cash Checkout
+
+- Verified loopback MySQL, jewelry_sales and InnoDB before applying the sole pending additive sales migration (batch 7). After testing, sales, sale_pieces and sale_payments all contained zero rows.
+- Laravel: 37 tests, 494 assertions, including protected posting, sufficiency and change, rollback-only multi-piece completion, rate and stock conflict rejection, replay safety, Sold protection and persisted historic receipt values. Five frontend pricing tests and Vite build (32 modules) passed. English and Myanmar match at 318 keys.
+- Signed-in Edge exercised the cash field, underpayment block, Exact amount and change display. The full final browser replay, including successful receipt navigation, was interrupted by Edge automation disconnects; backend receipt rendering and posting were verified separately in rollback-only Laravel tests. No actual held Inventory piece was sold in testing. No commit or push.
+
+- Confirm Sale follow-up: fixed a click-time error caused by confusing wastage weight with its priced MMK value. Six frontend tests and Vite build pass. Edge verified Exact amount, actual checkout payload with nonzero wastage weight, identical retry after an uncertain response, and receipt navigation and rendering using a loopback fixture. No sale or stock change was made by this browser test.
+
+## 2026-12-18: Animated Sale Receipt
+
+- Six frontend tests passed, the Vite build passed, and 324 EN/MM translation keys match.
+- Chromium, using actual built assets and isolated fixture data, verified checkout retry to the saved receipt, a single motion reveal, manual print, and 2-, 3-, and 30-piece receipts. Verified long-screen scrolling, stable stamp placement, no replay on reopening, and reduced-motion handling.
+- Generated a two-page A4 test PDF with all 30 pieces and settlement information, without app controls. A physical printer was not used. No sale or inventory records were changed by this test.
+
+
+## 2026-12-18: Customer Receipt print and shop snapshot
+
+- Local additive migration applied after confirming loopback MySQL and InnoDB. Laravel passed 38 tests / 534 assertions, including admin permissions, required setup, unchanged stock on a blocked checkout, immutable saved shop identity, and legacy receipts without retroactive identity. Six frontend tests and the Vite build passed.
+- Chromium used the built assets and fixture data. Checked the settings form, manual print activation, legacy guard, and separate screen and print layouts. An A5 test output showed three items on one page, all thirty items across four pages, and the light PAID watermark with print backgrounds disabled. No physical printer or real Inventory writes were used for browser testing.
+
+## 2026-12-19: Shop Settings saved profile
+
+- Local MySQL and InnoDB verified. Laravel passed 39 tests and 561 assertions, including default branding, persisted sidebar branding, escaped names, and separation of invalid edit input from saved data. Six frontend pricing tests and the Vite production build passed. No migration or checkout behavior change.
+
+## 2026-12-19: Daily Local rate and bilingual Shop Rates
+
+- Verified loopback MySQL/InnoDB before applying the additive daily selection migration locally. All 39 Laravel tests passed (575 assertions). The tests used fake reference quotes and rolled back synthetic state; they checked same-day rate changes, manual override, Yangon midnight expiry, rejected stale confirmation, admin access, and manual-only custom purities.
+- Chromium fixture verified English cancel and the Myanmar confirmation layout at 1440px, 390px, and 320px, and checked the submitted grade, date, and quote. No real shop rates, inventory or sales were changed during verification.
+
+## 2026-12-19: Manage Purities
+
+- Confirmed loopback MySQL `jewelry_sales`, InnoDB, and zero references to the legacy seed IDs in Inventory (including soft-deleted rows), daily rates, or fallback data. Checked that no sale snapshot used either legacy label. The targeted migration left only 15 Pae and 16 Pae in the local catalog.
+- Laravel suite: 39 tests, 584 assertions passed, including admin-only route access and rollback-only custom-purity creation and default status changes. Vite build passed.
+- The in-app browser timed out. An isolated Edge session rendered the local HTTPS page: two default switches, an empty custom section, working Cancel (no request), and responsive Myanmar Add dialog at 390 px. Toggle/Add interactions used intercepted browser responses; real writes were covered by rollback-only feature tests.
+
+### Manage Purities success feedback
+
+Vite build passed. On local HTTPS in an isolated Edge session, both status directions and successful custom Add used the shared toast without moving the cards. Verified manual dismissal, five-second auto-dismissal, no toast after refresh, an inline error without success on failed save, and the Myanmar toast at 390 px. Browser mutation responses were mocked; no purity records were changed by this check.
+
+## 2026-12-19: Sales History and optional Checkout details
+
+- Applied the additive migration to verified loopback MySQL `jewelry_sales`. No existing sale was rewritten.
+- Passed 41 Laravel tests / 667 assertions and six review-pricing tests. Rollback-only feature tests covered admin access, ten-row pagination, search across pages, each search field, Yangon date boundaries, optional fields, normalized retries, and excluding customer details from original receipts.
+- On local HTTPS in isolated Edge, verified History filters, pagination, original-receipt link, and Checkout with blank and filled customer details. Used synthetic responses to avoid any browser writes. No zoom or layout review was performed.
+- Vite build passed; 429 English/Myanmar keys match.
+
+## 2026-12-19: Checkout loading feedback follow-up
+The recording shows the draft-footer rate text while adding a piece, and the Retry confirmation label just before a successful receipt transition. The local production build and all six frontend arithmetic tests passed after the UI-only patch. The recording did not show the reported intermittent Confirm sale to Draft return; the reset to New Sale in the clip was the owner starting another trial. No browser test posted a real sale or changed stock.
+
+- Edge with the actual Vite build and loopback fixtures confirmed no draft-footer message during the Add piece rate refresh, the in-button Review spinner, and Review blocked without a usable rate. Successful checkout kept Confirm sale busy during delayed receipt navigation without a Retry flash. A simulated 503 showed Retry and sent the same request body on retry. Explicit rate and stock conflicts both returned to the populated draft with distinct notices. These cases demonstrate existing guards, not the cause of the owner's sporadic incident. No live Laragon sale, database write, or physical printing was performed.
+
+
+## 2026-12-19: Sales History receipt preview and Back controls
+The loopback MySQL rollback-only suite passed 41 tests / 676 assertions, including protected access, shared immutable receipt payload, separate history view, and contact privacy. Vite production build passed. Signed-in local HTTPS Edge verified View receipt from History, no checkout animation, manual browser print invocation and voucher-only print CSS, Myanmar at 390px, a mobile sidebar that opens and closes correctly, and Back navigation. Manage Purities and Inventory Register Back actions were checked for an outline without an underline. No physical print, permanent test sale, stock change, commit, or push.
