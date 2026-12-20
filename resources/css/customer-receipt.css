@@ -47,6 +47,7 @@
 .customer-line-meta b { margin-inline-start:1mm; white-space:nowrap; }
 .customer-line-total { display:block; text-align:end; margin-bottom:.8mm; font-size:10pt; }
 .customer-costs { border-inline-start:.55pt solid var(--print-line); padding-inline-start:2mm; margin:0; font-size:7.3pt; }
+.customer-gemstone-cost { font-weight:600; }
 .customer-costs small { font-size:6.4pt; }
 .customer-print dl div { display:flex; justify-content:space-between; align-items:baseline; gap:2mm; }
 .customer-print dd { margin:0; text-align:end; overflow-wrap:anywhere; }

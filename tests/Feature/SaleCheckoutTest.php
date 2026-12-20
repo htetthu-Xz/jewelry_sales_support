@@ -301,6 +301,66 @@ final class SaleCheckoutTest extends TestCase
         });
     }
 
+    public function test_stone_set_checkout_rechecks_composition_and_keeps_mixed_receipts_immutable(): void
+    {
+        $this->localTransaction(function (): void {
+            [$data, $item, $grade] = $this->sample();
+            $plain = $this->piece($item->created_by, $grade);
+            $gems = [
+                ['type' => 'jade', 'quantity' => 1, 'value' => 600000],
+                ['type' => 'diamond', 'quantity' => 2, 'value' => 50000],
+            ];
+            $item->forceFill(['piece_type' => 'stone_set', 'gross_weight_hundredths' => 4400,
+                'net_gold_weight_hundredths' => 4000, 'gemstones' => $gems])->save();
+            $plain->forceFill(['gross_weight_hundredths' => 800])->save();
+            DB::table('shop_daily_gold_rates')->where('rate_date', '2030-04-12')->where('purity_grade_id', $grade)
+                ->update(['amount_mmk' => 10400000]);
+            $data['items'][0] = array_replace($data['items'][0], ['gross' => 4400, 'wastage' => 200,
+                'workmanship' => '100000', 'rate' => '10400000', 'composition' => ['net' => '4000', 'gemstones' => $gems]]);
+            $data['items'][] = ['code' => $plain->item_code, 'grade' => $grade, 'gross' => 800, 'wastage' => 0,
+                'workmanship' => '50000', 'rate' => '10400000', 'source' => 'shop'];
+            $data['expected_total'] = '4800000';
+            $data['discount'] = '62500';
+            $data['payment']['received'] = '4800000';
+
+            $missing = $data;
+            unset($missing['items'][0]['composition']);
+            $this->postJson('/sales/checkout', $missing)->assertConflict()->assertJsonPath('reason', 'stock');
+            $unknown = $gems;
+            $unknown[1]['value'] = null;
+            $item->forceFill(['gemstones' => $unknown])->save();
+            $this->postJson('/sales/checkout', $data)->assertConflict()->assertJsonPath('reason', 'stock');
+            $changed = $gems;
+            $changed[0]['value'] += 1000;
+            $changed[1]['value'] -= 1000;
+            $item->forceFill(['gemstones' => $changed])->save();
+            $this->postJson('/sales/checkout', $data)->assertConflict()->assertJsonPath('reason', 'stock');
+            $this->assertDatabaseMissing('sales', ['request_id' => $data['request_id']]);
+            $this->assertSame('available', $item->fresh()->status);
+            $this->assertSame('available', $plain->fresh()->status);
+
+            $item->forceFill(['gemstones' => $gems])->save();
+            $path = $this->postJson('/sales/checkout', $data)->assertOk()->json('receipt');
+            $this->assertSame('sold', $item->fresh()->status);
+            $this->assertSame('sold', $plain->fresh()->status);
+            $this->postJson('/sales/checkout', $data)->assertOk()->assertJsonPath('receipt', $path);
+            $before = $this->get($path)->assertOk()->viewData('payload');
+            $this->assertSame('4800000', $before['total']);
+            $this->assertSame('3250000', $before['items'][0]['gold']);
+            $this->assertSame('650000', $before['items'][0]['gemstoneValue']);
+            $this->assertSame('4000', $before['items'][0]['net']);
+            $this->assertEquals($gems, $before['items'][0]['gemstones']);
+            $this->assertSame('700000', $before['items'][1]['total']);
+            $this->assertArrayNotHasKey('net', $before['items'][1]);
+
+            $item->forceFill(['net_gold_weight_hundredths' => 3900, 'gemstones' => $changed])->save();
+            DB::table('shop_daily_gold_rates')->where('rate_date', '2030-04-12')->where('purity_grade_id', $grade)
+                ->update(['amount_mmk' => 9800000]);
+            $this->assertSame($before, $this->get('/sales/history/receipts/'.basename($path))->assertOk()->viewData('payload'));
+        });
+    }
+
+
     private function sample(): array
     {
         $this->travelTo(CarbonImmutable::parse('2030-04-12T03:00:00Z'));

@@ -14,7 +14,7 @@ class InventoryItem extends Model
 
     protected function casts(): array
     {
-        return ['intake_date' => 'date'];
+        return ['intake_date' => 'date', 'photos' => 'array', 'gemstones' => 'array'];
     }
 
     public function purityGrade(): BelongsTo

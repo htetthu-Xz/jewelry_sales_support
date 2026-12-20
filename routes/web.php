@@ -23,6 +23,7 @@ Route::middleware(['auth', 'can:access-admin'])->group(function (): void {
     Route::put('/inventory/{code}', [InventoryController::class, 'update'])->name('inventory.update');
     Route::patch('/inventory/{code}/availability', [InventoryController::class, 'availability'])->name('inventory.availability');
     Route::delete('/inventory/{code}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
+    Route::get('/inventory/{code}/photo/{photo}', [InventoryController::class, 'photo'])->whereUuid('photo')->name('inventory.photo');
     Route::get('/inventory/{code}/label', [InventoryController::class, 'label'])->name('inventory.label');
     Route::get('/inventory/{code}', [InventoryController::class, 'show'])->name('inventory.show');
     Route::get('/shop-settings', [ShopReceiptProfileController::class, 'show'])->name('shop-settings.show');

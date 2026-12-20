@@ -3,7 +3,7 @@ import { computed, inject, nextTick, onMounted, onScopeDispose, ref, watch } fro
 import { useSaleCamera } from '../composables/useSaleCamera.js';
 import SaleReview from '../components/SaleReview.vue';
 import { markReceiptArrival } from '../sales/receiptArrival.js';
-import { checkoutLines, normalizeDigits, reviewPiece } from '../sales/reviewPricing.js';
+import { checkoutLines, isStoneSet, normalizeDigits, reviewPiece, stoneSetIssue } from '../sales/reviewPricing.js';
 
 const props = defineProps({ payload: { type: Object, required: true }, token: { type: String, required: true } });
 const { tr, language } = inject('locale');
@@ -157,12 +157,14 @@ const reviewButton = ref(null);
 const discount = ref('');
 const openingReview = ref(false);
 const missingCharges = computed(() => draft.value.some(item => item.wastage == null || item.workmanship == null));
-const canReview = computed(() => draft.value.length > 0 && !pending.value.size && !missingCharges.value
+const missingComposition = computed(() => draft.value.some(stoneSetIssue));
+const canReview = computed(() => draft.value.length > 0 && !pending.value.size && !missingCharges.value && !missingComposition.value
     && !rateLoading.value && !rateProblem.value && !missingRateGrades.value.size);
 const reviewHint = computed(() => {
     if (!draft.value.length) return '';
     if (rateLoading.value) return '';
     if (rateProblem.value || missingRateGrades.value.size) return 'shopRates.reviewBlocked';
+    if (missingComposition.value) return 'sale.stoneReviewBlocked';
     if (missingCharges.value) return 'sale.reviewChargesRequired';
     return '';
 });
@@ -513,7 +515,7 @@ async function submitScan(raw, signal) {
                 <div ref="resultsRegion" class="sale-piece-list sale-scroll-region" role="region" tabindex="0" :aria-label="tr('sale.resultsRegion')" :aria-busy="loading">
                     <div class="sale-piece-head"><span>{{ tr('sale.itemName') }}</span><span>{{ tr('inventory.code') }}</span><span>{{ tr('inventory.category') }}</span><span>{{ tr('sale.action') }}</span></div>
                     <div v-for="item in rows" :key="item.code" class="sale-piece-row">
-                        <strong>{{ item.name }}</strong>
+                        <strong>{{ item.name }}<small v-if="isStoneSet(item)" class="sale-list-stone-label">{{ tr('inventory.gems.stoneSet') }}</small></strong>
                         <code>{{ item.code }}</code>
                         <span>{{ tr(`category.${item.category}`) }}</span>
                         <button type="button" :disabled="selectedCodes.has(item.code) || pending.has(item.code)" @click="add(item.code)">
@@ -551,7 +553,7 @@ async function submitScan(raw, signal) {
                                 </button>
                                 <button type="button" :aria-label="tr('sale.removeItem') + ': ' + item.name" @click="remove(item.code)">{{ tr('sale.removeItem') }}</button>
                             </div>
-                            <div><strong>{{ item.name }}</strong><code>{{ item.code }}</code></div>
+                            <div><strong>{{ item.name }}</strong><code>{{ item.code }}</code><span v-if="isStoneSet(item)" class="sale-stone-badge">{{ tr('inventory.gems.stoneSet') }}</span></div>
                         </div>
                         <dl>
                             <div>
@@ -564,9 +566,11 @@ async function submitScan(raw, signal) {
                             </div>
                             <div><dt>{{ tr('inventory.purity') }}</dt><dd>{{ gradeLabel(item.grade) }}</dd></div>
                             <div><dt>{{ tr('inventory.weight') }}</dt><dd>{{ weight(item.weight) }} <small>{{ tr('inventory.weightUnits') }}</small></dd></div>
+                            <div v-if="isStoneSet(item)"><dt>{{ tr('inventory.gems.net') }}</dt><dd>{{ item.net ? weight(item.net) : tr('sale.unset') }} <small v-if="item.net">{{ tr('inventory.weightUnits') }}</small></dd></div>
                             <div><dt>{{ tr('inventory.wastageAllowance') }}</dt><dd>{{ item.wastage === null ? tr('sale.unset') : amount(item.wastage.pae) + ' / ' + yway(item.wastage.yway) }} <small v-if="item.wastage !== null">{{ tr('sale.wastageUnits') }}</small></dd></div>
                             <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ item.workmanship === null ? tr('sale.unset') : amount(item.workmanship) + ' MMK' }}</dd></div>
                         </dl>
+                        <p v-if="stoneSetIssue(item)" class="sale-stone-warning" role="status">{{ tr(stoneSetIssue(item)) }}</p>
                     </div>
                 </div>
                 <footer class="sale-draft-footer">

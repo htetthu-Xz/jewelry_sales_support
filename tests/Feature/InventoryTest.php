@@ -13,6 +13,38 @@ use Tests\TestCase;
 
 class InventoryTest extends TestCase
 {
+    public function test_inventory_lists_sold_pieces_last_across_pages_and_can_filter_them(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $user->forceFill(['is_admin' => true])->save();
+            $this->actingAs($user);
+            $grade = PurityGrade::query()->firstOrFail();
+            $prefix = 'Sold ordering '.Str::uuid();
+            $codes = [];
+            foreach (['sold', ...array_fill(0, 20, 'available'), 'unavailable', 'sold'] as $status) {
+                $code = 'JSS-'.strtoupper(bin2hex(random_bytes(6)));
+                $codes[] = $code;
+                DB::table('inventory_items')->insert([
+                    'item_code' => $code, 'name' => $prefix, 'category' => 'ring',
+                    'purity_grade_id' => $grade->id, 'intake_date' => '2026-12-20',
+                    'source' => 'in_house', 'gross_weight_hundredths' => 100, 'status' => $status,
+                    'created_by' => $user->id, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+
+            $query = '/inventory?'.http_build_query(['q' => $prefix, 'category' => 'ring', 'grade' => $grade->id]);
+            $first = $this->get($query)->assertOk()->viewData('payload')['items'];
+            $this->assertSame(23, $first['total']);
+            $this->assertSame(array_reverse(array_slice($codes, 2, 20)), array_column($first['data'], 'code'));
+            $last = $this->get($query.'&page=2')->assertOk()->viewData('payload')['items'];
+            $this->assertSame([$codes[1], $codes[22], $codes[0]], array_column($last['data'], 'code'));
+            $sold = $this->get($query.'&status=sold')->assertOk()->viewData('payload')['items'];
+            $this->assertSame([$codes[22], $codes[0]], array_column($sold['data'], 'code'));
+            $this->assertSame(['sold', 'sold'], array_column($sold['data'], 'status'));
+        });
+    }
+
+
     public function test_sale_draft_uses_only_available_inventory_and_current_defaults(): void
     {
         $this->withFixture(function (User $user): void {
@@ -337,6 +369,63 @@ class InventoryTest extends TestCase
             } catch (QueryException $e) {
                 $this->assertSame('23000', $e->getCode());
             }
+        });
+    }
+
+
+    public function test_stone_set_inventory_preserves_unknown_and_zero_and_keeps_photos_private(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $user->forceFill(['is_admin' => true])->save();
+            $this->actingAs($user);
+            \Illuminate\Support\Facades\Storage::fake('local');
+            $grade = PurityGrade::query()->where('is_active', true)->firstOrFail();
+            $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', true);
+            $name = 'Synthetic pendant '.Str::uuid();
+            $data = [
+                'name' => $name, 'category' => 'pendant', 'purity_grade_id' => $grade->id,
+                'intake_date' => '2026-12-20', 'source' => 'in_house',
+                'kyattha' => '0', 'pae' => '7', 'yway' => '4.00',
+                'piece_type' => 'stone_set', 'net' => ['pae' => '7', 'yway' => '0.52'],
+                'gemstones' => [
+                    ['type' => 'jade', 'quantity' => '1', 'value' => '0'],
+                    ['type' => 'diamond', 'quantity' => '6', 'carats' => '0.12'],
+                ],
+            ];
+            $this->post('/inventory', array_replace($data, ['net' => ['pae' => '8']]))
+                ->assertSessionHasErrors(['net.yway' => 'inventory.gems.errorNetExceeds']);
+            $this->post('/inventory', $data + [
+                'cover' => 'new-1',
+                'new_photos' => [
+                    \Illuminate\Http\UploadedFile::fake()->createWithContent('front.png', $png),
+                    \Illuminate\Http\UploadedFile::fake()->createWithContent('side.png', $png),
+                ],
+            ])->assertRedirect();
+            $item = InventoryItem::query()->where('name', $name)->firstOrFail();
+            $this->assertSame('stone_set', $item->piece_type);
+            $this->assertEquals(5652, $item->net_gold_weight_hundredths);
+            $this->assertSame(0, $item->gemstones[0]['value']);
+            $this->assertNull($item->gemstones[1]['value']);
+            $this->assertCount(2, $item->photos);
+            $second = $item->photos[1];
+            $this->assertTrue($second['cover']);
+            $url = '/inventory/'.$item->item_code.'/photo/'.$second['id'];
+            $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+            $this->get('/inventory/'.$item->item_code.'/edit')->assertOk()->assertViewHas('payload',
+                fn (array $payload) => $payload['item']['photos'][1]['url'] === $url);
+            $this->getJson('/sales/inventory/'.$item->item_code)->assertOk()
+                ->assertJsonPath('piece_type', 'stone_set')
+                ->assertJsonPath('net.pae', 7)->assertJsonPath('net.yway', '0.52')
+                ->assertJsonPath('gemstones.0.value', 0)->assertJsonPath('gemstones.1.value', null)
+                ->assertJsonMissingPath('photos');
+            $this->getJson('/sales/inventory?'.http_build_query(['q' => $item->item_code]))
+                ->assertOk()->assertJsonPath('items.0.piece_type', 'stone_set');
+            $this->put('/inventory/'.$item->item_code, $data + ['status' => 'available',
+                'cover' => $item->photos[0]['id'], 'keep_photos' => [$item->photos[0]['id']],
+            ])->assertRedirect();
+            $this->assertCount(1, $item->fresh()->photos);
+            $this->assertTrue($item->fresh()->photos[0]['cover']);
+            $this->get($url)->assertNotFound();
         });
     }
 

@@ -64,3 +64,6 @@ On 2026-12-19, XZ approved the print-first Sales History receipt mockup and requ
 
 ## Completed sales on the Dashboard
 On 2026-12-19, XZ approved attaching the existing Dashboard layout to completed sales. Use the immutable sale total after receipt discount, not gross cash tendered or current gold rates. Count pieces via the saved sale lines. Do not include drafts, buybacks or exchanges. No data is written by the Dashboard.
+
+## 2026-12-20: Stone-set Inventory and item photos
+XZ selected component pricing: daily shop rate on net gold and shop-entered gemstone group values fixed in Inventory. Unknown values are not zero. The same item can contain one or multiple stone types; Nawarat is not a stone type. The approved form also supports optional multiple photos and a single cover. Saving Inventory is not publication. Customer-facing catalog, configurable categories and stone types, and order intake need their own approved designs.

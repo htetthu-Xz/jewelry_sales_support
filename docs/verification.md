@@ -429,3 +429,27 @@ Vite build, 8 frontend tests and the local MySQL rollback-only Laravel suite (42
 
 
 Dashboard copy follow-up: Vite build passed. Signed-in local Edge confirmed the title-only heading and absence of prototype labels, the reference-rate note in English and Myanmar, and the unchanged cards, seven chart dates, recent sales and History link. No sales or stock changed.
+
+## 2026-12-20: Inventory composition and private photos
+Verified loopback MySQL jewelry_sales and applied only the additive composition migration. The rollback-only Laravel suite passed 43 tests and 734 assertions. The Inventory regression covers net weight bounds, independent stone rows, explicit zero versus unset values, photo upload, cover switching, protected photo delivery, unlinking, and exclusion from the plain-gold selector. Vite build passed. Signed-in Edge verified the existing local HTTPS Register page, conditional gemstone inputs, exact group subtotal, native multipart photo/cover fields, cover continuity after removal, 390px rendering, and Burmese labels. The browser did not save stock; persistence was tested by rollback-only fixtures. No commit or push.
+
+## Inventory form state regression (2026-12-20)
+
+Verified the rebuilt local HTTPS app in signed-in Edge. On both Create and Edit, fill item name, category, purity,
+intake date/source, gross weight and sale defaults before editing gemstones. Select types, enter quantities, carats
+and values, add a second row, remove the first, toggle Plain/Stone-set, and add then remove a photo. Native FormData
+retained the entered values throughout, including status on Edit, and the surviving gemstone retained its data.
+Vite build passed. No Inventory record was saved or modified during the browser check.
+
+
+## Inventory Detail gallery (2026-12-20)
+Vite build passed. Signed-in Edge loaded the real saved cover through the protected photo route. Browser-only three-photo and zero-photo fixtures verified cover-first order, mouse/keyboard thumbnail selection, selected state, Burmese at 390 px, and the unchanged photo-free layout. No Inventory was written. The earlier browser validation follow-up confirmed inline errors for missing name, zero gemstone quantity, excess net weight and invalid image, and verified the Edit required-name message in English and Myanmar.
+
+## Inventory Sold filter (2026-12-20)
+With no status filter, sold records follow all non-sold records before pagination; each group keeps newest-first order. The Sold chip uses the existing status controls and combines with search, category, and purity. The rollback-only Laravel suite passed 44 tests / 751 assertions, including mixed statuses across a page boundary. Vite build and signed-in Edge checks passed, including Sold-only filtering, clearing the filter, and Myanmar at 390px. No Inventory was changed by the browser.
+
+
+Stone-set Review Sale (2026-12-20): Vite build, 10 frontend tests, and 44 rollback-only Laravel tests (759 assertions) passed. Signed-in Edge with isolated sample inventory/rate responses verified missing net weight or stone value blocks Review; the approved split and totals, discount, Back to draft, disabled Confirm sale, and Myanmar at 390 px worked. No sales or stock were written. Inventory API assertions additionally verify real database-backed composition output without exposing photo URLs.
+
+
+Stone-set settlement and vouchers (2026-12-20): 45 Laravel tests / 794 assertions, 10 frontend tests, and Vite build passed. Rollback-only mixed checkout verified stale/missing gemstone data rejection, exact cash, idempotent retry, and identical history reprints after Inventory and rate changes. Isolated Edge with a synthetic checkout response verified the existing printer/PAID animation, gemstone line, print watermark, and no animation on History. No real inventory was sold in the browser; physical printing was not tested.

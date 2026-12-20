@@ -8,6 +8,7 @@ const integer = computed(() => new Intl.NumberFormat(locale.value));
 const fraction = computed(() => new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const number = value => integer.value.format(BigInt(value));
 const money = value => number(value) + ' MMK';
+const stones = gems => gems.map(gem => `${tr('inventory.gems.' + gem.type)} × ${number(gem.quantity)}`).join(' · ');
 
 function weight(hundredths, wastage = false) {
     const n = BigInt(hundredths);
@@ -49,14 +50,20 @@ function weight(hundredths, wastage = false) {
                             <h2><small>{{ number(index + 1) }}</small> {{ item.name }}</h2>
                             <div class="customer-line-meta">
                                 <div><code>{{ item.code }}</code> <b>{{ language === 'my' ? item.grade.label_my : item.grade.label_en }}</b></div>
-                                <div>{{ weight(item.gross) }}</div>
+                                <template v-if="item.net != null">
+                                    <div>{{ tr('inventory.weight') }}: {{ weight(item.gross) }}</div>
+                                    <div>{{ tr('inventory.gems.net') }}: {{ weight(item.net) }}</div>
+                                </template>
+                                <div v-else>{{ weight(item.gross) }}</div>
                                 <div>{{ tr('shopRates.goldRate') }}: {{ number(item.rate) }} {{ tr('shopRates.unit') }}</div>
+                                <div v-if="item.gemstones?.length">{{ tr('inventory.gems.heading') }}: {{ stones(item.gemstones) }}</div>
                             </div>
                         </td>
                         <td>
                             <b class="customer-line-total">{{ number(item.total) }}</b>
                             <dl class="customer-costs">
                                 <div><dt>{{ tr('sale.reviewGoldValue') }}</dt><dd>{{ number(item.gold) }}</dd></div>
+                                <div v-if="item.gemstoneValue != null" class="customer-gemstone-cost"><dt>{{ tr('sale.stoneValue') }}</dt><dd>{{ number(item.gemstoneValue) }}</dd></div>
                                 <div><dt>{{ tr('sale.reviewWastageValue') }} <small>({{ weight(item.wastageWeight, true) }})</small></dt><dd>{{ number(item.wastage) }}</dd></div>
                                 <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ number(item.workmanship) }}</dd></div>
                             </dl>

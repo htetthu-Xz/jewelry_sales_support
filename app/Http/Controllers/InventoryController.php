@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\InventoryItem;
 use App\Models\PurityGrade;
+use App\Services\InventoryComposition;
 use App\Support\GrossWeight;
 use App\Support\ItemQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -21,6 +23,7 @@ class InventoryController extends Controller
     {
         return [
             'categories' => config('inventory.categories'),
+            'stoneTypes' => InventoryComposition::STONES,
             'grades' => PurityGrade::query()->where('is_active', true)->orderBy('id')->get(['id', 'code', 'label_en', 'label_my'])->toArray(),
         ];
     }
@@ -43,6 +46,7 @@ class InventoryController extends Controller
             ->when($filters['category'] ?? null, fn ($query, $value) => $query->where('category', $value))
             ->when($filters['grade'] ?? null, fn ($query, $value) => $query->where('purity_grade_id', $value))
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->when(empty($filters['status']), fn ($query) => $query->orderByRaw("CASE WHEN status = ? THEN 1 ELSE 0 END", ['sold']))
             ->latest('id')->paginate(20)->withQueryString();
 
         return view('app', ['screen' => 'inventory-list', 'payload' => array_merge($this->options(), [
@@ -60,23 +64,22 @@ class InventoryController extends Controller
         return view('app', ['screen' => 'inventory-register', 'payload' => array_merge($this->options(), ['old' => old()])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, InventoryComposition $composition): RedirectResponse
     {
         $data = $this->validatedItem($request);
 
         $weight = $this->weight($data);
         $defaults = $this->saleDefaults($request, $data);
 
-        $item = new InventoryItem;
-        $item->forceFill([
+        $extra = $composition->validate($request, $weight);
+        $item = $composition->persist($extra, fn (array $attributes) => tap((new InventoryItem)->forceFill([
             'item_code' => 'JSS-'.strtoupper(bin2hex(random_bytes(6))),
             'name' => $data['name'], 'category' => $data['category'],
             'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
             'source' => $data['source'], 'gross_weight_hundredths' => $weight,
             'status' => 'available', 'created_by' => Auth::id(),
-            ...$defaults,
-        ])->save();
-
+            ...$defaults, ...$attributes,
+        ]), fn (InventoryItem $item) => $item->save()));
         return redirect()->route('inventory.show', $item->item_code)->with('inventory_notice', 'inventory.notice.created');
     }
 
@@ -165,7 +168,7 @@ class InventoryController extends Controller
         ])]);
     }
 
-    public function update(Request $request, string $code): RedirectResponse
+    public function update(Request $request, string $code, InventoryComposition $composition): RedirectResponse
     {
         $data = $this->validatedItem($request);
         $weight = $this->weight($data);
@@ -173,13 +176,13 @@ class InventoryController extends Controller
         $status = $request->validate(['status' => ['required', Rule::in(['available', 'unavailable'])]], [
             'status.required' => 'inventory.error.status', 'status.in' => 'inventory.error.status',
         ])['status'];
-        DB::transaction(fn () => $this->lockEditable($code)->forceFill([
+        $extra = $composition->validate($request, $weight);
+        $composition->persist($extra, fn (array $attributes) => tap($this->lockEditable($code)->forceFill([
             'name' => $data['name'], 'category' => $data['category'],
             'purity_grade_id' => $data['purity_grade_id'], 'intake_date' => $data['intake_date'],
             'source' => $data['source'], 'gross_weight_hundredths' => $weight, 'status' => $status,
-            ...$defaults,
-        ])->save());
-
+            ...$defaults, ...$attributes,
+        ]), fn (InventoryItem $item) => $item->save()));
         return redirect()->route('inventory.show', $code)->with('inventory_notice', 'inventory.notice.updated');
     }
 
@@ -217,6 +220,13 @@ class InventoryController extends Controller
                 'wastage' => $item->default_wastage_hundredths === null ? null : GrossWeight::parts((int) $item->default_wastage_hundredths),
                 'workmanship' => $item->default_workmanship_mmk,
             ],
+            'piece_type' => $item->piece_type,
+            'net' => $item->net_gold_weight_hundredths === null ? null : GrossWeight::parts((int) $item->net_gold_weight_hundredths),
+            'gemstones' => $item->gemstones ?? [],
+            'photos' => array_map(fn ($photo) => [
+                'id' => $photo['id'], 'cover' => $photo['cover'],
+                'url' => route('inventory.photo', ['code' => $item->item_code, 'photo' => $photo['id']], false),
+            ], $item->photos ?? []),
             'status' => $item->status, 'creator' => $item->creator->name,
             'createdAt' => $item->created_at->toIso8601String(), 'updatedAt' => $item->updated_at->toIso8601String(),
         ];
@@ -238,6 +248,16 @@ class InventoryController extends Controller
 
         return implode("\n", [$item->item_code, $item->name, $item->purityGrade->label_en.' / '.$item->purityGrade->label_my,
             $weight['kyattha'].' / '.$weight['pae'].' / '.$weight['yway'].' kyattha / pae / yway']);
+    }
+
+    public function photo(string $code, string $photo): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
+        $entry = array_column($item->photos ?? [], null, 'id')[$photo] ?? null;
+        abort_unless($entry && Storage::disk('local')->exists($entry['path']), 404);
+        return Storage::disk('local')->response($entry['path'], null, [
+            'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function label(string $code): View

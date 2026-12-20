@@ -1,5 +1,5 @@
 <script setup>
-import { inject, nextTick, ref } from 'vue';
+import { computed, inject, nextTick, ref } from 'vue';
 import InventoryCategoryIcon from '../components/InventoryCategoryIcon.vue';
 import InventoryActionIcon from '../components/InventoryActionIcon.vue';
 
@@ -42,6 +42,14 @@ const dateTime = value => {
     return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
 };
 const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.label_en;
+const photos = [...(item.photos ?? [])].sort((a, b) => Number(b.cover) - Number(a.cover));
+const selectedPhotoIndex = ref(0);
+const selectedPhoto = computed(() => photos[selectedPhotoIndex.value]);
+const localizedNumber = n => language.value === 'my' ? myDigits(n) : String(n);
+const photoLabel = index => `${tr('inventory.photos.photo')} ${localizedNumber(index + 1)}`;
+const photoCount = computed(() => language.value === 'my'
+    ? `${localizedNumber(photos.length)} ${tr('inventory.photos.many')}`
+    : `${photos.length} ${tr(photos.length === 1 ? 'inventory.photos.one' : 'inventory.photos.many')}`);
 </script>
 
 <template>
@@ -73,6 +81,24 @@ const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.l
                 <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ item.saleDefaults.workmanship === null ? tr('inventory.unset') : `${Number(item.saleDefaults.workmanship).toLocaleString(language === 'my' ? 'my-MM' : 'en-US')} MMK` }}</dd></div>
             </dl>
         </section>
+        <div class="inventory-detail-side" :class="{ 'has-item-photos': photos.length }">
+        <section v-if="selectedPhoto" class="inventory-detail-photos" aria-labelledby="item-photos-heading">
+            <div class="inventory-detail-photos-heading">
+                <h2 id="item-photos-heading">{{ tr('inventory.gems.photos') }}</h2>
+                <span>{{ photoCount }}</span>
+            </div>
+            <div class="inventory-detail-photo-main">
+                <img :src="selectedPhoto.url" :alt="`${item.name}: ${photoLabel(selectedPhotoIndex)}`">
+                <span v-if="selectedPhoto.cover">{{ tr('inventory.photos.cover') }}</span>
+            </div>
+            <div v-if="photos.length > 1" class="inventory-detail-photo-thumbs">
+                <button v-for="(photo, index) in photos" :key="photo.id" type="button"
+                    :aria-label="photo.cover ? `${photoLabel(index)} (${tr('inventory.photos.cover')})` : photoLabel(index)"
+                    :aria-pressed="index === selectedPhotoIndex" @click="selectedPhotoIndex = index">
+                    <img :src="photo.url" alt="">
+                </button>
+            </div>
+        </section>
         <section class="inventory-detail-panel inventory-audit" :aria-label="tr('inventory.recordHistory')">
             <h2>{{ tr('inventory.recordHistory') }}</h2>
             <dl class="inventory-detail-grid">
@@ -80,7 +106,7 @@ const grade = () => language.value === 'my' ? item.grade.label_my : item.grade.l
                 <div><dt>{{ tr('inventory.createdAt') }}</dt><dd>{{ dateTime(item.createdAt) }}</dd></div>
                 <div><dt>{{ tr('inventory.updatedAt') }}</dt><dd>{{ dateTime(item.updatedAt) }}</dd></div>
             </dl>
-        </section></div>
+        </section></div></div>
         <div v-if="preview" class="inventory-preview-backdrop" @click.self="closePreview"><section class="inventory-preview-drawer" role="dialog" aria-modal="true" :aria-label="tr('inventory.labelPreview')" @keydown.esc.stop="closePreview" @keydown.tab="trapDialogTab"><button ref="closeButton" class="inventory-preview-close" type="button" @click="closePreview" :aria-label="tr('inventory.close')">×</button><h2>{{ tr('inventory.labelPreview') }}</h2><div class="inventory-paper-label"><img :src="payload.qrImage" :alt="tr('inventory.qrAlt')"><div><strong>{{ item.name }}</strong><code>{{ item.code }}</code><span>{{ grade() }}</span><span>{{ item.weight.kyattha }} / {{ item.weight.pae }} / {{ item.weight.yway }}</span><small>{{ tr('inventory.weightUnits') }}</small></div></div><p>{{ tr('inventory.labelContents') }}</p><button class="inventory-action" type="button" @click="printLabel">{{ tr('inventory.printLabel') }}</button><button class="inventory-secondary-action" type="button" @click="closePreview">{{ tr('inventory.close') }}</button></section></div>
         <div v-if="deleteDialog" class="inventory-delete-backdrop" @click.self="closeDelete"><section class="inventory-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="inventory-delete-title" aria-describedby="inventory-delete-explanation" @keydown.esc.stop="closeDelete" @keydown.tab="trapDialogTab"><h2 id="inventory-delete-title">{{ tr('inventory.deleteTitle') }}</h2><div class="inventory-delete-identity"><strong>{{ item.name }}</strong><code>{{ item.code }}</code></div><p id="inventory-delete-explanation">{{ tr('inventory.deleteExplanation') }}</p><form method="post" :action="`/inventory/${encodeURIComponent(item.code)}`"><input type="hidden" name="_token" :value="documentToken"><input type="hidden" name="_method" value="DELETE"><div class="inventory-delete-actions"><button ref="cancelDeleteButton" class="inventory-secondary-action" type="button" @click="closeDelete">{{ tr('inventory.cancel') }}</button><button class="inventory-delete-confirm" type="submit">{{ tr('inventory.deletePiece') }}</button></div></form></section></div>
     </div>

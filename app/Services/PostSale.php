@@ -62,9 +62,11 @@ final class PostSale
                     $this->conflict('rate');
                 }
 
-                $gold = $this->value((int) $item->gross_weight_hundredths, $line['rate']);
+                $composition = $this->composition($item, $line['composition'] ?? null);
+                $goldWeight = $composition === [] ? (int) $item->gross_weight_hundredths : (int) $composition['net'];
+                $gold = $this->value($goldWeight, $line['rate']);
                 $wastage = $this->value((int) $line['wastage'], $line['rate']);
-                $total = $gold->plus($wastage)->plus($line['workmanship']);
+                $total = $gold->plus($composition['gemstoneValue'] ?? '0')->plus($wastage)->plus($line['workmanship']);
                 $subtotal = $subtotal->plus($total);
                 $snapshot = [
                     'code' => $item->item_code, 'name' => $item->name,
@@ -74,7 +76,7 @@ final class PostSale
                     'gold' => (string) $gold, 'wastage' => (string) $wastage,
                     'workmanship' => $line['workmanship'], 'total' => (string) $total,
                 ];
-                $lines[] = ['inventory_item_id' => $item->id, 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR)];
+                $lines[] = ['inventory_item_id' => $item->id, 'snapshot' => json_encode($snapshot + $composition, JSON_THROW_ON_ERROR)];
             }
 
             $discount = BigInteger::of($request['discount']);
@@ -106,6 +108,36 @@ final class PostSale
 
             return $receipt;
         }, 3);
+    }
+
+    private function composition(InventoryItem $item, ?array $reviewed): array
+    {
+        if ($item->piece_type === 'plain_gold' && $reviewed === null) {
+            return [];
+        }
+
+        $net = (int) $item->net_gold_weight_hundredths;
+        $rows = $item->gemstones ?? [];
+        if ($item->piece_type !== 'stone_set' || $reviewed === null || $net <= 0
+            || $net > (int) $item->gross_weight_hundredths || $net !== (int) ($reviewed['net'] ?? 0)
+            || $rows === [] || count($rows) !== count($reviewed['gemstones'] ?? [])) {
+            $this->conflict('stock');
+        }
+
+        $snapshot = [];
+        $total = BigInteger::zero();
+        foreach ($rows as $index => $row) {
+            $expected = $reviewed['gemstones'][$index];
+            if (!is_int($row['value'] ?? null) || $row['value'] < 0
+                || $row['type'] !== $expected['type'] || $row['quantity'] !== (int) $expected['quantity']
+                || $row['value'] !== (int) $expected['value']) {
+                $this->conflict('stock');
+            }
+            $total = $total->plus($row['value']);
+            $snapshot[] = ['type' => $row['type'], 'quantity' => $row['quantity'], 'value' => $row['value']];
+        }
+
+        return ['net' => (string) $net, 'gemstones' => $snapshot, 'gemstoneValue' => (string) $total];
     }
 
     private function value(int $hundredths, string $rate): BigInteger

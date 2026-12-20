@@ -148,3 +148,15 @@ Keep the approved overview and panel positions. Replace sales demos with complet
 
 
 Dashboard copy for shop use: no introductory filler, data-source key, or Real/Demo badges on recorded sales and stock. Keep reference-rate units, source and timestamp, useful stale/unavailable status, and one clear note distinguishing estimates from shop prices used at checkout.
+
+## Inventory gemstones and item photos
+Keep the approved two-column Create/Edit form. All pieces can have an optional private photo gallery with a cover and remove controls. Only Stone-set shows net gold weight and gemstone groups; each group has type, quantity, optional total carats, a separate whole-MMK value, and optional details. Do not confuse family/category with stone type. Existing success feedback remains the shared Inventory toast.
+
+
+Inventory Detail shows saved photos above Record history. The cover opens first; one photo needs no thumbnail strip. With multiple photos, use the thumbnail buttons to change the main image. Hide the gallery when there are no photos and retain the existing Detail layout. Photos remain private to signed-in Inventory users.
+
+
+Approved stone-set Review Sale: reuse the existing two-column layout. Mark stone-set pieces, show net gold weight and gold value, then one gemstone value row with type and count. Preserve existing wastage, workmanship, discount, and summary layout. Missing net weight or gemstone value keeps the piece in draft; review-only settlement state remains until the receipt slice is approved.
+
+
+Approved stone-set customer voucher: retain the PAID watermark and compact line layout, adding gross/net gold weight, gemstone names and quantities, and a separate gemstone value only when present in the saved snapshot. The checkout-arrival animation and timing are unchanged. Sales History opens the printable voucher without replay.

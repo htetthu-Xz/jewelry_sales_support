@@ -51,7 +51,7 @@ class SaleInventoryController extends Controller
     {
         $item = $this->available()->where('item_code', $code)->firstOrFail();
 
-        return response()->json($this->item($item))->header('Cache-Control', 'no-store');
+        return response()->json($this->item($item, true))->header('Cache-Control', 'no-store');
     }
 
     private function available(): Builder
@@ -59,12 +59,13 @@ class SaleInventoryController extends Controller
         return InventoryItem::query()->where('status', 'available')->with('purityGrade:id,label_en,label_my');
     }
 
-    private function item(InventoryItem $item): array
+    private function item(InventoryItem $item, bool $includeComposition = false): array
     {
-        return [
+        $data = [
             'code' => $item->item_code,
             'name' => $item->name,
             'category' => $item->category,
+            'piece_type' => $item->piece_type,
             'grade' => $item->purityGrade->only(['id', 'label_en', 'label_my']),
             'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
             'wastage' => $item->default_wastage_hundredths === null
@@ -72,5 +73,17 @@ class SaleInventoryController extends Controller
             'workmanship' => $item->default_workmanship_mmk === null
                 ? null : (int) $item->default_workmanship_mmk,
         ];
+
+        if ($includeComposition && $item->piece_type === 'stone_set') {
+            $data['net'] = $item->net_gold_weight_hundredths === null
+                ? null : GrossWeight::parts((int) $item->net_gold_weight_hundredths);
+            $data['gemstones'] = array_map(fn ($stone) => [
+                'type' => $stone['type'],
+                'quantity' => $stone['quantity'],
+                'value' => $stone['value'],
+            ], $item->gemstones ?? []);
+        }
+
+        return $data;
     }
 }

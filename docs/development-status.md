@@ -237,3 +237,12 @@ DashboardSales reads saved sale summaries, line counts and recent vouchers using
 
 
 Dashboard copy was cleaned up in English and Myanmar: no introductory filler, Real/Demo labels, or duplicated reference text. Gold-rate source, timestamp and actionable status remain. No data or calculation changes.
+
+## 2026-12-20: Approved Inventory photos and gemstone fields
+Create/Edit use the existing form and protected routes. Composition, exact nullable net-gold weight, optional group values and private photo metadata are stored by an additive local migration. Photo bytes stay on the private disk and are served only through the authenticated item-scoped route. Removed originals are unlinked but retained privately. Stone-set pieces are excluded from the existing plain-gold selector and protected by a checkout guard until separate pricing and receipt snapshots are ready. No storefront or order implementation in this slice.
+
+
+Stone-set pieces now enter New Sale and can be reviewed with separate gold and gemstone values when composition, charges, and rate are complete. Confirm sale stays disabled for any draft containing a stone-set piece, and the existing PostSale guard remains in force. Receipt design, immutable gemstone sale snapshots, and settlement are the next slice.
+
+
+Stone-set cash settlement is now enabled locally. The server revalidates the reviewed net weight and each gemstone group against locked Inventory rows and recomputes every amount before settlement. Separate gemstone values and net weight are captured in existing sale snapshots. Checkout and reprint do not need a migration, and old vouchers retain their original layout and totals.

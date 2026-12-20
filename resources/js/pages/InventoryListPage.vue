@@ -13,9 +13,11 @@ const resultCount = computed(() => props.payload.items.total === 1
 const detailUrl = code => `/inventory/${encodeURIComponent(code)}`;
 const weight = value => `${value.kyattha} / ${value.pae} / ${value.yway}`;
 const gradeLabel = grade => language.value === 'my' ? grade.label_my : grade.label_en;
+const statuses = ['', 'available', 'unavailable', 'sold'];
+const activeStatus = computed(() => props.payload.filters.status ?? '');
 const statusUrl = status => {
     const params = new URLSearchParams(Object.entries(props.payload.filters).filter(([key, value]) => key !== 'status' && value != null && value !== '').map(([key, value]) => [key, String(value)]));
-    if (props.payload.filters.status !== status) params.set('status', status);
+    if (status) params.set('status', status);
     const query = params.toString();
     return query ? `/inventory?${query}` : '/inventory';
 };
@@ -31,7 +33,16 @@ const statusUrl = status => {
             </div>
         </div>
 
-        <div class="inventory-list-controls"><strong class="inventory-count">{{ resultCount }}</strong><div class="inventory-status-filters" :aria-label="tr('inventory.status')"><a :href="statusUrl('available')" class="inventory-status-chip" :aria-current="payload.filters.status === 'available' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'available' ? '✓' : '□' }}</span>{{ tr('inventory.available') }}</a><a :href="statusUrl('unavailable')" class="inventory-status-chip" :aria-current="payload.filters.status === 'unavailable' ? 'true' : undefined"><span aria-hidden="true">{{ payload.filters.status === 'unavailable' ? '✓' : '□' }}</span>{{ tr('inventory.unavailable') }}</a></div><a class="inventory-action inventory-icon-action" href="/inventory/register"><InventoryActionIcon name="add" />{{ tr('inventory.register') }}</a></div>
+        <div class="inventory-list-controls">
+            <strong class="inventory-count">{{ resultCount }}</strong>
+            <div class="inventory-status-filters" :aria-label="tr('inventory.status')">
+                <a v-for="status in statuses" :key="status" :href="statusUrl(status)" class="inventory-status-chip"
+                    :aria-current="activeStatus === status ? 'true' : undefined">
+                    <span aria-hidden="true">{{ activeStatus === status ? '●' : '○' }}</span>{{ tr(status ? 'inventory.' + status : 'inventory.all') }}
+                </a>
+            </div>
+            <a class="inventory-action inventory-icon-action" href="/inventory/register"><InventoryActionIcon name="add" />{{ tr('inventory.register') }}</a>
+        </div>
 
         <form class="inventory-filters" action="/inventory" method="get" role="search" :aria-label="tr('inventory.filterTitle')">
             <div class="inventory-filter-heading">{{ tr('inventory.filterTitle') }}</div>

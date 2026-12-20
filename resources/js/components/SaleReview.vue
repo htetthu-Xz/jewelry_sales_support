@@ -1,6 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue';
-import { normalizeDigits, reviewTotals } from '../sales/reviewPricing.js';
+import { isStoneSet, normalizeDigits, reviewTotals } from '../sales/reviewPricing.js';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -30,6 +30,8 @@ function confirm() {
 }
 const formatter = computed(() => new Intl.NumberFormat(language.value === 'my' ? 'my-MM' : 'en-US'));
 const amount = value => formatter.value.format(value);
+const stoneLabels = stones => stones.map(stone => `${tr('inventory.gems.' + stone.type)} × ${amount(stone.quantity)}`).join(' · ');
+const goldWeight = ({ kyattha, pae, yway }) => `${amount(kyattha)} / ${amount(pae)} / ${new Intl.NumberFormat(language.value === 'my' ? 'my-MM' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(yway))}`;
 const gradeLabel = grade => language.value === 'my' ? grade.label_my : grade.label_en;
 </script>
 
@@ -44,10 +46,13 @@ const gradeLabel = grade => language.value === 'my' ? grade.label_my : grade.lab
                             <strong>{{ item.name }}</strong>
                             <code>{{ item.code }} · {{ gradeLabel(item.grade) }}</code>
                         </div>
+                        <span v-if="isStoneSet(item)" class="sale-stone-badge">{{ tr('inventory.gems.stoneSet') }}</span>
                     </header>
                     <dl>
                         <div><dt>{{ tr('shopRates.goldRate') }} <small class="sale-rate-source">{{ tr('shopRates.source.' + item.rate.source) }}</small></dt><dd>{{ amount(item.rate.amount) }} {{ tr('shopRates.unit') }}</dd></div>
+                        <div v-if="isStoneSet(item)" class="sale-stone-net"><dt>{{ tr('inventory.gems.net') }} <small class="sale-rate-source">{{ tr('sale.stoneWeightHelp') }}</small></dt><dd>{{ goldWeight(item.goldWeight) }} <small class="sale-rate-source">{{ tr('inventory.weightUnits') }}</small></dd></div>
                         <div><dt>{{ tr('sale.reviewGoldValue') }}</dt><dd>{{ amount(item.gold) }} MMK</dd></div>
+                        <div v-if="isStoneSet(item)" class="sale-stone-value"><dt>{{ tr('sale.stoneValue') }} <small class="sale-rate-source">{{ stoneLabels(item.gemstones) }}</small></dt><dd>{{ amount(item.gemstoneValue) }} MMK</dd></div>
                         <div><dt>{{ tr('sale.reviewWastageValue') }}</dt><dd>{{ amount(item.wastage) }} MMK</dd></div>
                         <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ amount(item.workmanship) }} MMK</dd></div>
                         <div class="sale-price-line-total"><dt>{{ tr('sale.reviewPieceTotal') }}</dt><dd>{{ amount(item.total) }} MMK</dd></div>

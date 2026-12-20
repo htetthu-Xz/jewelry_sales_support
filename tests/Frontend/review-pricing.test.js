@@ -64,3 +64,27 @@ test('large legal weights do not lose integer precision', () => {
         wastage: { pae: 0, yway: 0 }, workmanship: 0 }, { amount: 999999999 });
     assert.equal(price.total, 9999999999n * 999999999n);
 });
+
+test('stone-set review uses net weight and a separate fixed gemstone subtotal', () => {
+    const piece = {
+        ...item, code: 'JSS-DE0000000001', grade: { id: 1 }, piece_type: 'stone_set', net: { kyattha: 0, pae: 5, yway: '0.00' },
+        wastage: { pae: 0, yway: '2.00' }, workmanship: 100000,
+        gemstones: [{ type: 'jade', quantity: 1, value: 600000 }, { type: 'diamond', quantity: 2, value: 50000 }],
+    };
+    const reviewed = reviewPiece(piece, { amount: 10400000 });
+    assert.deepEqual([reviewed.gold, reviewed.gemstoneValue, reviewed.wastage, reviewed.total],
+        [3250000n, 650000n, 162500n, 4162500n]);
+    assert.equal(reviewTotals([reviewed], '62500').due, 4100000n);
+    assert.equal(reviewTotals([reviewed, reviewPiece(item, shop)], '62500').due, 16840625n);
+    assert.equal(reviewPiece(piece, shop).gemstoneValue, 650000n);
+    assert.deepEqual(checkoutLines([reviewed])[0].composition, { net: '4000', gemstones: piece.gemstones });
+});
+
+test('unknown net weight or gemstone value cannot be reviewed; zero price is allowed', () => {
+    const piece = { ...item, piece_type: 'stone_set', net: item.weight, gemstones: [{ value: 0 }] };
+    assert.equal(reviewPiece({...piece, net: null}, shop), null);
+    assert.equal(reviewPiece({...piece, net: {kyattha: 2, pae: 0, yway: 0}}, shop), null);
+    assert.equal(reviewPiece({...piece, gemstones: [{value: null}]}, shop), null);
+    assert.equal(reviewPiece({...piece, gemstones: []}, shop), null);
+    assert.equal(reviewPiece(piece, shop).gemstoneValue, 0n);
+});

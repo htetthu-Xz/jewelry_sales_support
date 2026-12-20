@@ -64,6 +64,7 @@ onBeforeUnmount(() => {
                                         <dl>
                                             <div><dt>{{ tr('sale.receiptRate.' + item.source) }}</dt><dd>{{ number(item.rate) }} {{ tr('shopRates.unit') }}</dd></div>
                                             <div><dt>{{ tr('sale.reviewGoldValue') }}</dt><dd>{{ money(item.gold) }}</dd></div>
+                                            <div v-if="item.gemstoneValue != null"><dt>{{ tr('sale.stoneValue') }}</dt><dd>{{ money(item.gemstoneValue) }}</dd></div>
                                             <div><dt>{{ tr('sale.reviewWastageValue') }}</dt><dd>{{ money(item.wastage) }}</dd></div>
                                             <div><dt>{{ tr('inventory.workmanship') }}</dt><dd>{{ money(item.workmanship) }}</dd></div>
                                         </dl>

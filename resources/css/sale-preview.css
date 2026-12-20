@@ -111,6 +111,11 @@
 .sale-price-back { display:inline-flex; gap:8px; align-items:center; padding:10px 14px; }
 .sale-price-back svg { width:17px; height:17px; }
 .sale-price-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+.sale-stone-badge { width:max-content; max-width:100%; padding:4px 8px; border:1px solid #dcc1a6; border-radius:5px; background:#f8efe1; color:#644223; font:700 12px/1.4 system-ui,sans-serif; }
+.sale-list-stone-label { display:block; margin-top:3px; font-weight:400; color:#644223; }
+.sale-summary-card dl .sale-stone-net { background:#fcf7ee; }
+.sale-summary-card dl .sale-stone-value { background:#f5eadd; }
+.sale-stone-warning { margin:0; padding:12px 15px; color:#723d25; background:#fcf0e3; }
 .sale-price-items { padding:2px 8px 2px 2px; min-width:0; }
 .sale-price-items .sale-summary-card dd,.sale-price-summary dd { overflow-wrap:anywhere; }
 .sale-price-line-total { background:#f1dfcf; font-weight:700 !important; }
