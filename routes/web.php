@@ -84,6 +84,7 @@ Route::middleware(['auth', 'internal.session', 'can:access-admin'])->group(funct
     Route::get('/shop-settings', [ShopReceiptProfileController::class, 'show'])->middleware('can:manage-internal')->name('shop-settings.show');
     Route::patch('/shop-settings', [ShopReceiptProfileController::class, 'update'])->middleware('can:manage-internal')->name('shop-settings.update');
     Route::patch('/shop-settings/wallets', [ShopReceiptProfileController::class, 'wallets'])->middleware('can:manage-internal')->name('shop-settings.wallets');
+    Route::patch('/shop-settings/wallets/{method}', [ShopReceiptProfileController::class, 'wallet'])->whereIn('method', ['wavepay', 'kbzpay'])->middleware('can:manage-internal')->name('shop-settings.wallet');
     Route::get('/shop-rates', [ShopGoldRateController::class, 'show'])->name('shop-rates.show');
     Route::patch('/shop-rates', [ShopGoldRateController::class, 'daily'])->middleware('can:manage-operations')->name('shop-rates.daily');
     Route::patch('/shop-rates/local', [ShopGoldRateController::class, 'follow'])->middleware('can:manage-operations')->name('shop-rates.local');

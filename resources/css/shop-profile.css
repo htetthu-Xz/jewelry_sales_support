@@ -35,3 +35,51 @@
 .sidebar-brand .sidebar-shop-name { min-width:0; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .sidebar-brand:has(.sidebar-shop-name) .sidebar-mark { flex-shrink:0; }
 @media (max-width:1000px) { .shop-profile-grid { grid-template-columns:minmax(0, 1fr); } }
+
+/* Payment accounts: independent cards and a focused modal, using the shop profile palette. */
+.wallet-panel { margin-top:18px; }
+.wallet-panel-title { align-items:flex-start; }
+.wallet-panel-title p { color:#6c5c52; font-size:.9rem; margin-top:3px; }
+.wallet-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.wallet-card { display:flex; flex-direction:column; min-width:0; border:1px solid #dcc6b4; border-radius:10px; background:#fffdfa; overflow:hidden; }
+.wallet-card-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:16px 18px; border-bottom:1px solid #e6d7c8; }
+.wallet-provider { display:flex; align-items:center; gap:11px; min-width:0; }
+.wallet-provider h3 { font:700 20px/1.35 "Segoe UI",Arial,sans-serif; }
+.wallet-provider p { color:#74685f; font-size:.78rem; margin-top:2px; }
+.wallet-mark { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:10px; font:800 24px/1 "Segoe UI",Arial,sans-serif; }
+.wallet-mark.wavepay { background:#f6d447; color:#34291b; }
+.wallet-mark.kbzpay { background:#2275bc; color:#fff; }
+.wallet-status { display:inline-flex; align-items:center; gap:6px; border:1px solid #c5d4bd; border-radius:999px; background:#eaf0e5; color:#42643c; font-size:.78rem; font-weight:650; padding:4px 9px; line-height:1.5; }
+.wallet-status::before { content:''; width:6px; height:6px; flex:none; border-radius:50%; background:currentColor; }
+.wallet-status.is-unconfigured { background:#f2eee8; border-color:#dfd4c8; color:#776a5e; }
+.wallet-card-body { flex:1; display:grid; align-content:start; gap:12px; min-height:138px; padding:17px 18px; }
+.wallet-card-body dt { color:#795334; font-size:.73rem; text-transform:uppercase; font-weight:700; letter-spacing:.06em; }
+.wallet-card-body dd { margin:4px 0 0; font-weight:600; overflow-wrap:anywhere; }
+.wallet-card-body .wallet-number { font:650 22px/1.4 "Segoe UI",Arial,sans-serif; letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+.wallet-empty { display:flex; align-items:center; gap:10px; color:#7c6c60; }
+.wallet-empty p { margin-top:3px; }
+.wallet-empty-icon { display:grid; place-items:center; width:36px; height:36px; flex:none; border:1px dashed #cdb8a4; border-radius:7px; font-size:24px; color:#ad8a67; }
+.wallet-card-footer { display:flex; justify-content:flex-end; align-items:center; border-top:1px solid #e6d7c8; background:#faf5ee; padding:12px 18px; margin-top:auto; }
+.wallet-card-footer button { min-width:124px; }
+.wallet-card-footer svg { width:17px; height:17px; }
+.wallet-helper { display:flex; align-items:flex-start; gap:8px; margin-top:14px; font-size:.85rem; color:#6c5c52; }
+.wallet-helper span { display:grid; place-items:center; flex:0 0 17px; height:17px; border:1px solid #ad8a67; border-radius:50%; color:#895a35; font:italic 12px/1 Georgia,serif; margin-top:3px; }
+.wallet-dialog { position:fixed; inset:0; margin:auto; width:min(490px,calc(100% - 32px)); height:max-content; max-height:calc(100dvh - 32px); overflow:auto; padding:0; background:#fbf7f2; color:#302019; border:1px solid #c6aa91; border-radius:12px; box-shadow:0 24px 70px #27170e44; }
+.wallet-dialog::backdrop { background:#26171180; }
+.wallet-dialog-head { display:flex; align-items:center; gap:12px; padding:21px 25px; background:#efe4d8; border-bottom:1px solid #dfcbbb; }
+.wallet-dialog-head h2 { font:700 25px/1.4 Georgia,'Noto Sans Myanmar',serif; overflow-wrap:anywhere; }
+.wallet-dialog-head p { font-size:.85rem; color:#6c5c52; }
+.wallet-dialog-close { flex:none; margin-left:auto; border:0; background:none; color:#705541; padding:6px; font-size:24px; line-height:1; }
+.wallet-dialog-form { gap:0; }
+.wallet-dialog-body { padding:23px 25px; display:grid; gap:17px; }
+.wallet-dialog-note { font-size:.85rem; color:#6c5c52; background:#f1e7db; padding:12px; border-left:2px solid #b48660; }
+.wallet-dialog-footer { background:#faf5ef; border-top:1px solid #dfcbbb; padding:16px 25px; gap:10px; }
+.wallet-dialog-footer .shop-profile-primary { min-width:134px; }
+html[lang="my"] :is(.wallet-card-body dt,.wallet-status,.wallet-dialog-head h2,.wallet-dialog-body label,.wallet-panel-title p,.wallet-helper) { line-height:1.7; letter-spacing:0; }
+@media(max-width:760px) {
+    .wallet-grid { grid-template-columns:minmax(0,1fr); }
+    .wallet-card-header,.wallet-card-body,.wallet-card-footer { padding-inline:14px; }
+    .wallet-dialog-head,.wallet-dialog-body,.wallet-dialog-footer { padding:17px; }
+    .wallet-dialog-head h2 { font-size:20px; }
+    .wallet-card-footer button { width:auto; max-width:100%; }
+}

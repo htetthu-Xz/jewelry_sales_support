@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, nextTick, ref } from 'vue';
+import ShopWalletAccounts from '../components/ShopWalletAccounts.vue';
 
 const props = defineProps({
     payload: { type: Object, required: true },
@@ -9,8 +10,8 @@ const props = defineProps({
 const { tr } = inject('locale');
 const profile = computed(() => props.payload.profile ?? {});
 const hasProfile = computed(() => Boolean(profile.value.name));
-const activeErrors = ref(props.errors);
-const isEditing = ref(!hasProfile.value || Object.keys(props.errors).length > 0);
+const activeErrors = ref(Object.fromEntries(Object.entries(props.errors).filter(([key]) => ['name','address','phone'].includes(key))));
+const isEditing = ref(!hasProfile.value || Object.keys(activeErrors.value).length > 0);
 const useOldInput = ref(Boolean(props.payload.form));
 const formValues = computed(() => useOldInput.value ? props.payload.form : profile.value);
 const nameInput = ref(null);
@@ -100,22 +101,6 @@ async function cancelEdit() {
                 </div>
             </section>
         </div>
-        <section class="shop-profile-card" style="margin-top: 18px">
-            <header class="shop-profile-card-title"><h2>{{ tr('pickup.walletAccounts') }}</h2></header>
-            <form class="shop-profile-body shop-profile-form" action="/shop-settings/wallets" method="post">
-                <input type="hidden" name="_token" :value="token">
-                <input type="hidden" name="_method" value="PATCH">
-                <p>{{ tr('pickup.walletHelp') }}</p>
-                <fieldset v-for="method in ['wavepay','kbzpay']" :key="method" style="display:grid;gap:8px;margin:10px 0">
-                    <legend>{{ tr('sale.'+method) }}</legend>
-                    <label :for="method+'-name'">{{ tr('pickup.accountName') }}</label>
-                    <input :id="method+'-name'" :name="method+'_name'" :value="payload.wallets?.[method]?.name" maxlength="120">
-                    <label :for="method+'-number'">{{ tr('pickup.accountNumber') }}</label>
-                    <input :id="method+'-number'" :name="method+'_number'" :value="payload.wallets?.[method]?.number" maxlength="60">
-                </fieldset>
-                <p v-if="Object.keys(errors).some(key=>key.startsWith('wavepay_')||key.startsWith('kbzpay_'))" role="alert" class="sale-price-error">{{tr('pickup.walletError')}}</p>
-                <div class="shop-profile-actions"><button class="shop-profile-primary" type="submit">{{tr('shopProfile.save')}}</button></div>
-            </form>
-        </section>
+        <ShopWalletAccounts :wallets="payload.wallets" :wallet-form="payload.walletForm" :token="token" :errors="errors" />
     </section>
 </template>
