@@ -1,0 +1,16 @@
+/* Myanmar text needs more leading for stacked marks; keep the English layout unchanged. */
+html[lang="my"] .storefront-header nav {font-family:"Myanmar Text","Noto Sans Myanmar","Padauk",sans-serif;line-height:1.6}
+html[lang="my"] .storefront :is(h1,h2,h3),html[lang="my"] .ca :is(h1,h2,h3),html[lang="my"] .mo-main :is(h1,h2,h3),html[lang="my"] .co-main :is(h1,h2,h3) {letter-spacing:0;line-height:1.52}
+html[lang="my"] .storefront .catalog-heading h1 {line-height:1.52}
+html[lang="my"] .storefront .storefront-intro h1 {font-size:clamp(2rem,4.6vw,4.6rem);line-height:1.45}
+html[lang="my"] .co-page :is(button,label,summary),html[lang="my"] .ca :is(button,label,summary),html[lang="my"] .mo-main :is(button,label,summary),html[lang="my"] .aq :is(button,label,summary,.aq-note,.aq-values,.aq-pill,.aq-cod) {line-height:1.65}
+html[lang="my"] .aq-pill {white-space:normal}
+html[lang="my"] .ca-kicker,html[lang="my"] .storefront-eyebrow {letter-spacing:0;line-height:1.7}
+@media(max-width:759px){
+ html[lang="my"] .storefront-header {flex-direction:column;align-items:flex-start;padding-block:8px;gap:5px}
+ html[lang="my"] .storefront-brand {max-width:100%;font-size:1.05rem}
+ html[lang="my"] .storefront-header nav {justify-content:flex-start;gap:6px 12px;font-size:.78rem;width:100%}
+ html[lang="my"] .storefront-header .storefront-home {display:inline}
+ html[lang="my"] .storefront-header .co-count-link {white-space:normal}
+ html[lang="my"] .storefront .storefront-intro h1 {font-size:clamp(1.8rem,7.5vw,3.25rem)}
+}

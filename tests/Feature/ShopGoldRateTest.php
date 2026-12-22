@@ -15,8 +15,8 @@ class ShopGoldRateTest extends TestCase
 {
     public function test_only_admins_can_manage_rates_and_purities(): void
     {
-        $this->get('/shop-rates')->assertRedirect('/login');
-        $this->get('/shop-rates/purities')->assertRedirect('/login');
+        $this->get('/shop-rates')->assertRedirect('/admin/login');
+        $this->get('/shop-rates/purities')->assertRedirect('/admin/login');
         $this->patchJson('/shop-rates/local', [])->assertUnauthorized();
         $this->postJson('/shop-rates/purities', [])->assertUnauthorized();
         $this->withTransaction(function (): void {

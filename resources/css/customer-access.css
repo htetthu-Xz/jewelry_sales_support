@@ -1,0 +1,51 @@
+.ca{margin:0;min-height:100vh;background:#eee4d3;color:#2c1b11;font:15px/1.55 system-ui,sans-serif}
+.ca-header{background:#20150e;color:#fff3df;border-bottom:1px solid #a48260}
+.ca-nav{max-width:1260px;margin:auto;padding:16px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:76px}
+.ca-brand{font:clamp(1.15rem,2.5vw,1.7rem) Georgia,serif;display:flex;align-items:center;gap:10px}
+.ca-brand span{color:#e8b776}.ca-links{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,3vw,28px)}
+.ca-main{max-width:1180px;margin:auto;padding:34px clamp(16px,4vw,48px)}
+.ca-kicker{text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:650;color:#784824;margin:0 0 .5rem}
+.ca-intro{display:flex;align-items:center;gap:1rem;justify-content:space-between;margin-bottom:24px}
+.ca-intro h1{font:clamp(1.85rem,5vw,3rem)/1.17 Georgia,serif;margin:0}
+.ca-card{width:min(100%,650px);margin:auto;border:1px solid #c7a781;background:#f8f0e3;box-shadow:0 16px 34px #49260f12}
+.ca-banner{background:#25160d url('/storefront/pear-cut-diamond-banner.webp') center/cover no-repeat;color:#fff4df;padding:21px clamp(14px,5vw,30px);min-height:100px}
+.ca-banner p:last-child{font:1.65rem/1.2 Georgia,serif;margin:0}.ca-banner .ca-kicker{color:#f3bb78}
+.ca-form-body{padding:clamp(15px,5vw,30px)}.ca h2{font:clamp(1.65rem,4vw,2.4rem)/1.2 Georgia,serif;margin:14px 0 3px}
+.ca-form-body p{margin:5px 0 13px;color:inherit}.ca-outline{display:inline-flex;align-items:center;gap:.3rem;border:1px solid #b08c66;padding:.43rem .7rem;background:transparent;font-size:.8rem;color:inherit;text-decoration:none}
+.ca form label{display:block;margin-top:10px;font-size:.84rem;font-weight:600}.ca input{width:100%;padding:.62rem .75rem;min-height:42px;background:#fffaf1;border:1px solid #bb9775;color:inherit}
+.ca-password{position:relative}.ca-password input{padding-inline-end:5rem}.ca-password button{position:absolute;inset-inline-end:0;top:0;height:100%;padding-inline:.75rem;font-size:.8rem}
+.ca button{cursor:pointer}.ca-submit{display:block;width:100%;margin-top:14px;padding:.7rem;background:#56351f;color:#fff6e6;font:1.12rem Georgia,serif;min-height:43px}
+.ca-switch{text-align:center;margin:13px 0 0!important}.ca-switch a{text-decoration:underline;text-underline-offset:3px}
+.ca-foot{border-top:1px solid #c7a781;padding-top:13px;margin:22px 0 0;color:#68472d;font-size:.8rem;text-align:center}
+.ca-notice{margin:10px 0!important;padding:8px 10px;border-inline-start:3px solid #6b754e;background:#edead9}.ca-error{border-color:#a03826;background:#f8e4db}.ca-error li{margin-left:1rem;list-style:disc}
+.ca-change,.ca-signout{margin-top:14px}.ca-change summary{cursor:pointer;color:#693f24}.ca :focus-visible{outline:2px solid #ad6d33;outline-offset:2px}.ca input[aria-invalid]{border-color:#a03826}
+@media(max-width:560px){.ca-nav{align-items:flex-start}.ca-main{padding-top:23px}.ca-intro{align-items:flex-start;flex-direction:column}.ca-banner{background-position:58% center}}
+
+.ca-profile{background:#f7f1e6;color:#241811}
+.ca-profile-current{color:#edc78e;border-bottom:1px solid #edc78e;padding:.3rem 0}
+.ca-profile-main{max-width:1120px;margin:auto;padding:38px clamp(16px,4vw,28px) 50px}
+.ca-profile-main>.ca-kicker{margin:0 0 16px;color:#795c43}
+.ca-profile-grid{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);min-height:468px;border:1px solid #d6c4aa}
+.ca-profile-identity{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;padding:39px 33px;background:radial-gradient(ellipse at 90% 10%,#4d3323,#302018 47%,#281b14 82%);color:#faeedb}
+.ca-profile-identity::before,.ca-profile-identity::after{content:"";position:absolute;width:276px;height:276px;border:1px solid #d8a56628;transform:rotate(45deg);right:-153px;top:-98px;pointer-events:none}
+.ca-profile-identity::after{right:-169px;top:-105px;width:316px;height:316px}
+.ca-profile-identity .ca-kicker{color:#d9ab75}
+.ca-profile-monogram{border:1px solid #a47853;color:#e7b981;width:56px;height:56px;display:grid;place-items:center;font:25px Georgia,serif;margin-bottom:25px}
+.ca-profile-identity h1{font:clamp(1.9rem,4vw,2.56rem)/1.1 Georgia,serif;margin:0 0 9px;overflow-wrap:anywhere;max-width:100%}
+.ca-profile-email,.ca-profile-unverified{margin:0 0 12px;color:#ead9c5;overflow-wrap:anywhere;max-width:100%}
+.ca-profile-badge{border:1px solid #819575;color:#dce7cf;background:#3c4935;padding:4px 8px;font-size:.75rem}
+.ca-profile-signout{margin-top:auto;padding-top:28px}
+.ca-profile-signout button{padding:.57rem .87rem}
+.ca-profile-security{padding:35px 42px 37px;background:#fdf8ee}
+.ca-profile-security h2{font:clamp(1.55rem,4vw,1.94rem)/1.2 Georgia,serif;margin:7px 0 6px}
+.ca-profile-security>p:not(.ca-kicker){color:#6c5543;margin:0 0 18px;font-size:.875rem}
+.ca-profile-security form label{margin:12px 0 4px}
+.ca-profile-security .ca-submit{display:inline-block;width:auto;font:inherit;font-size:.875rem;margin-top:18px;padding:.56rem 1rem}
+.ca-profile-field-error{color:#902d22;font-size:.82rem;margin:.25rem 0}
+.ca-public-toast{position:fixed;z-index:1000;inset-block-start:clamp(85px,9vw,100px);inset-inline-end:clamp(12px,4vw,52px);max-width:calc(100vw - 24px);display:flex;align-items:center;gap:10px;padding:11px 13px;background:#f2f3e9;border:1px solid #a6af8d;color:#294222;box-shadow:0 6px 18px #211b1350;font:.875rem/1.4 system-ui,sans-serif}
+.ca-public-toast--error{background:#fcf0e8;color:#782f23;border-color:#b47964}
+.ca-public-toast--error .ca-toast-icon{border-color:#a55e4d}
+.ca-toast-icon{border:1px solid #6c8658;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;flex:none}
+.ca-public-toast button{cursor:pointer;color:inherit;font-size:18px;padding:0 5px;margin-inline-start:6px}
+.ca-public-toast button:focus-visible{outline:2px solid #47603b}
+@media(max-width:700px){.ca-profile-grid{grid-template-columns:minmax(0,1fr)}.ca-profile-identity,.ca-profile-security{padding:26px}.ca-profile-signout{padding-top:20px}.ca-profile-main{padding-top:24px}.ca-public-toast{inset-block-start:116px}}

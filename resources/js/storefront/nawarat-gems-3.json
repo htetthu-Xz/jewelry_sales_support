@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "topaz",
+    "name": {
+      "en": "Topaz",
+      "my": "ဥဿဖယား"
+    },
+    "meaning": {
+      "en": "Wellbeing",
+      "my": "ကျန်းမာချမ်းသာမှု"
+    },
+    "about": {
+      "en": "Topaz is a mineral gemstone occurring in various colours, including golden yellow, colourless and blue.",
+      "my": "ဥဿဖယားသည် ရွှေဝါရောင်၊ အရောင်မဲ့၊ အပြာရောင် စသည့်အရောင်များဖြင့် တွေ့ရသော တွင်းထွက်ကျောက်မျက်ဖြစ်ပါသည်။"
+    },
+    "tradition": {
+      "en": "Topaz traditionally represents wellbeing. Wearing it does not prevent or treat illness.",
+      "my": "ဥဿဖယားကို ကျန်းမာချမ်းသာမှု၏ သင်္ကေတဟု ယုံကြည်ကြပါသည်။ ဆောင်ထားခြင်းသည် ရောဂါကာကွယ်မှု သို့မဟုတ် ကုသမှု မဟုတ်ပါ။"
+    },
+    "source": "https://www.gia.edu/topaz",
+    "image": "/storefront/nawarat/topaz.webp"
+  },
+  {
+    "slug": "coral",
+    "name": {
+      "en": "Coral",
+      "my": "သန္တာ"
+    },
+    "meaning": {
+      "en": "Leadership",
+      "my": "ဦးဆောင်နိုင်မှု"
+    },
+    "about": {
+      "en": "Precious coral is an organic gem material formed by marine organisms, often polished to a smooth lustre.",
+      "my": "သန္တာသည် ပင်လယ်သက်ရှိမှ ဖြစ်ပေါ်လာသော အော်ဂဲနစ်ရတနာဖြစ်ပြီး သွေးထားလျှင် ချောမွတ်သော အလှရှိပါသည်။"
+    },
+    "tradition": {
+      "en": "Coral represents leadership and responsibility towards others.",
+      "my": "သန္တာကို ခေါင်းဆောင်မှုနှင့် တာဝန်ယူမှု၏ သင်္ကေတအဖြစ် ယူဆကြပါသည်။"
+    },
+    "source": "https://4cs.gia.edu/en-us/blog/captivated-coral/",
+    "image": "/storefront/nawarat/coral.webp"
+  },
+  {
+    "slug": "pearl",
+    "name": {
+      "en": "Pearl",
+      "my": "ပုလဲ"
+    },
+    "meaning": {
+      "en": "Grace and elegance",
+      "my": "ကျက်သရေနှင့် တင့်တယ်မှု"
+    },
+    "about": {
+      "en": "Pearls form within certain molluscs. Nacre gives many pearls their soft lustre.",
+      "my": "ပုလဲသည် ကမာနှင့် မုတ်ကောင်ကဲ့သို့ သက်ရှိအချို့၏ ကိုယ်တွင်းတွင် ဖြစ်ပေါ်ပြီး nacre အလွှာကြောင့် နူးညံ့သော အရောင်တောက်မှုရှိပါသည်။"
+    },
+    "tradition": {
+      "en": "Pearls signify grace, refinement and auspiciousness in tradition.",
+      "my": "ပုလဲကို ကျက်သရေ၊ တင့်တယ်မှုနှင့် မင်္ဂလာရှိခြင်း၏ သင်္ကေတဟု ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/pearl",
+    "image": "/storefront/nawarat/pearl.webp"
+  }
+]

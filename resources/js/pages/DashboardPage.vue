@@ -2,6 +2,7 @@
 import { computed, inject, reactive, ref } from 'vue';
 import { salesChart } from '../sales/dashboardChart';
 
+const role=inject('internalRole','admin');
 const { tr, language } = inject('locale');
 const props = defineProps({ payload: { type: Object, required: true }, token: { type: String, required: true } });
 const goldRates = ref(props.payload.goldRates ?? { status: 'unavailable', rates: [] });
@@ -96,12 +97,12 @@ const axisAmount = value => new Intl.NumberFormat(chartLocale.value, {
                 <strong>{{ tr('shopRates.dashboardMissing') }}</strong>
                 <p>{{ payload.missingShopGrades.map(grade => language === 'my' ? grade.label_my : grade.label_en).join(', ') }} · {{ tr('shopRates.dashboardReference') }}</p>
             </div>
-            <a class="shop-rate-primary" href="/shop-rates">{{ tr('shopRates.set') }}</a>
+            <a class="shop-rate-primary" href="/shop-rates">{{ role==='staff'?tr('team.viewRates'):tr('shopRates.set') }}</a>
         </div>
         <div class="dashboard-panel-grid">
             <div class="dashboard-panel-stack">
 <section class="dashboard-panel dashboard-shop-panel" :aria-label="tr('dashboard.shopOverview')">
-                <div class="dashboard-panel-heading"><h2>{{ tr('dashboard.shopOverview') }}</h2><span class="dashboard-small-badge">{{ tr('dashboard.today') }}</span></div>
+                <div class="dashboard-panel-heading"><h2>{{ role==='staff'?tr('team.staffOverview'):tr('dashboard.shopOverview') }}</h2><span class="dashboard-small-badge">{{ tr('dashboard.today') }}</span></div>
                 <div class="dashboard-stat-grid">
                     <div class="dashboard-stat"><span>{{ tr('dashboard.salesToday') }}</span><strong>{{ money(BigInt(sales.amount)) }}</strong></div>
                     <div class="dashboard-stat"><span>{{ tr('dashboard.salesReceipts') }}</span><strong>{{ number(sales.receipts) }}</strong></div>

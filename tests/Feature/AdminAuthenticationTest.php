@@ -11,21 +11,21 @@ use Tests\TestCase;
 
 class AdminAuthenticationTest extends TestCase
 {
-    public function test_guests_redirect_to_sign_in_and_registration_is_unavailable(): void
+    public function test_guests_redirect_to_admin_sign_in_and_customer_registration_is_separate(): void
     {
-        $this->get('/')->assertRedirect('/dashboard');
-        $this->get('/dashboard')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertViewHas('screen', 'signin');
-        $this->get('/register')->assertNotFound();
-        $this->post('/register')->assertNotFound();
+        $this->get('/')->assertOk()->assertViewIs('storefront');
+        $this->get('/dashboard')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertOk()->assertViewHas('screen', 'signin');
+        $this->get('/register')->assertOk()->assertViewIs('customer-access');
+        $this->post('/register')->assertSessionHasErrors(['name', 'email', 'password']);
         $this->get('/logout')->assertMethodNotAllowed();
-        $this->post('/logout')->assertRedirect('/login');
+        $this->post('/logout')->assertRedirect('/admin/login');
     }
 
     public function test_invalid_login_input_redirects_without_flashing_password(): void
     {
-        $this->from('/login')->post('/login', ['email' => 'invalid-email', 'password' => Str::random(40)])
-            ->assertRedirect('/login')
+        $this->from('/admin/login')->post('/admin/login', ['email' => 'invalid-email', 'password' => Str::random(40)])
+            ->assertRedirect('/admin/login')
             ->assertSessionHasErrors(['email'])
             ->assertSessionMissing('_old_input.password');
         $this->assertGuest();
@@ -34,8 +34,8 @@ class AdminAuthenticationTest extends TestCase
     public function test_non_admin_cannot_sign_in_or_access_the_dashboard(): void
     {
         $this->withSyntheticUser(false, function (User $user, #[\SensitiveParameter] string $password): void {
-            $this->from('/login')->post('/login', ['email' => $user->email, 'password' => $password])
-                ->assertRedirect('/login')
+            $this->from('/admin/login')->post('/admin/login', ['email' => $user->email, 'password' => $password])
+                ->assertRedirect('/admin/login')
                 ->assertSessionHas('login_error', 'invalid')
                 ->assertSessionHas('_old_input.email', $user->email)
                 ->assertSessionMissing('_old_input.password');
@@ -49,20 +49,20 @@ class AdminAuthenticationTest extends TestCase
     {
         $this->withSyntheticUser(true, function (User $user, #[\SensitiveParameter] string $password): void {
             for ($attempt = 0; $attempt < 5; $attempt++) {
-                $this->from('/login')->post('/login', ['email' => $user->email, 'password' => Str::random(40)])
-                    ->assertRedirect('/login')
+                $this->from('/admin/login')->post('/admin/login', ['email' => $user->email, 'password' => Str::random(40)])
+                    ->assertRedirect('/admin/login')
                     ->assertSessionHas('login_error', 'invalid')
                     ->assertSessionMissing('_old_input.password');
             }
 
             $credentials = ['email' => $user->email, 'password' => $password];
-            $this->post('/login', $credentials)->assertSessionHas('login_error', 'throttled');
+            $this->post('/admin/login', $credentials)->assertSessionHas('login_error', 'throttled');
             $this->assertGuest();
             $this->travel(61)->seconds();
 
             $this->withSession(['_token' => Str::random(40)]);
             $previousId = session()->getId();
-            $this->post('/login', $credentials)->assertRedirect('/dashboard');
+            $this->post('/admin/login', $credentials)->assertRedirect('/dashboard');
             $this->assertNotSame($previousId, session()->getId());
             $this->assertAuthenticatedAs($user);
             $this->get('/dashboard')->assertOk()->assertViewHas('screen', 'dashboard');
@@ -72,7 +72,7 @@ class AdminAuthenticationTest extends TestCase
     public function test_revoked_admin_is_denied_on_the_next_request_and_can_sign_out(): void
     {
         $this->withSyntheticUser(true, function (User $user, #[\SensitiveParameter] string $password): void {
-            $this->post('/login', ['email' => $user->email, 'password' => $password])->assertRedirect('/dashboard');
+            $this->post('/admin/login', ['email' => $user->email, 'password' => $password])->assertRedirect('/dashboard');
             $this->get('/dashboard')->assertOk();
 
             // Change the database row while the existing session still identifies this user.
@@ -83,11 +83,11 @@ class AdminAuthenticationTest extends TestCase
             $previousId = session()->getId();
             $previousToken = session()->token();
             Auth::forgetGuards();
-            $this->post('/logout')->assertRedirect('/login');
+            $this->post('/logout')->assertRedirect('/admin/login');
             $this->assertNotSame($previousId, session()->getId());
             $this->assertNotSame($previousToken, session()->token());
             $this->assertGuest();
-            $this->get('/dashboard')->assertRedirect('/login');
+            $this->get('/dashboard')->assertRedirect('/admin/login');
         });
     }
 

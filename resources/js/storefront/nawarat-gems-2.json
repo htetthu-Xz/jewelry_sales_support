@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "cats-eye",
+    "name": {
+      "en": "Cat’s eye",
+      "my": "ကြောင်"
+    },
+    "meaning": {
+      "en": "Success and accomplishment",
+      "my": "သိဒ္ဓိပြီးမြောက်ခြင်း"
+    },
+    "about": {
+      "en": "The illustrated chrysoberyl cat’s eye shows a narrow moving stripe of reflected light called chatoyancy.",
+      "my": "ဤပုံတွင် chrysoberyl ကြောင်မျက်ရွဲကို ဖော်ပြထားပြီး ကြောင်မျက်လုံးကဲ့သို့ အလင်းတန်းပေါ်ခြင်းကို chatoyancy ဟု ခေါ်ပါသည်။"
+    },
+    "tradition": {
+      "en": "Cat’s eye represents achievement and success in cultural tradition.",
+      "my": "ကြောင်ကျောက်ကို အောင်မြင်ခြင်းနှင့် ရည်မှန်းချက်ပြီးမြောက်ခြင်း၏ သင်္ကေတဟု ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/gems-gemology-summary-guide-to-phenomenal-gems",
+    "image": "/storefront/nawarat/cats-eye.webp"
+  },
+  {
+    "slug": "sapphire",
+    "name": {
+      "en": "Sapphire",
+      "my": "နီလာ"
+    },
+    "meaning": {
+      "en": "Affection and goodwill",
+      "my": "မေတ္တာနှင့် ချစ်ခင်မှု"
+    },
+    "about": {
+      "en": "Sapphire is corundum, the same mineral family as ruby. It occurs in blue and many other colours.",
+      "my": "နီလာသည် ပတ္တမြားနှင့် သတ္တုမျိုးတူသော corundum ဖြစ်ပါသည်။ အပြာရောင်အပြင် အခြားအရောင်များလည်း ရှိပါသည်။"
+    },
+    "tradition": {
+      "en": "Sapphire symbolises affection, friendship and goodwill.",
+      "my": "နီလာကို မေတ္တာတရားနှင့် ချစ်ခင်ရင်းနှီးမှု၏ သင်္ကေတအဖြစ် ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/sapphire",
+    "image": "/storefront/nawarat/sapphire.webp"
+  },
+  {
+    "slug": "gaw-meik",
+    "name": {
+      "en": "Gaw-meik",
+      "my": "ဂေါ်မိတ်"
+    },
+    "meaning": {
+      "en": "Strength and resilience",
+      "my": "ခွန်အားနှင့် ကြံ့ခိုင်မှု"
+    },
+    "about": {
+      "en": "Gaw-meik may refer to garnet or zircon in traditional usage. They are distinct minerals. This image depicts red garnet, not zircon.",
+      "my": "ရိုးရာ ဂေါ်မိတ်ဟူသော အခေါ်တွင် garnet သို့မဟုတ် zircon ကို ရည်ညွှန်းတတ်ပါသည်။ ၎င်းတို့ သတ္တုမျိုးမတူပါ။ ဤပုံမှာ garnet ဖြစ်ပါသည်။"
+    },
+    "tradition": {
+      "en": "Gaw-meik is associated with vigour and courage in traditional beliefs.",
+      "my": "ဂေါ်မိတ်ကို ခွန်အားနှင့် ရဲရင့်ကြံ့ခိုင်မှု၏ သင်္ကေတဟု ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/garnet",
+    "image": "/storefront/nawarat/gaw-meik.webp"
+  }
+]

@@ -100,5 +100,22 @@ async function cancelEdit() {
                 </div>
             </section>
         </div>
+        <section class="shop-profile-card" style="margin-top: 18px">
+            <header class="shop-profile-card-title"><h2>{{ tr('pickup.walletAccounts') }}</h2></header>
+            <form class="shop-profile-body shop-profile-form" action="/shop-settings/wallets" method="post">
+                <input type="hidden" name="_token" :value="token">
+                <input type="hidden" name="_method" value="PATCH">
+                <p>{{ tr('pickup.walletHelp') }}</p>
+                <fieldset v-for="method in ['wavepay','kbzpay']" :key="method" style="display:grid;gap:8px;margin:10px 0">
+                    <legend>{{ tr('sale.'+method) }}</legend>
+                    <label :for="method+'-name'">{{ tr('pickup.accountName') }}</label>
+                    <input :id="method+'-name'" :name="method+'_name'" :value="payload.wallets?.[method]?.name" maxlength="120">
+                    <label :for="method+'-number'">{{ tr('pickup.accountNumber') }}</label>
+                    <input :id="method+'-number'" :name="method+'_number'" :value="payload.wallets?.[method]?.number" maxlength="60">
+                </fieldset>
+                <p v-if="Object.keys(errors).some(key=>key.startsWith('wavepay_')||key.startsWith('kbzpay_'))" role="alert" class="sale-price-error">{{tr('pickup.walletError')}}</p>
+                <div class="shop-profile-actions"><button class="shop-profile-primary" type="submit">{{tr('shopProfile.save')}}</button></div>
+            </form>
+        </section>
     </section>
 </template>

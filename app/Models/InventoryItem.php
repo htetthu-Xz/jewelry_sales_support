@@ -17,6 +17,13 @@ class InventoryItem extends Model
         return ['intake_date' => 'date', 'photos' => 'array', 'gemstones' => 'array'];
     }
 
+
+    public function scopeWithoutCustomerHold(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->whereNotExists(fn ($holds) => $holds->selectRaw('1')->from('customer_order_holds')
+            ->whereColumn('customer_order_holds.inventory_item_id', 'inventory_items.id'));
+    }
+
     public function purityGrade(): BelongsTo
     {
         return $this->belongsTo(PurityGrade::class);

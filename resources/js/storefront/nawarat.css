@@ -1,0 +1,64 @@
+.nawarat{--ng-gold:#e7bf82;--ng-paper:#fff1dd;position:relative;background:#1b100b;color:var(--ng-paper);font:16px/1.6 Arial,sans-serif;overflow:clip}
+.nawarat-hero{position:relative;isolation:isolate;min-height:650px;padding:calc(var(--nav-height,82px) + 55px) 7% 65px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4%;align-items:center;background:radial-gradient(ellipse at 69% 48%,#432715 0%,#211209 48%,#160d09 84%);border-bottom:1px solid #a77b4566}
+.nawarat-hero-text,.nawarat-orbit{position:relative;z-index:1}
+.nawarat-kicker{font:600 .78rem/1.65 Arial,sans-serif;text-transform:uppercase;letter-spacing:.15em;color:var(--ng-gold);margin:0 0 16px}
+.nawarat .nawarat-hero h1{font:400 clamp(3.1rem,6vw,6.1rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:0;color:#fff2df}
+.nawarat .nawarat-hero h1 em{color:var(--ng-gold);font-weight:400;font-style:normal;font-size:.72em;letter-spacing:-.025em}
+.nawarat-lead{font:1.04rem/1.8 Arial,sans-serif;color:#e6cdb0;max-width:450px;margin:24px 0 28px}
+.nawarat .nawarat-button{display:inline-flex;align-items:center;justify-content:center;gap:13px;border:1px solid #be914f;color:#f8d9a9;background:#2a1a10;font:600 .9rem/1.5 Arial,sans-serif;padding:12px 20px;text-decoration:none;text-align:center;transition:background .25s,color .25s,border-color .25s;white-space:normal}
+.nawarat .nawarat-button:hover{background:#d8ac6b;color:#27160c;border-color:#e5ba79}
+.nawarat-hero-text small{display:block;margin-top:14px;color:#bc9f7f;font-size:.72rem}
+.nawarat-dust{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.nawarat-dust i{position:absolute;display:block;width:2px;height:2px;border-radius:50%;background:#e7bd76;box-shadow:0 0 8px #e7bd76;animation:nawarat-float 7s var(--delay) infinite alternate ease-in-out}
+@keyframes nawarat-float{0%{transform:translate(-7px,14px);opacity:.18}100%{transform:translate(12px,-16px);opacity:.7}}
+.nawarat-orbit{aspect-ratio:1;max-width:560px;width:100%;margin:auto;border-radius:50%;background:radial-gradient(circle at center,#80543038,transparent 60%)}
+.nawarat-orbit-ring{position:absolute;inset:13%;border-radius:50%;border:1px solid #c297545c;box-shadow:0 0 35px #a26b2822}
+.nawarat-orbit-ring.inner{inset:24%;border-style:dashed;opacity:.55}
+.nawarat-orbit-ruby{position:absolute;left:50%;top:50%;width:45%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;mask-image:radial-gradient(circle closest-side,#000 60%,transparent 99%);filter:drop-shadow(0 9px 15px #0006)}
+.nawarat-orbit-node{position:absolute;transform:translate(-50%,-50%);width:23%;text-align:center}
+.nawarat-orbit-node img{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;mask-image:radial-gradient(circle closest-side,#000 62%,transparent 99%)}
+.nawarat-orbit-node span{position:relative;display:block;font-size:.66rem;line-height:1.2;color:#edcd9d;margin-top:-7px;text-shadow:0 2px 4px #170d07}
+.nawarat-guide{position:relative;max-width:1260px;margin:auto;padding:75px 5% 40px;scroll-margin-top:100px}
+.nawarat-section-title{text-align:center;margin:0 auto 34px;max-width:800px}
+.nawarat-section-title h2{font:400 clamp(2.3rem,4vw,4.3rem)/1.15 Georgia,serif;color:#fff1de}
+.nawarat-section-title p:last-child{color:#c9ad8c;margin:12px auto 0}
+.nawarat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.nawarat .nawarat-card{display:block;background:#291a11;border:1px solid #96704288;overflow:hidden;transition:transform .28s,border-color .28s,box-shadow .28s;min-width:0}
+.nawarat-card:hover{transform:translateY(-5px);border-color:#d4ac72;box-shadow:0 16px 30px #0b060644}
+.nawarat-card-image{position:relative;aspect-ratio:1.15;overflow:hidden;background:#1b100b}
+.nawarat-card-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.nawarat-card:hover img{transform:scale(1.055)}
+.nawarat-card-image>span{position:absolute;z-index:1;left:15px;top:12px;letter-spacing:.14em;font-size:.75rem;color:#e1b879}
+.nawarat-card-text{padding:18px 20px 20px;border-top:1px solid #9d713b55}
+.nawarat-card-name{margin:0;color:#edc68c;font:600 .95rem/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+.nawarat-card-name span{display:block;color:#d3b89d;font:400 .8rem/1.6 Arial,sans-serif}
+.nawarat-card-text h3{margin:9px 0 20px;color:#f7e9d3;font:400 clamp(1.15rem,2vw,1.6rem)/1.3 Georgia,serif;min-height:2.4em}
+.nawarat-read{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #97754d55;padding-top:12px;color:#e6bb83;font-size:.82rem}
+.nawarat-belief-note{display:flex;gap:16px;align-items:flex-start;border:1px solid #916e4866;padding:20px;margin:36px 0 0;background:#2a1a10;color:#e1cbb0}
+.nawarat-belief-note span{color:#e6bd83;font-size:1.6rem;line-height:1.2}
+.nawarat-belief-note p{margin:0;line-height:1.65}
+.nawarat-reference{border-top:1px solid #9b784d4d;max-width:1260px;margin:auto;padding:20px 5% 36px;color:#cdb493;font-size:.82rem;text-align:center}
+.nawarat-reference a,.nawarat-sources a{color:var(--ng-gold);text-underline-offset:.23rem;text-decoration:underline}
+.nawarat-detail-inner{max-width:1350px;margin:auto;padding:120px 6% 46px}
+.nawarat-back{margin-bottom:25px}
+.nawarat-detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;align-items:center}
+.nawarat-detail-image{margin:0;border:1px solid #a77c415c;background:#211309;overflow:hidden}
+.nawarat-detail-image img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.nawarat-detail-image figcaption{padding:12px 16px;font-size:.76rem;color:#bfa17c;border-top:1px solid #92683b55;text-align:center}
+.nawarat-detail-info h1{font:400 clamp(3rem,5vw,5rem)/1.1 Georgia,serif;overflow-wrap:anywhere}
+.nawarat-subtitle{color:#e4bc82;font:1.35rem/1.5 Georgia,serif;margin:4px 0 22px}
+.nawarat-fact{border-top:1px solid #97764477;padding-top:18px}
+.nawarat-fact h2,.nawarat-tradition h2{font:400 clamp(1.45rem,2vw,2rem)/1.4 Georgia,serif;color:#f7e9d3}
+.nawarat-fact p,.nawarat-tradition p:not(.nawarat-kicker){color:#e0cbb2;margin:9px 0 0;font-size:.95rem;line-height:1.75}
+.nawarat-tradition{background:#312014;border:1px solid #98724577;border-left:3px solid #d7ad6b;padding:20px;margin:22px 0}
+.nawarat-tradition .nawarat-kicker{margin:0 0 6px}
+.nawarat-tradition small{display:block;margin-top:10px;font-size:.74rem;color:#bb9e7e}
+.nawarat-sources{font-size:.83rem}
+.nawarat-pager{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;border-top:1px solid #9c784e6b;margin-top:34px;padding-top:24px}
+.nawarat-pager a:first-child{justify-self:start}.nawarat-pager a:nth-child(2){justify-self:center}.nawarat-pager a:last-child{justify-self:end}
+.storefront[lang=my] .nawarat h1,.storefront[lang=my] .nawarat h2,.storefront[lang=my] .nawarat h3,.storefront[lang=my] .nawarat-subtitle{font-family:Arial,'Myanmar Text',sans-serif;line-height:1.5;letter-spacing:0}
+.storefront[lang=my] .nawarat-kicker{letter-spacing:0;line-height:1.7}
+@media(max-width:900px){.nawarat-hero{min-height:auto;gap:20px;padding:115px 5% 48px}.nawarat-grid{gap:16px}.nawarat-card-text{padding:15px}.nawarat-detail-inner{padding:110px 5% 35px}.nawarat-detail-grid{gap:4%;align-items:start}}
+@media(max-width:650px){.nawarat-hero{grid-template-columns:1fr;padding:115px 6% 35px;text-align:center}.nawarat-lead{margin:18px auto 20px}.nawarat-orbit{max-width:390px}.nawarat-guide{padding:40px 5% 24px}.nawarat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nawarat-card-text{padding:12px}.nawarat-card-text h3{font-size:1.1rem;min-height:2.7em;margin:6px 0 12px}.nawarat-read{font-size:.72rem}.nawarat-card-name{font-size:.83rem}.nawarat-detail-inner{padding:105px 5% 28px}.nawarat-detail-grid{grid-template-columns:1fr;gap:26px}.nawarat-detail-image{max-width:460px;width:100%;margin:auto}.nawarat-tradition{padding:16px}.nawarat-pager{gap:5px}.nawarat .nawarat-pager .nawarat-button{padding:8px 9px;font-size:.76rem}.nawarat-belief-note{padding:14px;margin-top:23px;font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){.nawarat-dust i{animation:none;opacity:.4}.nawarat-card,.nawarat-card img,.nawarat-button{transition:none}.nawarat-card:hover,.nawarat-card:hover img{transform:none}}
+@media(max-width:650px){.nawarat-detail-inner{padding-top:45px}.nawarat-hero{padding-top:48px}}

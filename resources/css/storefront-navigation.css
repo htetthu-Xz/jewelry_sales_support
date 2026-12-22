@@ -1,0 +1,25 @@
+
+/* One navigation treatment for Blade customer pages and the Vue storefront. */
+.storefront-nav-dock{position:sticky;top:0;height:0;z-index:10;--nav-height:clamp(60px,11vh,82px);--gold:#ebc38a}
+.storefront-nav-dock.is-over-content::before{content:'';position:absolute;inset:0 0 auto;height:var(--nav-background-height,var(--nav-height));background:#1e140f;pointer-events:none}
+.storefront-header{position:absolute;z-index:7;left:5.2%;right:5.2%;top:0;min-height:var(--nav-height);border-bottom:1px solid #775e465f;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;color:#fff0de;font:16px/1.45 Arial,sans-serif}
+.storefront-header a{color:inherit;text-decoration:none}
+.storefront-brand{display:flex;align-items:center;gap:.65rem;max-width:46%;font:clamp(1.05rem,2vw,1.6rem)/1.1 Georgia,serif}
+.storefront-brand span{color:var(--gold);font-size:2rem}
+.storefront-header nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(.45rem,1.6vw,1.4rem);font-size:.82rem}
+.storefront-header nav a[aria-current="page"]{color:var(--gold);border-bottom:1px solid currentColor}
+.storefront-header .storefront-nav-language,.storefront .storefront-header .storefront-nav-language{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid #84684d;padding:.55rem .85rem;white-space:nowrap}
+.storefront-header .co-count-link{white-space:nowrap}
+.storefront-nav-dock--page{height:auto;background:#1e140f}
+.storefront-nav-dock--page.is-over-content::before{content:none}
+.storefront-nav-dock--page .storefront-header{position:relative;inset:auto;margin-inline:5.2%}
+@media(max-width:759px){
+.storefront-nav-dock{--nav-height:67px}
+.storefront-header{align-items:center;gap:.4rem;left:4%;right:4%}
+.storefront-brand{max-width:43%;font-size:.97rem}
+.storefront-brand span{font-size:1.3rem}
+.storefront-header nav{gap:.36rem;flex-wrap:wrap;font-size:.7rem}
+.storefront-header .storefront-home{display:none}
+.storefront-header .storefront-nav-language,.storefront .storefront-header .storefront-nav-language{padding:.32rem .38rem}
+.storefront-nav-dock--page .storefront-header{margin-inline:4%;padding-block:7px}
+}

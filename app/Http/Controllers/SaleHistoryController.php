@@ -46,7 +46,7 @@ final class SaleHistoryController extends Controller
             default => null,
         };
 
-        $query = DB::table('sales');
+        $query = \App\Services\SaleVisibility::query(request()->user());
         if ($start !== null) {
             $query->where('sold_at', '>=', $start->utc())
                 ->where('sold_at', '<', $start->addDay()->utc());

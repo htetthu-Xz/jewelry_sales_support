@@ -133,7 +133,7 @@ final class SaleCheckoutTest extends TestCase
 
     public function test_shop_settings_are_admin_only_and_required_before_confirming(): void
     {
-        $this->get('/shop-settings')->assertRedirect('/login');
+        $this->get('/shop-settings')->assertRedirect('/admin/login');
         $this->patchJson('/shop-settings', ['name' => 'Blocked'])->assertUnauthorized();
 
         $this->localTransaction(function (): void {
@@ -165,8 +165,8 @@ final class SaleCheckoutTest extends TestCase
 
     public function test_history_pages_completed_sales_and_searches_saved_details_without_exposing_full_phone(): void
     {
-        $this->get('/sales/history')->assertRedirect('/login');
-        $this->get('/sales/history/receipts/01ARZ3NDEKTSV4RRFFQ69G5FAV')->assertRedirect('/login');
+        $this->get('/sales/history')->assertRedirect('/admin/login');
+        $this->get('/sales/history/receipts/01ARZ3NDEKTSV4RRFFQ69G5FAV')->assertRedirect('/admin/login');
         $this->postJson('/sales/history/search', [])->assertUnauthorized();
         $this->localTransaction(function (): void {
             $this->actingAs(User::factory()->create());

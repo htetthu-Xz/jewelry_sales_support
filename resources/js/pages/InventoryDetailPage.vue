@@ -3,6 +3,7 @@ import { computed, inject, nextTick, ref } from 'vue';
 import InventoryCategoryIcon from '../components/InventoryCategoryIcon.vue';
 import InventoryActionIcon from '../components/InventoryActionIcon.vue';
 
+const role=inject('internalRole','admin');
 const { tr, language } = inject('locale');
 const props = defineProps({ payload: Object });
 const item = props.payload.item;
@@ -66,7 +67,7 @@ const photoCount = computed(() => language.value === 'my'
             </div>
         </div>
 
-        <div class="inventory-detail-actions"><a v-if="item.status !== 'sold'" class="inventory-action inventory-icon-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`"><InventoryActionIcon name="edit" />{{ tr('inventory.edit') }}</a><button v-if="item.status !== 'sold'" class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action inventory-icon-action" type="button" @click="openPreview"><InventoryActionIcon name="label" />{{ tr('inventory.labelPreview') }}</button><button v-if="item.status !== 'sold'" class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
+        <div class="inventory-detail-actions"><a v-if="role!=='staff'&&!['sold','reserved'].includes(item.status)" class="inventory-action inventory-icon-action" :href="`/inventory/${encodeURIComponent(item.code)}/edit`"><InventoryActionIcon name="edit" />{{ tr('inventory.edit') }}</a><button v-if="role!=='staff'&&!['sold','reserved'].includes(item.status)" class="inventory-secondary-action" type="button" @click="availability = !availability">{{ tr('inventory.changeAvailability') }}</button><button class="inventory-secondary-action inventory-icon-action" type="button" @click="openPreview"><InventoryActionIcon name="label" />{{ tr('inventory.labelPreview') }}</button><button v-if="role!=='staff'&&!['sold','reserved'].includes(item.status)" class="inventory-secondary-action inventory-destructive-action" type="button" @click="openDelete">{{ tr('inventory.deletePiece') }}</button></div>
         <form v-if="availability" class="inventory-availability-change" method="post" :action="`/inventory/${encodeURIComponent(item.code)}/availability`"><input type="hidden" name="_token" :value="documentToken"><input type="hidden" name="_method" value="PATCH"><p>{{ tr('inventory.chooseAvailability') }}</p><label><input type="radio" name="status" value="available" :checked="item.status === 'available'">{{ tr('inventory.available') }}</label><label><input type="radio" name="status" value="unavailable" :checked="item.status === 'unavailable'">{{ tr('inventory.unavailable') }}</label><button class="inventory-action" type="submit">{{ tr('inventory.saveChanges') }}</button></form>
 
         <div class="inventory-detail-content-grid"><section class="inventory-detail-panel" :aria-label="tr('inventory.pieceInformation')">

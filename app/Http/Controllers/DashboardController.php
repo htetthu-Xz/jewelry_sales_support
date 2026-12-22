@@ -24,11 +24,12 @@ class DashboardController extends Controller
         $endUtc = $today->addDay()->setTimezone('UTC');
 
         return view('app', ['screen' => 'dashboard', 'payload' => [
-            'available' => InventoryItem::query()->where('status', 'available')->count(),
+            'available' => InventoryItem::query()->where('status', 'available')->withoutCustomerHold()->count(),
             'unavailable' => InventoryItem::query()->where('status', 'unavailable')->count(),
             'newToday' => InventoryItem::query()->where('created_at', '>=', $startUtc)
                 ->where('created_at', '<', $endUtc)->count(),
-            'sales' => $sales->overview($today),
+            'sales' => $sales->overview($today,request()->user()),
+            'passwordSaved'=>(bool) request()->session()->get('internal_password_saved'),
             'goldRates' => $goldRates->get(),
             'missingShopGrades' => $shopRates->missingShopGrades($today),
         ]]);

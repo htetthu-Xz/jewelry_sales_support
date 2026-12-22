@@ -23,7 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('access-admin', fn (User $user): bool => $user->is_admin === true);
+        Gate::define('access-admin', fn (User $user): bool => $user->is_admin === true && $user->is_active && in_array($user->internalRole(),['admin','manager','staff'],true));
+        Gate::define('manage-internal', fn(User $user):bool=>$user->is_admin && $user->is_active && $user->internalRole()==='admin');
+        Gate::define('manage-operations', fn(User $user):bool=>$user->is_admin && $user->is_active && in_array($user->internalRole(),['admin','manager'],true));
+        Gate::define('access-customer', fn (User $user): bool => $user->is_admin === false);
 
         View::composer('app', function (\Illuminate\View\View $view): void {
             $data = $view->getData();

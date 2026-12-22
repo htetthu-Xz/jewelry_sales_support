@@ -3,6 +3,7 @@ import { computed, inject } from 'vue';
 import InventoryCategoryIcon from '../components/InventoryCategoryIcon.vue';
 import InventoryActionIcon from '../components/InventoryActionIcon.vue';
 
+const role=inject('internalRole','admin');
 const { tr, language } = inject('locale');
 const props = defineProps({ payload: Object });
 const hasFilters = computed(() => ['q', 'category', 'grade', 'status'].some(key => !!props.payload.filters[key]));
@@ -41,7 +42,7 @@ const statusUrl = status => {
                     <span aria-hidden="true">{{ activeStatus === status ? '●' : '○' }}</span>{{ tr(status ? 'inventory.' + status : 'inventory.all') }}
                 </a>
             </div>
-            <a class="inventory-action inventory-icon-action" href="/inventory/register"><InventoryActionIcon name="add" />{{ tr('inventory.register') }}</a>
+            <a v-if="role!=='staff'" class="inventory-action inventory-icon-action" href="/inventory/register"><InventoryActionIcon name="add" />{{ tr('inventory.register') }}</a>
         </div>
 
         <form class="inventory-filters" action="/inventory" method="get" role="search" :aria-label="tr('inventory.filterTitle')">
@@ -58,7 +59,7 @@ const statusUrl = status => {
             <h2>{{ tr(hasFilters ? 'inventory.noResultsTitle' : 'inventory.emptyTitle') }}</h2>
             <p>{{ tr(hasFilters ? 'inventory.noResultsText' : 'inventory.emptyText') }}</p>
             <a v-if="hasFilters" class="inventory-secondary-action" href="/inventory">{{ tr('inventory.clearFilters') }}</a>
-            <a v-else class="inventory-action" href="/inventory/register">{{ tr('inventory.registerFirst') }}</a>
+            <a v-else-if="role!=='staff'" class="inventory-action" href="/inventory/register">{{ tr('inventory.registerFirst') }}</a>
         </section>
         <section v-else class="inventory-results" :aria-label="tr('inventory.records')">
             <div class="inventory-desktop-table"><table><thead><tr><th scope="col">{{ tr('inventory.piece') }}</th><th scope="col">{{ tr('inventory.purity') }}</th><th scope="col">{{ tr('inventory.weight') }}</th><th scope="col">{{ tr('inventory.status') }}</th></tr></thead><tbody><tr v-for="item in items" :key="item.code"><td><div class="inventory-piece-cell"><InventoryCategoryIcon :category="item.category" /><a class="inventory-record-link" :href="detailUrl(item.code)"><strong>{{ item.name }}</strong><span>{{ item.code }}</span></a></div></td><td>{{ gradeLabel(item.grade) }}</td><td><span class="inventory-weight-value">{{ weight(item.weight) }}</span><small>{{ tr('inventory.weightUnits') }}</small></td><td><span class="inventory-status" :class="{ 'is-unavailable': item.status !== 'available' }">{{ tr(`inventory.${item.status}`) }}</span></td></tr></tbody></table></div>

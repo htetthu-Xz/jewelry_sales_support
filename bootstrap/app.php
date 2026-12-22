@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['internal.session'=>\App\Http\Middleware\EnsureInternalSession::class]);
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->routeIs('customer.*', 'verification.*')
+            ? route('customer.login') : route('login'));
+
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->user()?->is_admin
+            ? route('dashboard') : route('storefront'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

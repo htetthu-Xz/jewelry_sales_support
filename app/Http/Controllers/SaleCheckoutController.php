@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\InventoryComposition;
 use App\Services\PostSale;
 use App\Services\SaleCustomerDetails;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -80,21 +79,10 @@ final class SaleCheckoutController extends Controller
 
     private function renderReceipt(string $code, string $screen): Response
     {
-        $sale = DB::table('sales')->where('receipt_code', $code)->first();
-        abort_unless($sale, 404);
+        $sale = \App\Services\SaleVisibility::query(request()->user())->where('receipt_code', $code)->first();
 
-        $payment = DB::table('sale_payments')->where('sale_id', $sale->id)->first();
-        $lines = DB::table('sale_pieces')->where('sale_id', $sale->id)->orderBy('id')->pluck('snapshot')
-            ->map(fn ($value) => json_decode($value, true, flags: JSON_THROW_ON_ERROR))->all();
-
-        return response()->view('app', ['screen' => $screen, 'payload' => [
-            'code' => $sale->receipt_code,
-            'soldAt' => CarbonImmutable::parse($sale->sold_at, 'UTC')->toIso8601String(),
-            'rateDate' => $sale->rate_date,
-            'shop' => $sale->shop_snapshot === null ? null : json_decode($sale->shop_snapshot, true, flags: JSON_THROW_ON_ERROR),
-            'subtotal' => $sale->subtotal_mmk, 'discount' => $sale->discount_mmk, 'total' => $sale->total_mmk,
-            'items' => $lines,
-            'payment' => ['method' => $payment->method, ...json_decode($payment->details, true, flags: JSON_THROW_ON_ERROR)],
-        ]])->header('Cache-Control', 'private, no-store');
+        return response()->view('app', [
+            'screen' => $screen, 'payload' => app(\App\Services\SaleReceiptPayload::class)->fromSale($sale),
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

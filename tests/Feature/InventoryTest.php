@@ -48,7 +48,7 @@ class InventoryTest extends TestCase
     public function test_sale_draft_uses_only_available_inventory_and_current_defaults(): void
     {
         $this->withFixture(function (User $user): void {
-            $this->get('/sales/new')->assertRedirect('/login');
+            $this->get('/sales/new')->assertRedirect('/admin/login');
             $this->getJson('/sales/inventory')->assertUnauthorized();
             $this->getJson('/sales/inventory/JSS-000000000000')->assertUnauthorized();
             $this->actingAs($user);
@@ -168,7 +168,7 @@ class InventoryTest extends TestCase
             try {
                 $start = CarbonImmutable::parse('2026-12-16 00:00:00', 'Asia/Yangon')->utc();
                 $end = $start->addDay();
-                $baseAvailable = InventoryItem::query()->where('status', 'available')->count();
+                $baseAvailable = InventoryItem::query()->where('status', 'available')->withoutCustomerHold()->count();
                 $baseUnavailable = InventoryItem::query()->where('status', 'unavailable')->count();
                 $baseToday = InventoryItem::query()->where('created_at', '>=', $start)
                     ->where('created_at', '<', $end)->count();
@@ -236,10 +236,10 @@ class InventoryTest extends TestCase
     public function test_inventory_routes_require_admin(): void
     {
         foreach (['/inventory', '/inventory/register', '/inventory/JSS-UNKNOWN', '/inventory/JSS-UNKNOWN/label'] as $path) {
-            $this->get($path)->assertRedirect('/login');
+            $this->get($path)->assertRedirect('/admin/login');
         }
-        $this->post('/inventory', [])->assertRedirect('/login');
-        $this->delete('/inventory/JSS-UNKNOWN')->assertRedirect('/login');
+        $this->post('/inventory', [])->assertRedirect('/admin/login');
+        $this->delete('/inventory/JSS-UNKNOWN')->assertRedirect('/admin/login');
 
         $this->withFixture(function (User $user): void {
             $this->actingAs($user)->get('/inventory')->assertForbidden();
@@ -426,6 +426,95 @@ class InventoryTest extends TestCase
             $this->assertCount(1, $item->fresh()->photos);
             $this->assertTrue($item->fresh()->photos[0]['cover']);
             $this->get($url)->assertNotFound();
+        });
+    }
+
+    public function test_storefront_automatically_displays_available_inventory_with_valid_cover_photos(): void
+    {
+        $this->withFixture(function (User $user): void {
+            $disk = \Illuminate\Support\Facades\Storage::fake('local');
+            $grade = PurityGrade::query()->firstOrFail();
+            $id = (string) Str::uuid();
+            $cover = 'inventory-photos/'.$id.'.png';
+            $disk->put($cover, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', true));
+            $records = [];
+            foreach (['available', 'unavailable', 'sold', 'new', 'no-cover', 'missing-cover'] as $state) {
+                $code = 'JSS-'.strtoupper(bin2hex(random_bytes(6)));
+                $records[$state] = $code;
+                DB::table('inventory_items')->insert([
+                    'item_code' => $code, 'name' => 'Storefront fixture '.$state,
+                    'category' => 'pendant', 'purity_grade_id' => $grade->id,
+                    'intake_date' => '2026-12-21', 'source' => 'in_house',
+                    'gross_weight_hundredths' => 1,
+                    'status' => in_array($state, ['unavailable', 'sold'], true) ? $state : 'available',
+                    'created_by' => $user->id,
+                    'photos' => json_encode([['id' => $id,
+                        'path' => $state === 'missing-cover' ? 'inventory-photos/'.Str::uuid().'.png' : $cover,
+                        'cover' => $state !== 'no-cover']], JSON_THROW_ON_ERROR),
+                ]);
+            }
+            $public = $records['available'];
+            $new = $records['new'];
+            config(['storefront.featured_codes' => $public, 'storefront.collection_codes' => $public,
+                'storefront.collection_banner_code' => $public, 'storefront.contact_email' => 'not-an-email']);
+            $this->get('/')->assertOk()->assertViewHas('featuredJewellery', fn (array $items): bool =>
+                array_column($items, 'detailUrl') === ["/collections/$new", "/collections/$public"])
+                ->assertViewHas('shopContact', fn (array $data): bool => $data['email'] === '')
+                ->assertDontSee($cover);
+            $this->get('/collections')->assertOk()->assertViewHas('isCollections', true)
+                ->assertViewHas('collectionItems', fn (array $items): bool =>
+                    array_column($items, 'detailUrl') === ["/collections/$public", "/collections/$new"])
+                ->assertViewHas('collectionBanner', '/storefront/pear-cut-diamond-banner.webp')
+                ->assertDontSee($cover);
+            config(['storefront.collection_banner_code' => $records['sold'], 'storefront.contact_email' => 'shop@example.invalid']);
+            $this->get('/collections')->assertOk()->assertViewHas('collectionBanner', null)
+                ->assertViewHas('collectionItems', fn (array $items): bool =>
+                    array_column($items, 'detailUrl') === ["/collections/$new", "/collections/$public"]);
+            $this->get('/')->assertViewHas('shopContact', fn (array $data): bool => $data['email'] === 'shop@example.invalid');
+            foreach ([$public, $new] as $code) {
+                $this->get("/storefront/featured/$code/photo")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+                $this->get("/collections/$code/photo/cover")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+                $this->get("/collections/$code")->assertOk()->assertViewHas('productDetail', fn (array $data): bool => $data['code'] === $code)
+                    ->assertDontSee($cover);
+            }
+            $this->assertSame([$new], array_keys(app(\App\Http\Controllers\StorefrontController::class)->orderablePieces([$new])));
+            foreach (['unavailable', 'sold', 'no-cover', 'missing-cover'] as $state) {
+                $code = $records[$state];
+                $this->get("/storefront/featured/$code/photo")->assertNotFound();
+                $this->get("/collections/$code/photo/cover")->assertNotFound();
+                $this->get("/collections/$code")->assertNotFound();
+                $this->assertSame([], app(\App\Http\Controllers\StorefrontController::class)->orderablePieces([$code]));
+            }
+            $this->get("/collections/$public/photo/detail")->assertNotFound();
+            $this->get("/collections/$public/photo/private")->assertNotFound();
+            $this->get("/collections/$public/photo/side")->assertNotFound();
+            $extraId = (string) Str::uuid();
+            $extra = 'inventory-photos/'.$extraId.'.png';
+            $disk->put($extra, $disk->get($cover));
+            $item = InventoryItem::query()->where('item_code', $public)->firstOrFail();
+            $item->forceFill(['photos' => [...$item->photos, ['id' => $extraId, 'path' => $extra, 'cover' => false]]])->save();
+            $this->get('/collections')->assertOk()->assertViewHas('collectionItems', fn (array $items): bool =>
+                count($items) === 2 && $items[1]['detailPhoto'] === "/collections/$public/photo/detail");
+            $this->get("/collections/$public/photo/detail")->assertOk();
+            $sideId = (string) Str::uuid();
+            $side = 'inventory-photos/'.$sideId.'.png';
+            $disk->put($side, $disk->get($cover));
+            $item->forceFill(['photos' => [...$item->photos, ['id' => $sideId, 'path' => $side, 'cover' => false]]])->save();
+            $this->get("/collections/$public")->assertOk()->assertViewHas('productDetail', [
+                'code' => $public, 'name' => 'Storefront fixture available', 'category' => 'pendant', 'stones' => [],
+                'photos' => ["/collections/$public/photo/cover", "/collections/$public/photo/detail", "/collections/$public/photo/side"],
+            ]);
+            $this->get("/collections/$public/photo/side")->assertOk();
+            $item->delete();
+            $this->get("/collections/$public")->assertNotFound();
+            $this->get("/collections/$public/photo/side")->assertNotFound();
+            $this->get("/collections/$public/photo/cover")->assertNotFound();
+            $this->get("/collections/$public/photo/detail")->assertNotFound();
+            $this->get("/storefront/featured/$public/photo")->assertNotFound();
+            $this->get('/')->assertOk()->assertViewHas('featuredJewellery',fn (array $items): bool =>
+                array_column($items,'detailUrl') === ["/collections/$new"]);
+            $this->get('/collections')->assertOk()->assertViewHas('collectionItems',fn (array $items): bool =>
+                array_column($items,'detailUrl') === ["/collections/$new"]);
         });
     }
 

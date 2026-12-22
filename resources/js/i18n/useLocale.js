@@ -12,7 +12,7 @@ export function useLocale() {
 
     const language = ref(initial);
     const dictionaries = { en, my };
-    const tr = key => dictionaries[language.value][key];
+    const tr = key => dictionaries[language.value][key] ?? en[key] ?? key;
 
     watch(language, value => {
         document.documentElement.lang = value;

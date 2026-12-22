@@ -41,6 +41,11 @@ function weight(hundredths, wastage = false) {
                 <div><b>{{ tr('sale.receipt') }}</b><code>{{ receipt.code }}</code></div>
                 <div><b>{{ tr('shopProfile.issued') }}</b><time :datetime="receipt.soldAt">{{ date }}</time></div>
             </div>
+            <dl v-if="receipt.channel" class="customer-sale-route customer-summary-table">
+                <div><dt>{{ tr('sale.sourceLabel') }}</dt><dd>{{ tr(receipt.channel === 'online' ? 'sale.sourceOnline' : 'sale.sourceInStore') }}</dd></div>
+                <div><dt>{{ tr('sale.handoverLabel') }}</dt><dd>{{ tr(receipt.fulfilment === 'delivery' ? 'sale.handoverDelivery' : receipt.fulfilment === 'pickup' ? 'sale.handoverPickup' : 'sale.handoverCounter') }}</dd></div>
+                <div><dt>{{ tr('sale.paymentMethodLabel') }}</dt><dd>{{ tr(receipt.fulfilment === 'delivery' && receipt.payment.method === 'cash' ? 'sale.paymentCod' : 'sale.' + receipt.payment.method) }}</dd></div>
+            </dl>
             <table class="customer-lines">
                 <colgroup><col><col class="customer-charges-column"></colgroup>
                 <thead><tr><th scope="col">{{ tr('shopProfile.itemDetails') }}</th><th scope="col">{{ tr('sale.receiptAmount') }}</th></tr></thead>
@@ -77,13 +82,14 @@ function weight(hundredths, wastage = false) {
                     <div><dt>{{ tr('sale.reviewDiscount') }}</dt><dd>{{ BigInt(receipt.discount) > 0n ? '−' : '' }}{{ number(receipt.discount) }}</dd></div>
                 </dl>
                 <div class="customer-due">
-                    <b>{{ tr('sale.receiptPaid') }} · {{ tr('sale.' + receipt.payment.method) }}</b>
+                    <b>{{ tr('sale.receiptPaid') }} · {{ tr(receipt.fulfilment === 'delivery' && receipt.payment.method === 'cash' ? 'sale.paymentCod' : 'sale.' + receipt.payment.method) }}</b>
                     <dl><div><dt>{{ tr('sale.paidTotal') }}</dt><dd>{{ money(receipt.total) }}</dd></div></dl>
                 </div>
-                <dl class="customer-summary-table">
+                <dl v-if="receipt.payment.method === 'cash'" class="customer-summary-table">
                     <div><dt>{{ tr('sale.cashReceived') }}</dt><dd>{{ money(receipt.payment.received) }}</dd></div>
                     <div><dt>{{ tr('sale.cashChange') }}</dt><dd>{{ money(receipt.payment.change) }}</dd></div>
                 </dl>
+                <dl v-else class="customer-summary-table"><div><dt>{{ tr('pickup.transactionReference') }}</dt><dd>{{ receipt.payment.reference }}</dd></div></dl>
                 <p class="customer-keep">{{ tr('shopProfile.keepReceipt') }}</p>
             </footer>
         </div>

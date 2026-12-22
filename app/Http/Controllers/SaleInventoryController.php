@@ -56,7 +56,7 @@ class SaleInventoryController extends Controller
 
     private function available(): Builder
     {
-        return InventoryItem::query()->where('status', 'available')->with('purityGrade:id,label_en,label_my');
+        return InventoryItem::query()->where('status', 'available')->withoutCustomerHold()->with('purityGrade:id,label_en,label_my');
     }
 
     private function item(InventoryItem $item, bool $includeComposition = false): array

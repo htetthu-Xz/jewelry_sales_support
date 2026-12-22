@@ -38,7 +38,7 @@ onMounted(async () => {
             <div class="intro-foot">{{ tr('auth.staff') }}</div>
         </div>
         <div class="form-pane">
-            <form class="form-card" method="post" action="/login" @submit="busy = true">
+            <form class="form-card" method="post" action="/admin/login" @submit="busy = true">
                 <input type="hidden" name="_token" :value="token">
                 <h2 id="signin-title">{{ tr('auth.signIn') }}</h2>
                 <p class="form-sub">{{ tr('auth.details') }}</p>

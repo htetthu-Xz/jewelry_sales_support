@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, nextTick, ref } from 'vue';
 const props = defineProps({payload: Object, token: String});
+const role=inject('internalRole','admin');
 const {tr, language} = inject('locale');
 const d = ref(props.payload), dialog = ref(null), row = ref(null), mode = ref('');
 const value = ref('');
@@ -58,9 +59,9 @@ const trr = key => tr('shopRates.'+key);
                             <td><div class="shop-rate-local">
                                 <strong v-if="r.local != null">{{ money(r.local) }}</strong><span v-else>{{ trr(r.builtIn?'localUnavailable':'localUnsupported') }}</span>
                                 <span v-if="r.followsLocal" class="shop-rate-status is-setlive">{{ trr('usingLocal') }}</span>
-                                <button v-else-if="r.local != null" class="shop-rate-primary" type="button" @click="open(r,'local')">{{ trr('useLocal') }}</button>
+                                <button v-else-if="role!=='staff' && r.local != null" class="shop-rate-primary" type="button" @click="open(r,'local')">{{ trr('useLocal') }}</button>
                             </div></td>
-                            <td><button class="shop-rate-secondary" type="button" @click="open(r,'manual')">{{ trr(r.shop == null?'setManual':'editManual') }}</button></td>
+                            <td><button v-if="role!=='staff'" class="shop-rate-secondary" type="button" @click="open(r,'manual')">{{ trr(r.shop == null?'setManual':'editManual') }}</button><span v-else>{{tr('team.readOnly')}}</span></td>
                         </tr>
                         <tr v-if="!d.rows.length"><td colspan="4">{{ trr('noActive') }}</td></tr>
                     </tbody>
@@ -70,7 +71,7 @@ const trr = key => tr('shopRates.'+key);
         </section>
         <section class="shop-rate-card shop-rate-manage">
             <div><h2>{{ trr('manage') }}</h2><p>{{ trr('defaultsHelp') }}</p><p>{{ trr('customHelp') }}</p></div>
-            <a class="shop-rate-secondary" href="/shop-rates/purities">{{ trr('manage') }} <span aria-hidden="true">→</span></a>
+            <a v-if="role==='admin'" class="shop-rate-secondary" href="/shop-rates/purities">{{ trr('manage') }} <span aria-hidden="true">→</span></a>
         </section>
         <dialog ref="dialog" class="shop-rate-dialog" aria-labelledby="rate-dialog-title" @cancel="cancel">
             <form v-if="row" @submit.prevent="save">

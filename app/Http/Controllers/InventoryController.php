@@ -38,6 +38,7 @@ class InventoryController extends Controller
         ]);
 
         $items = InventoryItem::query()->with('purityGrade:id,code,label_en,label_my')
+            ->addSelect(['reserved_item' => \Illuminate\Support\Facades\DB::table('customer_order_holds')->select('inventory_item_id')->whereColumn('inventory_item_id', 'inventory_items.id')])
             ->when($filters['q'] ?? null, function ($query, $value): void {
                 $query->where(function ($query) use ($value): void {
                     $query->where('item_code', 'like', '%'.$value.'%')->orWhere('name', 'like', '%'.$value.'%');
@@ -46,6 +47,7 @@ class InventoryController extends Controller
             ->when($filters['category'] ?? null, fn ($query, $value) => $query->where('category', $value))
             ->when($filters['grade'] ?? null, fn ($query, $value) => $query->where('purity_grade_id', $value))
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->when(($filters['status'] ?? null) === 'available', fn ($query) => $query->withoutCustomerHold())
             ->when(empty($filters['status']), fn ($query) => $query->orderByRaw("CASE WHEN status = ? THEN 1 ELSE 0 END", ['sold']))
             ->latest('id')->paginate(20)->withQueryString();
 
@@ -54,7 +56,7 @@ class InventoryController extends Controller
             'items' => $items->through(fn ($item) => [
                 'code' => $item->item_code, 'name' => $item->name, 'category' => $item->category,
                 'grade' => $item->purityGrade, 'weight' => GrossWeight::parts((int) $item->gross_weight_hundredths),
-                'status' => $item->status,
+                'status' => $item->reserved_item ? 'reserved' : $item->status,
             ])->toArray(),
         ])]);
     }
@@ -158,7 +160,7 @@ class InventoryController extends Controller
     {
         $item = InventoryItem::query()->where('item_code', $code)->firstOrFail();
 
-        abort_if($item->status === 'sold', 409);
+        abort_if($item->status === 'sold' || \App\Services\OrderStockHold::ids([$item->id]), 409);
 
         return view('app', ['screen' => 'inventory-edit', 'payload' => array_merge($this->options(), [
             'item' => array_merge($this->itemPayload($item), ['saleDefaults' => [
@@ -204,7 +206,7 @@ class InventoryController extends Controller
     private function lockEditable(string $code): InventoryItem
     {
         $item = InventoryItem::query()->where('item_code', $code)->lockForUpdate()->firstOrFail();
-        abort_if($item->status === 'sold', 409);
+        abort_if($item->status === 'sold' || \App\Services\OrderStockHold::ids([$item->id], true), 409);
 
         return $item;
     }
@@ -227,7 +229,7 @@ class InventoryController extends Controller
                 'id' => $photo['id'], 'cover' => $photo['cover'],
                 'url' => route('inventory.photo', ['code' => $item->item_code, 'photo' => $photo['id']], false),
             ], $item->photos ?? []),
-            'status' => $item->status, 'creator' => $item->creator->name,
+            'status' => \App\Services\OrderStockHold::ids([$item->id]) ? 'reserved' : $item->status, 'creator' => $item->creator->name,
             'createdAt' => $item->created_at->toIso8601String(), 'updatedAt' => $item->updated_at->toIso8601String(),
         ];
     }

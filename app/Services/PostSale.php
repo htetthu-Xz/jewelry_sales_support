@@ -37,7 +37,8 @@ final class PostSale
 
             $items = InventoryItem::query()->whereIn('item_code', array_column($request['items'], 'code'))
                 ->orderBy('item_code')->lockForUpdate()->get()->keyBy('item_code');
-            if ($items->count() !== count($request['items']) || $items->contains(fn ($item) => $item->status !== 'available')) {
+            if ($items->count() !== count($request['items']) || $items->contains(fn ($item) => $item->status !== 'available')
+                || OrderStockHold::ids($items->modelKeys(), true)) {
                 $this->conflict('stock');
             }
             $ids = $items->pluck('purity_grade_id')->unique()->values()->all();

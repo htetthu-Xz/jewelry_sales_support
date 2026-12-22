@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "ruby",
+    "name": {
+      "en": "Ruby",
+      "my": "ပတ္တမြား"
+    },
+    "meaning": {
+      "en": "Prestige and authority",
+      "my": "ဘုန်းတန်ခိုးနှင့် ဂုဏ်သိက္ခာ"
+    },
+    "about": {
+      "en": "Ruby is the red variety of corundum. Chromium gives it its red colour.",
+      "my": "ပတ္တမြားသည် corundum သတ္တုမျိုး၏ အနီရောင်ကျောက်မျက်ဖြစ်ပါသည်။ ခရိုမီယမ်ကြောင့် အနီရောင် ဖြစ်ပေါ်ပါသည်။"
+    },
+    "tradition": {
+      "en": "Ruby is traditionally a symbol of dignity, courage and prestige.",
+      "my": "ပတ္တမြားကို ရိုးရာအရ ဘုန်းတန်ခိုးနှင့် ရဲရင့်မှု၏ သင်္ကေတဟု ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/ruby",
+    "image": "/storefront/nawarat/ruby.webp"
+  },
+  {
+    "slug": "emerald",
+    "name": {
+      "en": "Emerald",
+      "my": "မြ"
+    },
+    "meaning": {
+      "en": "Peace and serenity",
+      "my": "အေးချမ်းခြင်း"
+    },
+    "about": {
+      "en": "Emerald is green beryl. Natural inclusions are common; emerald and jadeite are different minerals.",
+      "my": "မြသည် စိမ်းရောင် beryl ကျောက်မျက် ဖြစ်ပါသည်။ သဘာဝအတွင်းပါဝင်မှုများ တွေ့ရတတ်ပြီး ကျောက်စိမ်းနှင့် သတ္တုမျိုးမတူပါ။"
+    },
+    "tradition": {
+      "en": "Emerald represents inner calm and harmony in Nawarat tradition.",
+      "my": "မြကို စိတ်အေးချမ်းမှုနှင့် သဟဇာတဖြစ်မှု၏ သင်္ကေတအဖြစ် ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/emerald",
+    "image": "/storefront/nawarat/emerald.webp"
+  },
+  {
+    "slug": "diamond",
+    "name": {
+      "en": "Diamond",
+      "my": "စိန်"
+    },
+    "meaning": {
+      "en": "Radiance and distinction",
+      "my": "ဂုဏ်ရောင်ထွန်းပြောင်ခြင်း"
+    },
+    "about": {
+      "en": "Diamond is crystalline carbon, the hardest natural gemstone. A well-cut stone shows distinctive brilliance.",
+      "my": "စိန်သည် ပုံဆောင်ခဲဖွဲ့စည်းထားသော ကာဗွန်ဖြစ်ပြီး သဘာဝကျောက်မျက်များအနက် အမာဆုံးဖြစ်ပါသည်။"
+    },
+    "tradition": {
+      "en": "Diamond symbolises honour, distinction and lasting commitment.",
+      "my": "စိန်ကို ဂုဏ်သိက္ခာ၊ ထင်ပေါ်မှုနှင့် သစ္စာခိုင်မြဲမှု၏ သင်္ကေတဟု ယူဆကြပါသည်။"
+    },
+    "source": "https://www.gia.edu/diamond",
+    "image": "/storefront/nawarat/diamond.webp"
+  }
+]

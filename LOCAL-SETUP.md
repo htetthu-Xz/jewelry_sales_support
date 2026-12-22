@@ -1,6 +1,6 @@
 # Local Setup
 
-Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748dedafc89. Vue 3.5.47, Vite 8.0.0 and Tailwind CSS are wired into the root page. The root redirects guests to admin sign-in.
+Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748dedafc89. Vue 3.5.47, Vite 8.0.0 and Tailwind CSS serve the public storefront at the root. Admin sign-in is at /admin/login; customer sign-in is at /login and registration is at /register. See [storefront homepage](docs/storefront-homepage.md).
 
 ## Current scope
 
@@ -43,6 +43,20 @@ For implementation review use http://jewelry_sales_supporting_system.test on Hte
 
 The additive `users.is_admin` migration was applied on the verified local database. The flag defaults to false. XZ separately authorized a local admin, provisioned outside this task. Stage 5 observed the authenticated dashboard, bilingual layouts and POST sign-out in the Codex in-app browser; server requests after logout redirected to login. Back briefly displayed the cached empty shell, an accepted known limitation to revisit before live shop data appears. XZ closed the historical Firefox 419 issue after clearing affected Secure cookies; no application change was needed. See [verification](docs/verification.md).
 
+## Customer verification email queue
+
+Registration and resend enqueue verification email on the `customer-verification` queue. Regular customer sign-in redirects to Home with a one-time sign-in confirmation. A valid verification link resumes verification after sign-in, then redirects to Home with a one-time confirmation. My Account opens the customer profile with password change and Sign out; it does not provide email editing. Local development uses the existing MySQL `jobs` table with `QUEUE_CONNECTION=database`. Start one worker from the project directory while testing:
+
+```powershell
+php artisan queue:work database --queue=customer-verification --sleep=1 --timeout=45
+```
+
+Run the worker again after stopping it or rebooting Windows. Restart it after changing application code or mail configuration. Local `MAIL_MAILER=log` writes email to the Laravel log rather than delivering it to an inbox. The worker uses `APP_URL` for links; set it to the browser's intended storefront URL, using HTTPS in production. Verification links expire starting when the worker generates them. Jobs skip deleted, verified, or changed-email accounts and retry delivery failures; inspect failed jobs with `php artisan queue:failed`. Keep a supervised worker for this queue when deploying.
+
+## Customer quote requests
+
+On a verified local MySQL checkout, apply only `database/migrations/2026_12_22_000001_create_customer_order_requests_table.php` if pending. It adds a request table without changing stock. Signed-in customers add pieces from a published product page and review at `/order/review`; a verified email is required to submit. An unverified customer can still select pieces; pressing Request quote keeps the selection on Review order, shows a verification-required toast, and writes no request. Profile shows Resend verification link only while the email is unverified. `STOREFRONT_DELIVERY_CITY` defaults to Hinthada. COD delivery addresses must be reviewed by the shop before quoting; pickup does not save an address. Requests are saved without price, payment, or reservation. My Orders is available from My account. The Admin quote workflow is separate work.
+
 ## Testing New Sale selection
 
 Open `/sales/new` as a local admin on trusted HTTPS (`https://jewelry_sales_supporting_system.test`). **Scan QR** opens the camera directly; allow camera access if the browser asks. An eligible scanned piece is added to the draft and the camera closes. Use **Stop camera** to close without adding, or use the existing **Search** by name or item code if camera scanning is unavailable. The bundled decoder runs locally; frames are not uploaded or recorded. The draft remains unsaved.
@@ -66,3 +80,27 @@ On a fresh local checkout with Shop Rates already migrated, verify loopback MySQ
 ## Sales History
 
 On a verified local MySQL checkout with Sales already migrated, apply only `database/migrations/2026_12_19_000003_add_customer_details_to_sales.php` if pending. This adds two nullable columns and the date-order index; do not reset or backfill existing sales. Open `/sales/history` as an admin. Use rollback-only fixture tests for any checkout that would otherwise change Inventory stock.
+
+## Customer My Orders and notification bell
+
+Apply the additive `database/migrations/2026_12_22_000002_create_customer_notifications_table.php` migration on verified local MySQL. Signed-in customers enter My Orders from My account. The order read screen is owner-scoped and uses saved request snapshots. It does not issue a quote, reserve inventory, or collect payment.
+
+The bell shows unread customer notifications on each page load. It supports account and order notifications; current producers are email verification completion and receipt of a quote request. Opening an entry marks only that customer's notification as read and follows an application-owned destination. There is no live polling or WebSocket. The existing verification email worker remains independent. Run both queues in one worker, or run a separate notification worker:
+
+```powershell
+php artisan queue:work database --queue=customer-verification,customer-notifications --sleep=1 --timeout=45
+```
+
+Do not run the combined worker solely to replace an already running verification worker; you can use `--queue=customer-notifications` for the second worker. The Admin quote-ready event and quote email are pending the Admin quote workflow. Existing verified accounts and orders are not backfilled with new notifications.
+
+## Admin quote issuance (local)
+
+Admin Orders is available at `/admin/orders`; search by the complete short order reference or customer name. On a verified local MySQL checkout, apply only the additive `2026_12_22_000003_create_customer_order_quotes_table.php` migration if pending. Quote pricing uses the shop selling rate for each purity, gross weight for plain gold or net gold for stone-set pieces, recorded gemstone values, explicit wastage and workmanship, and the order discount. Missing rates, unpriceable or unavailable pieces, and unconfirmed COD eligibility block sending. The review price is recalculated at submission. Active quotes cannot be sent twice. After expiry, only the verified customer can reopen the same order with Request a new quote. That moves it to Awaiting quote; Admin can then issue an immutable new version with a fresh three-hour window. Renewal creates no duplicate order, hold, or payment. Quotes last three hours and do not reserve stock or create sales or payments.
+
+Both the in-site notification and quote email are queued on `customer-notifications`; restart the local worker after code changes. Local mail uses the log transport; testing uses only the in-memory array transport. Customer quote emails link to the owner-scoped order after sign-in. Dealing with partially unavailable requests and accepting a quote to reserve stock are separate steps.
+
+## Customer quote acceptance and unpaid voucher (local)
+
+After verifying local MySQL and UTC, apply only `database/migrations/2026_12_22_000004_create_order_acceptance_tables.php`. It adds immutable acceptance records and an active hold table with one unique row per physical inventory item. The signed-in, email-verified owner accepts the exact current quote from My Orders. Acceptance and counter checkout lock inventory rows in item-code order. An expired/replaced quote, sold/held item, or changed composition makes acceptance fail without a partial hold. A successful retry reopens the existing voucher, without resetting the deadline. A hold does not change the inventory lifecycle status; collection, quote and counter stock lookups exclude held items, and Inventory marks them Reserved and blocks stock edits. The original quote is not repriced.
+
+The on-screen Unpaid voucher retains the accepted quote total and shows a 24-hour payment deadline for pickup, or a 24-hour delivery deadline for COD. It does not print, take payment, or record a sale. Past-due vouchers show a shop-review message; holds do not release automatically in this slice. Payment confirmation, manual release/reconciliation, and fulfillment are separate steps. Edge covered competing test customer sessions sequentially, and the Laravel regression covers counter checkout winning before acceptance and being blocked after it; these are not simultaneous-process stress tests.

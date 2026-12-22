@@ -5,6 +5,7 @@ import AccountMenu from '../components/AccountMenu.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 
 const { tr } = inject('locale');
+const role=inject('internalRole','admin');
 defineProps({ token: String, screen: String, shopName: String });
 const language = defineModel('language', { type: String, required: true });
 const drawer = ref(false);
@@ -32,14 +33,18 @@ const drawer = ref(false);
                     <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6"/></svg>
                     {{ tr('salesHistory.title') }}
                 </a>
+                <a v-if="role!=='staff'" class="nav-item" :class="{ active: screen.startsWith('admin-order') }" :aria-current="screen.startsWith('admin-order') ? 'page' : undefined" href="/admin/orders">
+                    <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M8 10h8m-8 4h8m-8 4h5"/></svg>{{ tr('adminOrders.nav') }}
+                </a>
                 <a class="nav-item" :class="{ active: screen.startsWith('shop-rates') }" :aria-current="screen === 'shop-rates' ? 'page' : undefined" href="/shop-rates">
                     <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--sidebar, #34221b)"/><circle cx="15" cy="12" r="2" fill="var(--sidebar, #34221b)"/><circle cx="10" cy="17" r="2" fill="var(--sidebar, #34221b)"/></svg>
                     {{ tr('shopRates.nav') }}
                 </a>
-                <a class="nav-item" :class="{ active: screen === 'shop-settings' }" :aria-current="screen === 'shop-settings' ? 'page' : undefined" href="/shop-settings">
+                <a v-if="role==='admin'" class="nav-item" :class="{ active: screen === 'shop-settings' }" :aria-current="screen === 'shop-settings' ? 'page' : undefined" href="/shop-settings">
                     <svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v10H4Zm-1 0 2-5h14l2 5M9 20v-5h6v5"/></svg>
                     {{ tr('shopProfile.title') }}
                 </a>
+                <a v-if="role==='admin'" class="nav-item" :class="{active:screen==='admin-team'}" :aria-current="screen==='admin-team'?'page':undefined" href="/admin/team"><svg class="inventory-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/></svg>{{tr('team.nav')}}</a>
             </nav>
             <svg class="sidebar-ornament" viewBox="0 0 220 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M0 12h84m52 0h84M90 6l6 6-6 6-6-6 6-6Zm20-4 10 10-10 10-10-10 10-10Zm20 4 6 6-6 6-6-6 6-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />

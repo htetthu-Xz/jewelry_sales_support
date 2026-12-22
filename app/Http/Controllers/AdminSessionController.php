@@ -38,7 +38,8 @@ class AdminSessionController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        $request->session()->put('internal.auth_version',(int)$request->user()->auth_version);
+        return redirect()->route($request->user()->must_change_password?'admin.password.show':'dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse
