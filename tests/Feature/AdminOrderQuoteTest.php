@@ -55,6 +55,13 @@ final class AdminOrderQuoteTest extends TestCase
             $this->actingAs($owner)->get($url)->assertForbidden();
             $this->actingAs($owner)->post($url.'/quote')->assertForbidden();
             $this->actingAs($admin)->get('/admin/orders?q='.OrderDisplayReference::fromId($id))->assertOk()->assertSee($owner->name);
+            $filter = 'q='.OrderDisplayReference::fromId($id);
+            $this->get('/admin/orders?group=attention&period=today&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 1 && $p['counts']['requested'] === 1);
+            $this->get('/admin/orders?group=progress&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 0);
+            $this->get('/admin/orders?group=attention&status=requested&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 1 && $p['status'] === 'requested');
             $quotes=app(AdminOrderQuote::class); $order=$db->table('customer_order_requests')->find($id);
             $input=['version'=>0,'pricing_key'=>$quotes->prepare($order)['key'],'discount'=>'12000','cod_confirmed'=>'1',
                 'lines'=>[['code'=>$code,'wastage'=>64,'workmanship'=>'5000']]];
@@ -101,13 +108,42 @@ final class AdminOrderQuoteTest extends TestCase
             $this->assertCount(1,Mail::mailer('array')->getSymfonyTransport()->messages());
             $this->assertNotNull($quotes::latest($id)->email_sent_at);
             $this->assertSame($ref,$owner->notifications()->where('type',CustomerInbox::QUOTE_READY)->sole()->data['reference']);
+            $this->actingAs($admin)->get('/admin/orders?group=progress&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 1 && $p['counts']['quoted'] === 1);
+            $this->get('/admin/orders?group=closed&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 0);
             $this->actingAs($other)->get($customerUrl)->assertNotFound();
             $this->actingAs($owner)->get($customerUrl)->assertOk()->assertSee('Quote ready')->assertSee('285,000 MMK');
-            $this->travel(3)->hours();
+            $expiry = app(\App\Services\QuoteExpiryNotifications::class);
+            $this->travel(179)->minutes();
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            $this->travel(1)->minutes(); // exact three-hour boundary
+            $this->assertSame(1, $expiry->queueDue($owner->id));
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            $this->assertSame(1, $db->table('jobs')->where('queue', $queue)->count());
+            $this->assertSame(0, $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->count());
+            $this->assertNotNull($quotes::latest($id)->expiry_notification_queued_at);
+            app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            $notice = $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->sole();
+            $this->assertSame($ref, $notice->data['reference']);
+            $this->assertCount(1, Mail::mailer('array')->getSymfonyTransport()->messages());
+            $this->assertSame('quoted', $db->table('customer_order_requests')->find($id)->status);
+            $this->assertSame('available', $item->fresh()->status);
+            $this->assertFalse($db->table('customer_order_acceptances')->where('order_id', $id)->exists());
             $this->get($customerUrl)->assertSee('Quote expired')->assertSee('Request a new quote');
+            $this->actingAs($other)->post('/account/notifications/'.$notice->id.'/open')->assertNotFound();
+            $this->actingAs($owner)->post('/account/notifications/'.$notice->id.'/open')->assertRedirect($customerUrl);
+            $this->assertNotNull($notice->fresh()->read_at);
             $input['version']=1;
             $this->actingAs($admin)->get('/admin/orders?status=expired')->assertOk()->assertSee($owner->name);
             $this->get('/admin/orders?status=requested')->assertOk()->assertDontSee($owner->name);
+            $this->get('/admin/orders?group=closed&status=expired&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 1 && $p['counts']['expired'] === 1);
+            $this->get('/admin/orders?group=progress&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 0);
+            $this->get('/admin/orders?group=attention&status=expired&'.$filter)->assertOk()
+                ->assertViewHas('payload', fn ($p) => $p['orders']->total() === 0 && $p['status'] === null);
+
             $this->from($url)->post($url.'/quote',$input)->assertSessionHasErrors('quote');
             $this->actingAs($other)->post($customerUrl.'/request-new-quote',['version'=>1])->assertNotFound();
             $this->actingAs($owner)->post($customerUrl.'/request-new-quote',['version'=>1])
@@ -120,6 +156,39 @@ final class AdminOrderQuoteTest extends TestCase
             $this->from($url)->post($url.'/quote',$input)->assertRedirect($url)->assertSessionHas('admin_order_quote_sent');
             $this->assertSame(2,(int)$quotes::latest($id)->version);
             $this->assertSame($quote->snapshot,$db->table('customer_order_quotes')->find($quote->id)->snapshot);
+            $second = $quotes::latest($id);
+            $this->assertNull($second->expiry_notification_queued_at);
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            // Process the renewed quote's normal notification and quote email.
+            for ($i = 0; $i < 2; $i++) app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            $this->travel(3)->hours();
+            $this->assertSame(1, $expiry->queueDue($owner->id));
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            $this->assertSame(2, $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->count());
+            // A retry for the expired quote uses the same id and does not reset read state.
+            (new \App\Jobs\RecordCustomerNotification($owner->id, CustomerInbox::QUOTE_EXPIRED, $ref, (int) $second->id))->handle();
+            $this->assertSame(2, $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->count());
+            $this->actingAs($owner)->post($customerUrl.'/request-new-quote', ['version'=>2])->assertSessionHas('quote_renewal','requested');
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            // A quote renewed before its expiry job runs must not emit a stale notice.
+            $input['version'] = 2;
+            $this->actingAs($admin)->post($url.'/quote', $input)->assertSessionHas('admin_order_quote_sent');
+            for ($i = 0; $i < 2; $i++) app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            $this->travel(3)->hours();
+            $this->assertSame(1, $expiry->queueDue($owner->id));
+            $this->actingAs($owner)->post($customerUrl.'/request-new-quote', ['version'=>3])->assertSessionHas('quote_renewal','requested');
+            app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            $this->assertSame(2, $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->count());
+
+            // Accepted quotes are never expired by this notice scheduler.
+            $input['version'] = 3;
+            $this->actingAs($admin)->post($url.'/quote', $input)->assertSessionHas('admin_order_quote_sent');
+            app(\App\Services\AcceptCustomerQuote::class)->accept($owner, $ref, 4);
+            $this->travel(3)->hours();
+            $this->assertSame(0, $expiry->queueDue($owner->id));
+            $this->assertSame('accepted', $db->table('customer_order_requests')->find($id)->status);
+            $this->assertSame(2, $owner->notifications()->where('type', CustomerInbox::QUOTE_EXPIRED)->count());
         } finally {
             $this->travelBack();
             $db->rollBack();

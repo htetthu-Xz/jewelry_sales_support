@@ -12,7 +12,9 @@
             'cancelled' => $t('Cancelled','ပယ်ဖျက်ပြီး'),
             'closed' => $t('Request closed','တောင်းဆိုမှု ပိတ်ပြီး'),
             'payment_closed' => $t('Payment expired','ငွေချေချိန်ကျော်၍ ပိတ်ပြီး'),
+            'stock_closed' => $t('Pieces sold','အထည်ရောင်းပြီးပါပြီ'),
             'delivery_failed' => $t('Delivery failed','ပို့ဆောင်မှု မအောင်မြင်'),
+            'payment_blocked' => $t('Payment unavailable','ငွေချေ၍မရပါ'),
             'payment_review' => $t('Checking payment', 'ငွေပေးချေမှု စစ်ဆေးနေသည်'),
             'payment_expired' => $t('Payment overdue', 'ငွေပေးချေချိန် ကျော်လွန်နေသည်'),
             'ready_pickup' => $t('Ready for pickup', 'ဆိုင်တွင် လာယူနိုင်ပါပြီ'),
@@ -70,7 +72,7 @@
             <div class="mo-detail-body">
                 @if ($selected->status === 'requested')
                     <ol class="mo-progress"><li>✓ {{ $t('Request received', 'တောင်းဆိုချက် ရရှိပြီး') }}</li><li aria-current="step">2 · {{ $t('Shop reviewing', 'ဆိုင်မှ စစ်ဆေးနေသည်') }}</li><li>3 · {{ $t('Quote ready', 'ဈေးနှုန်း ရရှိမည်') }}</li></ol>
-                    <p class="mo-note">{{ $t('The shop is checking availability. Your quote will appear here when ready.', 'အထည်ရရှိနိုင်မှုကို ဆိုင်မှ စစ်ဆေးနေပါသည်။ ဈေးနှုန်းရရှိပါက ဤနေရာတွင် ပြပါမည်။') }}
+                    <p class="mo-note">{{ $t('The shop is checking availability. Your quote will appear here when ready; check your notifications or email.', 'ဆိုင်မှ အထည်ရှိမရှိ စစ်ဆေးနေပါသည်။ ဈေးနှုန်းရရှိပါက ဤနေရာ၊ အသိပေးချက် သို့မဟုတ် အီးမေးလ်တွင် စစ်ကြည့်နိုင်ပါသည်။') }}
                         <strong>{{ $t('No payment is due yet.', 'ယခု ငွေချေရန် မလိုသေးပါ။') }}</strong></p>
                 @endif
                 @if ($renewal = session('quote_renewal'))
@@ -90,17 +92,34 @@
                             'verify' => $t('Verify your email before accepting this quote.', 'ဈေးနှုန်း လက်မခံမီ အီးမေးလ် အတည်ပြုပါ။'),
                             'expired' => $t('This quote has expired. No pieces were reserved.', 'ဈေးနှုန်း သက်တမ်းကုန်ပါပြီ။ အထည် မချန်ထားပါ။'),
                             'stock' => $t('One or more pieces are no longer available. No pieces were reserved.', 'အထည်တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို၍ မရရှိနိုင်တော့ပါ။ အထည် မချန်ထားပါ။'),
-                            default => $t('The quote or a piece has changed. No pieces were reserved. Ask the shop for a new quote.', 'ဈေးနှုန်း သို့မဟုတ် အထည်အချက်အလက် ပြောင်းသွားပါသည်။ အထည်မချန်ထားပါ။ ဈေးနှုန်းအသစ်အတွက် ဆိုင်ကို ဆက်သွယ်ပါ။'),
+                            default => $t('The quote or a piece has changed. No pieces were reserved. Refresh My Orders to see the current quote, or contact the shop.', 'ဈေးနှုန်း သို့မဟုတ် အထည်အခြေအနေ ပြောင်းလဲသွားပါသည်။ အထည်မချန်ထားပါ။ အော်ဒါစာမျက်နှာ ပြန်ဖွင့်၍ လက်ရှိဈေးကို စစ်ပါ သို့မဟုတ် ဆိုင်သို့ ဆက်သွယ်ပါ။'),
                         };
                     @endphp
                     @include('partials.customer-toast', ['message' => $message, 'dismissLabel' => $t('Dismiss message', 'ပိတ်ရန်'), 'isError' => true])
                 @enderror
+                @if ($errors->has('payment') || $errors->has('transaction_reference') || $errors->has('merchant_key') || $errors->has('method') || $errors->has('acceptance_id'))
+                    @php
+                        $paymentError = $errors->first('payment');
+                        $paymentMessage = match ($paymentError) {
+                            'This order does not have an accepted pickup quote.' => $t($paymentError, 'ဤအော်ဒါတွင် လက်ခံထားသော ဆိုင်လာယူမည့် ဈေးနှုန်းမရှိပါ။ အော်ဒါအခြေအနေ ပြန်စစ်ပါ။'),
+                            'This order changed. Refresh before paying.', 'The order changed. Refresh before continuing.' => $t($paymentError, 'အော်ဒါပြောင်းလဲသွားပါသည်။ ငွေမချေမီ စာမျက်နှာ ပြန်ဖွင့်ပါ။'),
+                            'Payment reference cannot be submitted for this order right now.' => $t($paymentError, 'လောလောဆယ် ငွေလွှဲနံပါတ်တင်၍မရပါ။ ငွေထပ်မလွှဲမီ အော်ဒါအခြေအနေကို စစ်ဆေးပါ။'),
+                            'Payment account changed or is not configured. Check the current details.' => $t($paymentError, 'ဆိုင်၏ ငွေလက်ခံအကောင့် ပြောင်းလဲသွားပါသည် သို့မဟုတ် မသတ်မှတ်ရသေးပါ။ အကောင့်အသေးစိတ်ကို ပြန်စစ်ပါ။'),
+                            'The 24-hour payment deadline expired.' => $t($paymentError, '၂၄ နာရီ ငွေချေခွင့်ကုန်ဆုံးသွားပါပြီ။ ဤအော်ဒါအတွက် ငွေမလွှဲပါနှင့်။'),
+                            'This payment reference has already been submitted. Contact the shop if necessary.' => $t($paymentError, 'ဤငွေလွှဲနံပါတ် တင်ပြီးသားဖြစ်ပါသည်။ လိုအပ်ပါက ဆိုင်သို့ဆက်သွယ်ပါ။'),
+                            'These pieces are no longer available for payment. Do not transfer money.' => $t($paymentError, 'ဤအထည်များအတွက် ငွေချေနိုင်ခြင်းမရှိတော့ပါ။ ငွေမလွှဲပါနှင့်။'),
+                            default => $errors->has('transaction_reference') ? $t('Enter a valid transaction reference (4–100 letters, numbers, hyphens or underscores).', 'ငွေလွှဲနံပါတ်မှန် ထည့်ပါ။ အက္ခရာ၊ ဂဏန်း၊ တုံးတို သို့မဟုတ် အောက်မျဉ်း ၄ မှ ၁၀၀ အထိ ထည့်နိုင်ပါသည်။') : ($errors->has('merchant_key') || $errors->has('acceptance_id') ? $t('Refresh the order and check the current payment details.', 'အော်ဒါစာမျက်နှာ ပြန်ဖွင့်၍ လက်ရှိငွေချေမှု အသေးစိတ်ကို ပြန်စစ်ပါ။') : ($errors->has('method') ? $t('Choose an available wallet payment method.', 'အသုံးပြုနိုင်သော မိုဘိုင်းငွေလွှဲနည်းလမ်းကို ရွေးပါ။') : $t($paymentError, 'ငွေချေမှု မပြီးမြောက်ပါ။ အော်ဒါအခြေအနေ ပြန်စစ်ပါ။ ငွေလွှဲပြီးပါက ဆိုင်နှင့် ဆက်သွယ်ပါ။'))),
+                        };
+                    @endphp
+                    @include('partials.customer-toast', ['message' => $paymentMessage, 'dismissLabel' => $t('Dismiss message', 'ပိတ်ရန်'), 'isError' => true])
+                @endif
+
                 @if (session('pickup_notice'))
                     @include('partials.customer-toast', ['message' => $t(session('pickup_notice'), 'ငွေပေးချေမှု အချက်အလက် တင်သွင်းပြီးပါပြီ။'), 'dismissLabel' => $t('Dismiss message','ပိတ်ရန်'), 'isError' => false])
                 @endif
                 @if ($paid)
                     @if ($pickup)
-                        <p class="mo-note">{{ $pickup['status'] === 'collected' ? $t('Paid and collected.', 'ငွေချေပြီး ပစ္စည်းလက်ခံပြီးပါပြီ။') : $t('Paid. Your jewellery is ready for pickup at the shop.', 'ငွေချေပြီး ဆိုင်တွင် ပစ္စည်းလာယူနိုင်ပါပြီ။') }}</p>
+                        <p class="mo-note">{{ $pickup['status'] === 'collected' ? $t('Paid and collected. This order is complete. Keep or print your receipt.', 'ငွေချေပြီး အထည်လက်ခံရရှိပြီးပါပြီ။ အော်ဒါပြီးဆုံးပါပြီ။ ဘောင်ချာကို သိမ်းထားပါ သို့မဟုတ် ပုံနှိပ်နိုင်ပါသည်။') : $t('Paid. Your jewellery is ready for pickup at the shop. Bring your order reference when collecting; no further payment is needed.', 'ငွေချေပြီးပါပြီ။ ဆိုင်တွင် အထည်လာယူနိုင်ပါပြီ။ အော်ဒါနံပါတ်ကို ပြ၍ လာယူပါ။ ထပ်မံငွေချေရန် မလိုပါ။') }}</p>
                     @endif
                     @include('partials.customer-cod-paid-receipt')
                 @elseif ($acceptance && $quote)
@@ -128,6 +147,7 @@
                             ? $t('The previous quote is no longer valid. The shop is preparing a new quote.', 'ယခင်ဈေးနှုန်း သက်တမ်းကုန်ပါပြီ။ ဆိုင်မှ တောင်းဆိုချက်အသစ်ကို စစ်ဆေးနေပါသည်။')
                             : $t('This quote is no longer valid. Request a new quote if you still want these pieces.', 'ဤဈေးနှုန်း သက်တမ်းကုန်ပါပြီ။ အထည်များကို လိုချင်သေးလျှင် ဈေးနှုန်းအသစ် တောင်းပါ။')) }}</p>
                         @if ($quote->active && $cancel?->status !== 'pending')
+                            <p class="mo-note">{{ $t('Accept within 3 hours of issue. After acceptance:', 'ဈေးပို့ပြီး ၃ နာရီအတွင်း လက်ခံပါ။ ဈေးလက်ခံပြီးနောက်-') }} {{ $selected->fulfilment === 'cod' ? $t('Your pieces will be reserved and delivered free within 24 hours. Pay cash on delivery.', 'အထည်ချန်ထားပြီး ၂၄ နာရီအတွင်း အခမဲ့ပို့ပေးပါမည်။ အထည်ရောက်ချိန်တွင် ငွေသားဖြင့် ချေပါ။') : $t('Pay within 24 hours at the shop or by wallet. The quoted price is fixed, but pieces may sell to someone else before payment.', '၂၄ နာရီအတွင်း ဆိုင်တွင် ငွေသား သို့မဟုတ် မိုဘိုင်းငွေလွှဲဖြင့် ချေပါ။ ဈေးနှုန်းအတည်ဖြစ်သော်လည်း ငွေမချေမီ အခြားသူ ဝယ်သွားနိုင်ပါသည်။') }}</p>
                             <p class="mo-method"><span>{{ $t('Receiving method', 'လက်ခံမည့်နည်းလမ်း') }}</span><strong>{{ $method($selected) }}</strong></p>
                             <form class="mo-accept" method="post" action="{{ route('customer.orders.accept', $selected->reference) }}">
                                 @csrf
@@ -143,7 +163,7 @@
                         @endif
                     </section>
                 @endif
-                @if (!$quote || in_array($selected->status,['cancelled','closed','payment_closed','delivery_failed'],true))
+                @if (!$quote || in_array($selected->status,['cancelled','closed','payment_closed','stock_closed','delivery_failed'],true))
                 <h3>{{ $t('Requested pieces', 'တောင်းဆိုထားသော အထည်များ') }}</h3>
                 @foreach ($selected->pieces as $piece)
                     <article class="mo-piece">
@@ -153,6 +173,20 @@
                 @endforeach
                 <p class="mo-method"><span>{{ $t('Receiving method', 'လက်ခံမည့်နည်းလမ်း') }}</span><strong>{{ $method($selected) }}</strong></p>
                 @endif
+                @if ($selected->status === 'stock_closed')
+                    <p class="mo-note"><strong>{{ $t('Order closed.','အော်ဒါပိတ်ပြီးပါပြီ။') }}</strong> {{ $t('One or more pieces have been sold. Do not transfer money for this order. If you already transferred, contact the shop.','အထည်တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို၍ ရောင်းပြီးပါပြီ။ ဤအော်ဒါအတွက် ငွေမလွှဲပါနှင့်။ ငွေလွှဲပြီးသားဖြစ်ပါက ဆိုင်သို့ ဆက်သွယ်ပါ။') }}</p>
+                @endif
+                @if ($selected->status === 'payment_closed')
+                    <p class="mo-note"><strong>{{ $t('Order closed.', 'အော်ဒါပိတ်ပြီးပါပြီ။') }}</strong> {{ $t('The 24-hour payment deadline expired. Place a new order if the pieces are still available.', '၂၄ နာရီ ငွေချေသတ်မှတ်ချိန် ကျော်လွန်သွားပါပြီ။ အထည်များ ရရှိနိုင်သေးပါက အော်ဒါအသစ် တင်ပါ။') }}</p>
+                @endif
+                @if ($selected->status === 'closed')
+                    <p class="mo-note">{{ $t('This request is closed because the pieces are unavailable. Browse the collection to choose other pieces.', 'အထည်မရနိုင်တော့သဖြင့် ဤတောင်းဆိုမှုကို ပိတ်ပြီးပါပြီ။ အခြားအထည်များကို စုစည်းမှုစာမျက်နှာတွင် ရွေးချယ်နိုင်ပါသည်။') }}</p>
+                @elseif ($selected->status === 'delivery_failed')
+                    <p class="mo-note">{{ $t('The delivery could not be completed and this order is closed. See the order updates for the reason; contact the shop if you need assistance.', 'ပို့ဆောင်မှု မပြီးမြောက်သဖြင့် အော်ဒါပိတ်ပြီးပါပြီ။ အကြောင်းပြချက်ကို အော်ဒါမှတ်တမ်းတွင်ကြည့်ပြီး လိုအပ်ပါက ဆိုင်သို့ဆက်သွယ်ပါ။') }}</p>
+                @elseif ($selected->status === 'cancelled')
+                    <p class="mo-note">{{ $t('This order has been cancelled. No further payment is needed. You may place a new order if the pieces are still available.', 'အော်ဒါပယ်ဖျက်ပြီးပါပြီ။ ထပ်မံငွေချေရန် မလိုပါ။ အထည်ရှိနေသေးပါက အော်ဒါအသစ်တင်နိုင်ပါသည်။') }}</p>
+                @endif
+
                 @include('partials.customer-order-exceptions')
             </div>
         </section>

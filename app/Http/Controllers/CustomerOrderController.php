@@ -79,6 +79,7 @@ final class CustomerOrderController extends Controller
             'address' => ['exclude_unless:fulfilment,cod', 'required', 'string', 'max:500'],
         ]);
 
+        \App\Services\PickupOrderPolicy::expireDue((int)$request->user()->id);
         $codes = $this->codes($request);
         $reference = (string) Str::ulid();
 

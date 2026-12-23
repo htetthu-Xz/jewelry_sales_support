@@ -19,7 +19,10 @@ final class CustomerInbox
     public const PICKUP_PAID = 'order.pickup_paid';
     public const PICKUP_COLLECTED = 'order.pickup_collected';
     public const PICKUP_REVIEW = 'order.pickup_review';
+    public const PICKUP_EXPIRED = 'order.pickup_expired';
+    public const PICKUP_SOLD = 'order.pickup_sold';
     public const QUOTE_READY = 'order.quote_ready';
+    public const QUOTE_EXPIRED = 'order.quote_expired';
 
     public static function enqueue(User $customer, string $kind, ?string $reference = null): void
     {
@@ -45,7 +48,7 @@ final class CustomerInbox
         $reference = $notification->data['reference'] ?? null;
 
         return match ($notification->type) {
-            self::ORDER_RECEIVED, self::QUOTE_READY, self::COD_DISPATCHED, self::COD_DELIVERED, self::PICKUP_PAID, self::PICKUP_COLLECTED, self::PICKUP_REVIEW, self::ORDER_EXCEPTION => is_string($reference) && Str::isUlid($reference)
+            self::ORDER_RECEIVED, self::QUOTE_READY, self::QUOTE_EXPIRED, self::COD_DISPATCHED, self::COD_DELIVERED, self::PICKUP_PAID, self::PICKUP_COLLECTED, self::PICKUP_REVIEW, self::PICKUP_EXPIRED, self::PICKUP_SOLD, self::ORDER_EXCEPTION => is_string($reference) && Str::isUlid($reference)
                 ? route('customer.orders.history.show', compact('reference'))
                 : route('customer.orders.history'),
             default => route('customer.account'),

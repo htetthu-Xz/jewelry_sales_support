@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 final class CustomerQuoteAcceptanceTest extends TestCase
 {
-    public function test_acceptance_reserves_all_or_none_and_prevents_counter_sale(): void
+    public function test_reference_reserves_all_or_none_and_prevents_counter_sale(): void
     {
         $db=DB::connection();
         $this->assertSame('mysql',$db->getDriverName());$this->assertSame('127.0.0.1',$db->getConfig('host'));
@@ -74,14 +74,24 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->post($one.'/accept',['version'=>1])->assertRedirect($one)->assertSessionHas('quote_accepted',false);
             $this->assertSame(1,$db->table('customer_order_acceptances')->where('order_id',$oneId)->count());
             $this->assertSame('available',$items[0]->fresh()->status);
+            $this->get('/collections/'.$items[0]->item_code)->assertOk();
+            $this->assertFalse($db->table('customer_order_holds')->where('inventory_item_id',$items[0]->id)->exists());
+            $this->actingAs($b)->post($overlap.'/accept',['version'=>1])->assertRedirect($overlap);
+            $this->actingAs($admin)->patch('/shop-settings/wallets', [
+                'wavepay_name'=>'QA Wave', 'wavepay_number'=>'QA-WAVE', 'kbzpay_name'=>'QA KBZ', 'kbzpay_number'=>'QA-KBZ',
+            ])->assertRedirect('/shop-settings');
+            $first=['method'=>'wavepay','merchant_key'=>hash('sha256',json_encode(\App\Services\ShopWalletAccounts::all()['wavepay'])),'transaction_reference'=>'QA'.Str::random(20)];
+            $this->actingAs($a)->post($one.'/pickup-payment',$first)->assertRedirect($one);
+            $this->assertTrue($db->table('customer_order_holds')->where('inventory_item_id',$items[0]->id)->exists());
             $this->get('/collections/'.$items[0]->item_code)->assertNotFound();
             $heldCode = $items[0]->item_code;
             $this->get('/collections')->assertViewHas('collectionItems', fn ($cards) => !in_array('/collections/'.$heldCode, array_column($cards,'detailUrl'), true));
             $this->get('/')->assertViewHas('featuredJewellery', fn ($cards) => !in_array('/collections/'.$heldCode, array_column($cards,'detailUrl'), true));
             $this->post('/order/pieces/'.$heldCode)->assertNotFound();
 
-            $this->actingAs($b)->post($overlap.'/accept',['version'=>1])->assertRedirect($overlap)->assertSessionHasErrors(['accept_quote'=>'stock']);
-            $this->assertFalse($db->table('customer_order_acceptances')->where('order_id',$overlapId)->exists());
+            $this->actingAs($b)->get($overlap)->assertSee('Payment is unavailable')->assertDontSee('Submit payment reference');
+            $this->from($overlap)->post($overlap.'/pickup-payment',array_merge($first,['transaction_reference'=>'QA'.Str::random(20)]))->assertSessionHasErrors('payment');
+            $this->assertTrue($db->table('customer_order_acceptances')->where('order_id',$overlapId)->exists());
             $this->assertFalse($db->table('customer_order_holds')->where('inventory_item_id',$items[1]->id)->exists());
             $this->assertSame(0,$db->table('sales')->where('cashier_id',$admin->id)->count());
 
@@ -97,17 +107,24 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->get('/inventory/'.$items[0]->item_code.'/edit')->assertConflict();
             $this->patch('/inventory/'.$items[0]->item_code.'/availability',['status'=>'unavailable'])->assertConflict();
             $this->delete('/inventory/'.$items[0]->item_code)->assertConflict();
-            $this->postJson('/sales/checkout',$sale($items[2]))->assertOk();
+            $this->actingAs($b)->post($counter.'/accept',['version'=>1])->assertRedirect($counter);
+            [$staleCounter,$staleCounterId]=$quote($a,[2]);
+            $this->actingAs($admin)->postJson('/sales/checkout',$sale($items[2]))->assertOk();
             $this->assertSame('sold',$items[2]->fresh()->status);
-            $this->actingAs($b)->post($counter.'/accept',['version'=>1])->assertRedirect($counter)->assertSessionHasErrors(['accept_quote'=>'stock']);
-            $this->assertFalse($db->table('customer_order_acceptances')->where('order_id',$counterId)->exists());
+            $this->assertSame('stock_closed',$db->table('customer_order_requests')->find($counterId)->status);
+            $this->actingAs($b)->get($counter)->assertSee('Pieces sold')->assertDontSee('Submit payment reference');
+            $this->actingAs($a)->post($staleCounter.'/accept',['version'=>1])->assertRedirect($staleCounter)->assertSessionHasErrors(['accept_quote'=>'stock']);
+            $this->assertFalse($db->table('customer_order_acceptances')->where('order_id',$staleCounterId)->exists());
 
             $this->actingAs($a)->post($cod.'/accept',['version'=>1])->assertRedirect($cod);
             $this->get($cod)->assertSee('Delivery due')->assertSee('Pay in cash on delivery')->assertDontSee('Payment due')
                 ->assertSee('125,000 MMK');
             $this->assertSame('2028-01-06 02:00:00',$db->table('customer_order_acceptances')->where('order_id',$codId)->sole()->due_at);
             $this->travel(24)->hours();
-            $this->get($one)->assertSee('The deadline has passed.');
+            $this->get($one)->assertSee('Checking payment');
+            $this->actingAs($b)->get($overlap)->assertSee('Order closed.')->assertDontSee('Submit payment reference');
+            $this->assertSame('payment_closed',$db->table('customer_order_requests')->find($overlapId)->status);
+            $this->actingAs($a);
             $this->get($cod)->assertSee('Delivery overdue');
             $detail=str_replace('/account/','/admin/',$cod);
             $this->get($detail.'/delivery-slip')->assertForbidden();
@@ -145,6 +162,12 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->assertTrue($db->table('customer_order_holds')->where('inventory_item_id',$items[0]->id)->exists());
             $this->assertFalse($db->table('customer_order_acceptances')->where('order_id',$expiredId)->exists());
 
+            $oneAttempt=$db->table('customer_order_wallet_attempts')->where('acceptance_id',$acceptance->id)->sole();
+            $oneAdmin=str_replace('/account/','/admin/',$one);
+            $this->actingAs($admin)->post($oneAdmin.'/pickup-review',['attempt_id'=>$oneAttempt->id,'decision'=>'reject','reason'=>'No merchant funds','no_funds'=>'1'])->assertRedirect($oneAdmin);
+            $this->assertSame('payment_closed',$db->table('customer_order_requests')->find($oneId)->status);
+            $this->assertFalse($db->table('customer_order_holds')->where('acceptance_id',$acceptance->id)->exists());
+
             // Fresh pickup fixtures, including an immutable multi-piece wallet sale.
             $this->travelTo(CarbonImmutable::parse('2028-01-05 02:00:00','UTC'));
             $this->actingAs($admin)->patch('/shop-settings/wallets', [
@@ -160,6 +183,10 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->actingAs($a)->post($wallet.'/accept',['version'=>1])->assertRedirect($wallet);
             $this->post($cash.'/accept',['version'=>1])->assertRedirect($cash);
             $this->actingAs($b)->post($late.'/accept',['version'=>1])->assertRedirect($late);
+            $this->travel(1)->hours();
+            [$competitor,$competitorId]=$quote($b,[4]);
+            $this->actingAs($b)->post($competitor.'/accept',['version'=>1])->assertRedirect($competitor);
+            $this->assertFalse($db->table('customer_order_holds')->where('inventory_item_id',$items[4]->id)->exists());
             $ref='QA'.Str::random(20);
             $details=['method'=>'wavepay','merchant_key'=>hash('sha256',json_encode($accounts['wavepay'])),'transaction_reference'=>$ref];
             $this->post($wallet.'/pickup-payment',$details)->assertNotFound();
@@ -173,6 +200,8 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->from($walletAdmin)->post($walletAdmin.'/pickup-review',['attempt_id'=>$attempt->id,'decision'=>'verify','amount'=>'249999'])->assertSessionHasErrors('payment');
             $this->from($walletAdmin)->post($walletAdmin.'/pickup-review',['attempt_id'=>$attempt->id,'decision'=>'reject','reason'=>'No transaction'])->assertSessionHasErrors('payment');
             $this->post($walletAdmin.'/pickup-review',['attempt_id'=>$attempt->id,'decision'=>'reject','reason'=>'No transaction','no_funds'=>'1'])->assertRedirect($walletAdmin);
+            $this->assertFalse($db->table('customer_order_holds')->where('acceptance_id',$walletAcceptance->id)->exists());
+            $this->actingAs($b)->get($competitor)->assertSee('Choose payment method');
             $this->actingAs($a)->get($wallet)->assertSee('Reference rejected:');
             $second=['method'=>'kbzpay','merchant_key'=>hash('sha256',json_encode($accounts['kbzpay'])),'transaction_reference'=>'QA'.Str::random(20)];
             $this->post($wallet.'/pickup-payment',$second)->assertRedirect($wallet);
@@ -181,13 +210,17 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->post($cashAdmin.'/pickup-cash',['amount'=>'130000'])->assertRedirect($cashAdmin);
             $this->post($cashAdmin.'/pickup-cash',['amount'=>'130000'])->assertRedirect($cashAdmin);
             $this->assertSame('sold',$items[6]->fresh()->status);
-            $this->travel(24)->hours();
+            $this->travel(23)->hours();
             $this->actingAs($b)->from($late)->post($late.'/pickup-payment',$second)->assertSessionHasErrors('payment');
             $this->actingAs($admin)->from($lateAdmin)->post($lateAdmin.'/pickup-cash',['amount'=>'125000'])->assertSessionHasErrors('payment');
             $this->post($walletAdmin.'/pickup-review',['attempt_id'=>$latest->id,'decision'=>'verify','amount'=>'250000'])->assertRedirect($walletAdmin);
             $this->post($walletAdmin.'/pickup-review',['attempt_id'=>$latest->id,'decision'=>'verify','amount'=>'250000'])->assertRedirect($walletAdmin);
             $pickup=$db->table('customer_order_pickups')->where('acceptance_id',$walletAcceptance->id)->sole();
             $this->assertNull($pickup->collected_at);
+            $this->assertSame('stock_closed',$db->table('customer_order_requests')->find($competitorId)->status);
+            $this->actingAs($b)->get($competitor)->assertSee('Pieces sold')->assertDontSee('Submit payment reference');
+            $this->from($competitor)->post($competitor.'/pickup-payment',array_merge($second,['transaction_reference'=>'QA'.Str::random(20)]))->assertSessionHasErrors('payment');
+            $this->actingAs($admin);
             $this->assertSame('sold',$items[4]->fresh()->status);$this->assertSame('sold',$items[5]->fresh()->status);
             $this->assertFalse($db->table('customer_order_holds')->where('acceptance_id',$walletAcceptance->id)->exists());
             $walletSale=$db->table('sales')->find($pickup->sale_id);
@@ -196,26 +229,30 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->assertSame('kbzpay',$receiptPayload['payment']['method']);
             $this->assertSame('250000',(string)$walletSale->total_mmk);
             $this->assertCount(2,$receiptPayload['items']);
-            $this->actingAs($a)->get($wallet)->assertSee('Ready for pickup')->assertSee('Paid receipt')->assertDontSee('Amount due');
+            $this->actingAs($a)->get($wallet)->assertSee('Ready for pickup')->assertSee('Paid receipt')->assertDontSee('Amount due')->assertDontSee('Request cancellation');
             $this->actingAs($b)->get($wallet)->assertNotFound();
             $this->actingAs($admin)->post($walletAdmin.'/pickup-collect')->assertRedirect($walletAdmin);
             $this->post($walletAdmin.'/pickup-collect')->assertRedirect($walletAdmin);
             $this->assertNotNull($db->table('customer_order_pickups')->where('acceptance_id',$walletAcceptance->id)->sole()->collected_at);
             $this->assertSame(4,$db->table('sales')->where('cashier_id',$admin->id)->count());
 
-            // Stage 2: expiry must not release a hold automatically.
-            $this->post($lateAdmin.'/payment-issue',['decision'=>'flag','reason'=>'Late transfer reported'])->assertRedirect($lateAdmin);
-            $this->from($lateAdmin)->post($lateAdmin.'/close',['kind'=>'payment_expired','reason'=>'Expired','no_funds'=>'1','stock_safe'=>'1'])->assertSessionHasErrors('exception');
-            $this->from($lateAdmin)->post($lateAdmin.'/payment-issue',['decision'=>'resolve','reason'=>'Checked'])->assertSessionHasErrors('exception');
-            $this->post($lateAdmin.'/payment-issue',['decision'=>'resolve','reason'=>'No remaining funds','no_funds'=>'1'])->assertRedirect($lateAdmin);
-            $this->from($lateAdmin)->post($lateAdmin.'/close',['kind'=>'payment_expired','reason'=>'Expired'])->assertSessionHasErrors('exception');
-            $this->post($lateAdmin.'/close',['kind'=>'payment_expired','reason'=>'No funds received','no_funds'=>'1','stock_safe'=>'1'])->assertRedirect($lateAdmin);
+            $this->actingAs($b)->get($late)->assertSee('Order closed.')->assertDontSee('Submit payment reference');
+            $this->assertSame('payment_closed',$db->table('customer_order_requests')->find($lateId)->status);
+            $this->actingAs($admin)->from($lateAdmin)->post($lateAdmin.'/reopen',['fulfilment'=>'pickup','reason'=>'Extend payment time','no_funds'=>'1','stock_safe'=>'1'])->assertSessionHasErrors('exception');
             $this->assertFalse($db->table('customer_order_holds')->where('inventory_item_id',$items[7]->id)->exists());
             $this->actingAs($b)->get($late)->assertSee('Payment expired')->assertDontSee('Amount due');
 
-            // A paid cancellation may be requested, but approval is impossible.
-            $this->actingAs($a)->post($wallet.'/cancel-request',['reason'=>'Changed mind'])->assertRedirect($wallet);
-            $cancelId=$db->table('customer_order_cancellations')->where('order_id',$walletId)->sole()->id;
+            // Paid orders cannot create cancellation requests, even by direct POST.
+            $this->actingAs($a)->get($wallet)->assertDontSee('Request cancellation')->assertDontSee('Submit cancellation request');
+            $this->from($wallet)->post($wallet.'/cancel-request',['reason'=>'Changed mind'])->assertSessionHasErrors('exception');
+            $this->assertFalse($db->table('customer_order_cancellations')->where('order_id',$walletId)->exists());
+            $this->get($cod)->assertDontSee('Request cancellation')->assertDontSee('Submit cancellation request');
+            $this->from($cod)->post($cod.'/cancel-request',['reason'=>'Changed mind'])->assertSessionHasErrors('exception');
+            $this->assertFalse($db->table('customer_order_cancellations')->where('order_id',$codId)->exists());
+            // A legacy paid-order request must still be impossible to approve.
+            $cancelId=$db->table('customer_order_cancellations')->insertGetId([
+                'order_id'=>$walletId,'reason'=>'Legacy request','requested_at'=>now(),'status'=>'pending',
+            ]);
             $approved=['decision'=>'approve','reason'=>'Reviewed','no_funds'=>'1','stock_safe'=>'1','cancellation_id'=>$cancelId];
             $this->actingAs($admin)->from($walletAdmin)->post($walletAdmin.'/cancel-decision',$approved)->assertSessionHasErrors('exception');
             $this->post($walletAdmin.'/cancel-decision',['decision'=>'reject','reason'=>'Paid order','cancellation_id'=>$cancelId])->assertRedirect($walletAdmin);
@@ -240,7 +277,7 @@ final class CustomerQuoteAcceptanceTest extends TestCase
             $this->post($revision.'/accept',['version'=>1])->assertSessionHasErrors('accept_quote');
             $this->post($revision.'/accept',['version'=>2])->assertRedirect($revision);
             $this->post($revision.'/cancel-request',['reason'=>'No longer needed'])->assertRedirect($revision);
-            $this->assertTrue($db->table('customer_order_holds')->where('inventory_item_id',$items[8]->id)->exists());
+            $this->assertFalse($db->table('customer_order_holds')->where('inventory_item_id',$items[8]->id)->exists());
             $cancel=$db->table('customer_order_cancellations')->where('order_id',$revisionId)->sole();
             $this->actingAs($admin)->from($revisionAdmin)->post($revisionAdmin.'/cancel-decision',['cancellation_id'=>$cancel->id,'decision'=>'approve','reason'=>'Checked'])->assertSessionHasErrors('exception');
             $this->post($revisionAdmin.'/cancel-decision',['cancellation_id'=>$cancel->id,'decision'=>'approve','reason'=>'No funds and piece returned','no_funds'=>'1','stock_safe'=>'1'])->assertRedirect($revisionAdmin);

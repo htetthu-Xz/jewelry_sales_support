@@ -16,6 +16,7 @@ return [
     'default' => env('QUEUE_CONNECTION', 'database'),
 
     'customer_verification_queue' => 'customer-verification',
+    'customer_notifications_queue' => 'customer-notifications',
 
     /*
     |--------------------------------------------------------------------------

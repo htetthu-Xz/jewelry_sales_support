@@ -1,0 +1,47 @@
+/* Approved customer profile layout; no shared auth or order behavior changes. */
+
+.ca-profile{background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5eddf 57%,#f0e7d9 100%);color:#2b1b12}
+.ca-profile-main{max-width:1150px;margin-inline:auto;padding:clamp(30px,5vw,60px) clamp(20px,4vw,34px) 60px}
+.ca-profile-main>.ca-kicker{margin:0 0 9px;color:#825a32;font-size:.75rem;letter-spacing:.16em}
+.ca-profile-main>.mo-profile-title{font:400 clamp(2.3rem,4vw,3.6rem)/1.12 Georgia,'Noto Sans Myanmar',serif;margin:0 0 8px}
+.ca-profile-main>.mo-profile-subtitle{color:#76563d;font-size:1rem;margin:0 0 30px}
+.ca-profile-main .mo-profile-card{max-width:none;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:20px;border:0;background:transparent;min-height:0;align-items:stretch}
+.mo-profile-card .ca-profile-identity{display:flex;flex-direction:column;align-items:flex-start;min-height:350px;position:relative;isolation:isolate;padding:30px;background:linear-gradient(115deg,#26170ff2 8%,#2e1c13ed 48%,#3d281a9c 100%),url('/storefront/pear-cut-diamond-banner.webp') 68% 50%/cover no-repeat;color:#fff0dd;border:1px solid #ac84574d;border-radius:8px;overflow:hidden;box-shadow:0 12px 28px #3e281819}
+.mo-profile-card .ca-profile-identity::before{display:block;content:'';position:absolute;inset:12px;border:1px solid #e8bd7f30;width:auto;height:auto;transform:none;pointer-events:none;z-index:-1}
+.mo-profile-card .ca-profile-identity::after{display:none}
+.mo-profile-card .ca-profile-identity>.ca-kicker{display:block;color:#e4bb86;margin:0 0 22px;font-size:.72rem}
+.mo-profile-card .ca-profile-monogram{width:72px;height:72px;border:1px solid #d6a86d;background:#e1b37514;color:#f0c78f;display:grid;place-items:center;border-radius:50%;font:31px Georgia,serif;margin:0 0 18px;flex:none}
+.mo-profile-card .ca-profile-identity h1{font:400 clamp(1.7rem,3vw,2.25rem)/1.17 Georgia,'Noto Sans Myanmar',serif;color:#fff3e2;margin:0 0 8px;overflow-wrap:anywhere}
+.mo-profile-card .ca-profile-email,.mo-profile-card .ca-profile-unverified{color:#efdac1;margin:0 0 13px;overflow-wrap:anywhere}
+.mo-profile-card .ca-profile-badge{border:1px solid #a6ba8a;color:#e9f0d6;background:#485d3c80;padding:5px 10px;border-radius:30px;font-size:.8rem}
+.mo-profile-card .ca-profile-identity .ca-outline{color:#f2d6af;border-color:#c59a68;background:#29180d45;min-height:40px;border-radius:4px}
+.mo-profile-card .ca-profile-identity .mo-profile-signout{margin:auto 0 0;padding:24px 0 0;width:100%}
+.mo-profile-card .ca-profile-identity .mo-profile-signout button{display:inline-flex;gap:10px;align-items:center;min-height:44px;padding-inline:14px}
+.mo-profile-card .ca-profile-identity .mo-profile-signout button:hover{background:#c9975740}
+.mo-profile-actions{display:grid;gap:16px;align-content:start;min-width:0}
+.mo-profile-actions .mo-profile-orders{margin:0}
+.mo-profile-actions .mo-profile-orders button,.mo-profile-actions .mo-profile-security{background:#fffaf1;border:1px solid #d8c1a4;border-radius:8px;color:#2d1c12;box-shadow:0 8px 24px #5a3c1b09}
+.mo-profile-actions .mo-profile-orders button{display:flex;min-height:166px;align-items:center;text-align:left;padding:26px;gap:18px}
+.mo-profile-actions .mo-profile-orders button:hover{background:#f7e9d5;border-color:#ae8052}
+.mo-profile-actions .mo-profile-security{margin:0;padding:0;overflow:hidden}
+.mo-profile-actions .mo-profile-security summary{display:flex;min-height:166px;align-items:center;gap:18px;padding:26px;cursor:pointer;font:inherit}
+.mo-profile-actions .mo-profile-security summary:hover{background:#f7e9d5}
+.profile-action-icon{width:54px;height:54px;display:grid;place-items:center;background:#f1e3cd;color:#7b512c;border:1px solid #d7bc97;border-radius:8px;flex:none}
+.profile-action-icon svg{width:25px;height:25px}
+.profile-action-copy{flex:1;min-width:0;color:#2d1c12}
+.mo-profile-actions .profile-action-copy strong{display:block;margin:0 0 5px;font:400 clamp(1.3rem,2.5vw,1.9rem)/1.2 Georgia,'Noto Sans Myanmar',serif}
+.mo-profile-actions .profile-action-copy small{display:block;color:#795b43;font:400 .9rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.profile-action-arrow{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #c6a47a;border-radius:50%;color:#895a31;font-size:20px}
+.mo-profile-security[open] .profile-action-arrow{transform:rotate(180deg)}
+.mo-profile-actions .mo-profile-security[open] summary{min-height:110px;border-bottom:1px solid #e1cdb7}
+.mo-profile-actions .mo-profile-security>p{margin:20px 26px 0;color:#795b43}
+.mo-profile-actions .mo-profile-security form{margin:0;padding:0 26px 24px}
+.mo-profile-actions .mo-profile-security form .ca-submit{border-radius:4px;margin-top:20px}
+@media(max-width:760px){.ca-profile-main{padding:24px 16px 40px}.ca-profile-main>.mo-profile-subtitle{font-size:.9rem;margin-bottom:22px}.ca-profile-main .mo-profile-card{grid-template-columns:1fr;gap:16px}.mo-profile-card .ca-profile-identity{min-height:0;padding:24px}.mo-profile-card .ca-profile-monogram{width:60px;height:60px;font-size:26px;margin-bottom:12px}.mo-profile-card .ca-profile-identity>.ca-kicker{margin-bottom:14px}.mo-profile-card .ca-profile-identity .mo-profile-signout{padding-top:16px}.mo-profile-actions{gap:12px}.mo-profile-actions .mo-profile-orders button,.mo-profile-actions .mo-profile-security summary{min-height:104px;padding:17px;gap:12px}.profile-action-icon{width:42px;height:42px}.profile-action-icon svg{width:21px;height:21px}.profile-action-arrow{width:30px;height:30px}.mo-profile-actions .mo-profile-security>p{margin:16px 17px 0}.mo-profile-actions .mo-profile-security form{padding:0 17px 18px}}
+
+@media(min-width:761px){
+ .ca-profile-main .mo-profile-card:not(:has(.mo-profile-security[open])) .mo-profile-actions{grid-template-rows:repeat(2,minmax(166px,1fr));align-content:stretch}
+ .mo-profile-actions .mo-profile-orders button,.mo-profile-actions .mo-profile-security:not([open]) summary{height:100%}
+ .ca-profile-main .mo-profile-card:has(.mo-profile-security[open]){align-items:start}
+ .ca-profile-main .mo-profile-card:has(.mo-profile-security[open]) .mo-profile-actions{grid-template-rows:auto auto;align-content:start}
+}

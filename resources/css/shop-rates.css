@@ -101,3 +101,20 @@
 .purity-switch:disabled { opacity:.55; }
 .purity-add-dialog h2 { margin:0 0 .35rem; }
 .purity-add-dialog form > .shop-rate-quiet { margin-bottom:.85rem; }
+
+/* Preserve the desktop rate table; group values and actions at narrower widths. */
+.shop-rate-table-wrap { container-type:inline-size; }
+@container (max-width: 760px) {
+    .shop-rate-today { display:block; min-width:0; }
+    .shop-rate-today thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .shop-rate-today tbody { display:block; }
+    .shop-rate-today tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:15px; border-top:1px solid #e4d1c0; }
+    .shop-rate-today tbody :is(th,td) { padding:0; border:0; min-width:0; }
+    .shop-rate-today tbody th,.shop-rate-manual-cell,.shop-rate-today td[colspan] { grid-column:1/-1; }
+    .shop-rate-today td[data-label]::before { content:attr(data-label); display:block; margin-bottom:4px; color:#685246; font-size:.8rem; font-weight:700; }
+    .shop-rate-local { display:grid; align-items:start; gap:7px; }
+    .shop-rate-status { width:fit-content; max-width:100%; }
+    .shop-rate-today .shop-rate-primary,.shop-rate-today .shop-rate-secondary { width:100%; min-height:42px; white-space:normal; line-height:1.55; padding:.5rem .6rem; }
+    .shop-rate-amount,.shop-rate-local > strong { font-variant-numeric:tabular-nums; white-space:nowrap; font-size:clamp(.9rem,2.5vw,1.15rem); }
+    .shop-rate-manual-cell { border-top:1px solid #e4d1c0!important; padding-top:10px!important; }
+}

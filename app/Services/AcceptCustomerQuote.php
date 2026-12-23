@@ -14,6 +14,7 @@ final class AcceptCustomerQuote
 
     public function accept(User $customer, string $reference, int $version): bool
     {
+        PickupOrderPolicy::expireDue();
         return DB::transaction(function () use ($customer, $reference, $version): bool {
             $query = DB::table('customer_order_requests')->where('customer_id', $customer->id)->where('reference', $reference);
             $initial = (clone $query)->first();
@@ -71,9 +72,11 @@ final class AcceptCustomerQuote
                 'shop_snapshot' => json_encode($this->profiles->current() ?? ['name' => 'Shwe Nadi Gold & Jewellery'], JSON_THROW_ON_ERROR),
                 'accepted_at' => $now, 'due_at' => $now->addHours(24),
             ]);
-            DB::table('customer_order_holds')->insert(array_map(fn ($id) => [
-                'inventory_item_id' => $id, 'acceptance_id' => $acceptance,
-            ], $ids));
+            if ($order->fulfilment === 'cod') {
+                DB::table('customer_order_holds')->insert(array_map(fn ($id) => [
+                    'inventory_item_id' => $id, 'acceptance_id' => $acceptance,
+                ], $ids));
+            }
             DB::table('customer_order_requests')->where('id', $order->id)->update(['status' => 'accepted', 'updated_at' => $now]);
 
             return true;

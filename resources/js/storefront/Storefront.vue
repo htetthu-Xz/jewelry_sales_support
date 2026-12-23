@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
                 <a href="/collections" :aria-current="props.isCollections && !props.nawarat ? 'page' : undefined">{{ bottom.collections }}</a>
                 <a :href="'/nine-gems?lang='+lang" :aria-current="props.nawarat ? 'page' : undefined">{{ lang==='my'?'နဝရတ်ကိုးပါး':'Nine Gems' }}</a>
                 <a :href="(props.customerSignedIn ? '/account' : '/login') + '?lang=' + lang">{{ props.customerSignedIn ? (lang === 'my' ? 'အကောင့်' : 'My account') : (lang === 'my' ? 'အကောင့်ဝင်ရန်' : 'Sign in') }}</a>
-                <a v-if="props.customerSignedIn && props.orderCodes.length" class="co-count-link" :href="'/order/review?lang=' + lang">{{ lang === 'my' ? 'မှာယူမည့်စာရင်း' : 'Review order' }} <b>{{ props.orderCodes.length }}</b></a>
+                <a v-if="props.customerSignedIn && props.orderCodes.length" class="co-count-link" :href="'/order/review?lang=' + lang">{{ lang === 'my' ? 'အော်ဒါစစ်ဆေးရန်' : 'Review order' }} <b>{{ props.orderCodes.length }}</b></a>
                 <div v-if="props.customerSignedIn" class="storefront-inbox" v-html="props.inboxHtml[lang]"></div>
                 <button class="storefront-nav-language" type="button" @click="language">{{ t.locale }}</button>
             </nav>

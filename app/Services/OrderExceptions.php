@@ -33,9 +33,9 @@ final class OrderExceptions
         return $order;
     }
 
-    public static function acceptance(int $orderId): ?object
+    public static function acceptance(int $orderId,bool $lock=false): ?object
     {
-        return DB::table('customer_order_acceptances')->where('order_id',$orderId)->whereNull('retired_at')->first();
+        return DB::table('customer_order_acceptances')->where('order_id',$orderId)->whereNull('retired_at')->when($lock,fn($q)=>$q->lockForUpdate())->first();
     }
 
     private function lockOrderAndStock(string $reference): array
@@ -46,7 +46,7 @@ final class OrderExceptions
         $codes = array_column(json_decode($before->pieces,true,flags:JSON_THROW_ON_ERROR),'code');
         InventoryItem::query()->where(function($q) use($ids,$codes){$q->whereIn('id',$ids)->orWhereIn('item_code',$codes);})->orderBy('item_code')->lockForUpdate()->get();
         $order=$this->order($reference,lock:true);
-        $current=self::acceptance($order->id);
+        $current=self::acceptance($order->id,true);
         if ($a?->id !== $current?->id || $order->status !== $before->status || $before->pieces !== $order->pieces) {
             $this->reject('The order changed. Refresh before continuing.');
         }
@@ -75,25 +75,28 @@ final class OrderExceptions
             || DB::table('customer_order_pickups')->where('acceptance_id',$acceptance->id)->whereNotNull('sale_id')->exists());
     }
 
-    public static function paymentIssue(int $orderId): ?object
+    public static function paymentIssue(int $orderId,bool $lock=false): ?object
     {
-        $event=DB::table('customer_order_events')->where('order_id',$orderId)->whereIn('kind',['payment_issue','payment_reconciled'])->latest('id')->first();
+        $event=DB::table('customer_order_events')->where('order_id',$orderId)->whereIn('kind',['payment_issue','payment_reconciled'])->latest('id')->when($lock,fn($q)=>$q->lockForUpdate())->first();
         return $event?->kind==='payment_issue' ? $event : null;
     }
 
     public function paymentIssueUpdate(User $admin,string $reference,array $input): void
     {
         DB::transaction(function () use ($admin,$reference,$input) {
-            $order=$this->order($reference,lock:true);
-            $a=self::acceptance($order->id);
+            [$order,$a]=$this->lockOrderAndStock($reference);
             if ($order->status!=='accepted'||$order->fulfilment!=='pickup'||!$a||self::paid($a)) $this->reject('No unpaid pickup order to reconcile.');
             self::requireCurrent($a,isset($input['acceptance_id'])?(int)$input['acceptance_id']:null);
-            $open=self::paymentIssue($order->id);
+            $open=self::paymentIssue($order->id,true);
             if ($input['decision']==='resolve') {
                 if (!$open || empty($input['no_funds'])) $this->reject('Confirm no outstanding funds or unresolved transfer before resolving.');
                 $this->event($admin,$order,'payment_reconciled',$input['reason'],['acceptance'=>$a->id]);
+                if (!in_array(DB::table('customer_order_wallet_attempts')->where('acceptance_id',$a->id)->latest('id')->value('status'),['pending','unresolved'],true)) DB::table('customer_order_holds')->where('acceptance_id',$a->id)->delete();
             } else {
                 if ($open) $this->reject('An unresolved payment issue is already recorded.');
+                if (!CarbonImmutable::parse($a->due_at,'UTC')->isFuture() && !in_array(DB::table('customer_order_wallet_attempts')->where('acceptance_id',$a->id)->latest('id')->lockForUpdate()->first()?->status,['pending','unresolved'],true)) $this->reject('The payment window expired; the order cannot be reopened.');
+                $quote=PickupOrderPolicy::quote($a);
+                PickupOrderPolicy::claim($a,$quote,PickupOrderPolicy::lockedItems($quote));
                 $this->event($admin,$order,'payment_issue',$input['reason'],['acceptance'=>$a->id]);
             }
         },3);
@@ -111,7 +114,7 @@ final class OrderExceptions
         $expected = array_map('intval', array_column($quote['items'],'inventoryId'));
         sort($expected,SORT_NUMERIC);
         $holds = DB::table('customer_order_holds')->where('acceptance_id',$a->id)->orderBy('inventory_item_id')->lockForUpdate()->pluck('inventory_item_id')->map(fn($id)=>(int)$id)->all();
-        if ($holds !== $expected || InventoryItem::query()->whereKey($expected)->where('status','available')->count() !== count($expected)) {
+        if (($holds !== $expected && !($order->fulfilment==='pickup' && !$holds)) || ($holds && InventoryItem::query()->whereKey($expected)->where('status','available')->count() !== count($expected))) {
             $this->reject('Reserved stock does not match the accepted order. Resolve the inventory discrepancy before release.');
         }
         DB::table('customer_order_holds')->where('acceptance_id',$a->id)->delete();
@@ -120,9 +123,11 @@ final class OrderExceptions
 
     public function requestCancel(User $customer,string $reference,string $reason): void
     {
+        PickupOrderPolicy::expireDue((int)$customer->id);
         DB::transaction(function () use ($customer,$reference,$reason) {
             $order=$this->order($reference,$customer,true);
             if (! in_array($order->status,['requested','quoted','accepted'],true)) $this->reject('This order is closed.');
+            if (self::paid(self::acceptance($order->id))) $this->reject('Paid orders cannot be cancelled.');
             if (self::cancellation($order->id)?->status==='pending') $this->reject('A cancellation request is already under review.');
             DB::table('customer_order_cancellations')->insert(['order_id'=>$order->id,'reason'=>$reason,'requested_at'=>now(),'status'=>'pending']);
         },3);
@@ -205,7 +210,9 @@ final class OrderExceptions
             [$order,$a]=$this->lockOrderAndStock($reference);
             if ($order->status!=='accepted'||!$a) $this->reject('No accepted quote to revise.');
             self::requireCurrent($a,isset($input['acceptance_id'])?(int)$input['acceptance_id']:null);
+            if ($order->fulfilment==='pickup' && !CarbonImmutable::parse($a->due_at,'UTC')->isFuture()) $this->reject('Expired pickup orders cannot be reopened.');
             if (DB::table('customer_order_cod_deliveries')->where('acceptance_id',$a->id)->exists()) $this->reject('Cannot revise a dispatched order.');
+            if (self::paid(self::acceptance($order->id))) $this->reject('Paid orders cannot be cancelled.');
             if (self::cancellation($order->id)?->status==='pending') $this->reject('Review the cancellation request first.');
             $this->safeRelease($order,$a,$input);
             $method=$input['fulfilment'];

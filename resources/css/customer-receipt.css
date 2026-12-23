@@ -95,3 +95,32 @@
 }
 
 .customer-sale-route{margin:0 0 .8rem}
+
+/* Screen only: adapt to usable paper width without changing the print. */
+@media screen {
+    .history-receipt-preview .customer-print { container-type:inline-size; }
+    .history-receipt-preview .customer-costs dd,
+    .history-receipt-preview .customer-line-total { flex:none; white-space:nowrap; overflow-wrap:normal; }
+    .history-receipt-preview .customer-costs dt { min-width:0; overflow-wrap:break-word; }
+    @container (max-width: 430px) {
+        .history-receipt-preview .customer-print-content { font-size:12px; line-height:1.55; }
+        .history-receipt-preview .customer-meta { flex-wrap:wrap; }
+        .history-receipt-preview .customer-meta div:last-child { text-align:start; }
+        .history-receipt-preview .customer-lines,
+        .history-receipt-preview .customer-lines thead,
+        .history-receipt-preview .customer-lines tbody { display:block; }
+        .history-receipt-preview .customer-lines colgroup { display:none; }
+        .history-receipt-preview .customer-lines thead tr { display:flex; justify-content:space-between; gap:8px; }
+        .history-receipt-preview .customer-lines thead th { flex:1; }
+        .history-receipt-preview .customer-lines tbody tr { display:block; padding:8px 0; border-bottom:1px solid var(--print-line); }
+        .history-receipt-preview .customer-lines tbody td { display:block; border:0; padding:3px 0; }
+        .history-receipt-preview .customer-line-meta { font-size:11px; }
+        .history-receipt-preview .customer-costs { font-size:11px; border-inline-start:0; padding-inline-start:0; }
+        .history-receipt-preview .customer-costs small { font-size:10px; }
+        .history-receipt-preview .customer-summary-table { margin-inline-start:0; }
+        .history-receipt-preview .customer-due { flex-wrap:wrap; gap:5px; }
+        .history-receipt-preview .customer-due dl { width:100%; }
+        .history-receipt-preview .customer-due dd { white-space:nowrap; overflow-wrap:normal; flex:none; }
+        .history-receipt-preview .customer-due dt { min-width:0; }
+    }
+}

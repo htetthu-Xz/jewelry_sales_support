@@ -60,6 +60,7 @@ final class PostAcceptedOrderSale
         InventoryItem::query()->whereKey($ids)->update(['status' => 'sold', 'updated_at' => $now]);
         DB::table('customer_order_holds')->where('acceptance_id', $acceptance->id)->delete();
 
+        PickupOrderPolicy::closeCompeting($ids,(int)$order->id);
         OrderExceptions::rejectPendingAfterPayment($admin,$order);
         return $saleId;
     }

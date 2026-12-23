@@ -23,3 +23,14 @@
 .storefront-header .storefront-nav-language,.storefront .storefront-header .storefront-nav-language{padding:.32rem .38rem}
 .storefront-nav-dock--page .storefront-header{margin-inline:4%;padding-block:7px}
 }
+
+/* Use the same responsive header geometry on all public/account pages. */
+@media(max-width:759px) {
+    .storefront-header { flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; padding-block:7px; }
+    .storefront-brand { max-width:100%; font-size:1.05rem; }
+    .storefront-header nav { width:100%; justify-content:flex-start; gap:4px 12px; font-size:.78rem; }
+    .storefront-header .storefront-home { display:inline-flex; }
+    .storefront-header nav > a:not(.storefront-nav-language) { display:inline-flex; align-items:center; min-height:28px; }
+    .storefront-header .co-count-link { white-space:nowrap; gap:4px; }
+    .storefront-header .storefront-nav-language,.storefront .storefront-header .storefront-nav-language { padding:.32rem .45rem; min-height:32px; }
+}

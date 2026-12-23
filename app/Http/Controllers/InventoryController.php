@@ -49,7 +49,7 @@ class InventoryController extends Controller
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
             ->when(($filters['status'] ?? null) === 'available', fn ($query) => $query->withoutCustomerHold())
             ->when(empty($filters['status']), fn ($query) => $query->orderByRaw("CASE WHEN status = ? THEN 1 ELSE 0 END", ['sold']))
-            ->latest('id')->paginate(20)->withQueryString();
+            ->latest('id')->paginate(10)->withQueryString();
 
         return view('app', ['screen' => 'inventory-list', 'payload' => array_merge($this->options(), [
             'filters' => $filters,

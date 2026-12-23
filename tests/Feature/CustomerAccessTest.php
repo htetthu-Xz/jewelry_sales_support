@@ -199,6 +199,102 @@ class CustomerAccessTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_myanmar_registration_validation_explains_each_field_and_duplicate_email(): void
+    {
+        $this->withLocalTransaction(function (string $email): void {
+            User::factory()->create(['email' => $email]);
+            $this->get('/register?lang=my')->assertOk();
+            $this->from('/register')->post('/register', [
+                'name' => 'Synthetic Customer', 'email' => 'invalid-email', 'password' => 'short',
+            ])->assertRedirect('/register')->assertSessionHasErrors([
+                'email' => 'မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။',
+                'password' => 'စကားဝှက်ကို အနည်းဆုံး ၈ လုံး ထည့်ပါ။',
+            ])->assertSessionMissing('_old_input.password');
+            $this->from('/register')->post('/register', [
+                'name' => 'Synthetic Customer', 'email' => $email, 'password' => Str::random(30),
+            ])->assertRedirect('/register')->assertSessionHasErrors([
+                'email' => 'ဤအီးမေးလ်လိပ်စာဖြင့် အကောင့်ဖွင့်ထားပြီးဖြစ်ပါသည်။',
+            ]);
+            $this->get('/login?lang=my')->assertOk();
+            $this->from('/login')->post('/login', ['email' => 'invalid-email', 'password' => ''])
+                ->assertRedirect('/login')->assertSessionHasErrors([
+                    'email' => 'မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။',
+                    'password' => 'စကားဝှက် ထည့်ပါ။',
+                ]);
+            $this->assertGuest();
+        });
+    }
+
+    public function test_myanmar_password_change_validation_distinguishes_wrong_current_mismatch_and_same_password(): void
+    {
+        $this->withLocalTransaction(function (string $email): void {
+            $old = Str::random(30);
+            $new = Str::random(30);
+            $customer = User::factory()->create(['email' => $email, 'password' => $old]);
+            $original = $customer->password;
+            $this->actingAs($customer)->withSession(['customer.locale' => 'my']);
+
+            foreach ([
+                ['incorrect', $new, $new, 'current_password', 'လက်ရှိစကားဝှက် မမှန်ပါ။'],
+                [$old, $new, 'different-confirmation', 'password', 'စကားဝှက်အသစ်နှင့် အတည်ပြုစကားဝှက် မကိုက်ညီပါ။'],
+                [$old, $old, $old, 'password', 'စကားဝှက်အသစ်သည် လက်ရှိစကားဝှက်နှင့် မတူရပါ။'],
+                [$old, 'short', 'short', 'password', 'စကားဝှက်ကို အနည်းဆုံး ၈ လုံး ထည့်ပါ။'],
+            ] as [$current, $password, $confirmation, $field, $message]) {
+                $this->from('/account')->patch('/account/password', [
+                    'current_password' => $current,
+                    'password' => $password,
+                    'password_confirmation' => $confirmation,
+                ])->assertRedirect('/account')->assertSessionHasErrors([$field => $message])
+                    ->assertSessionMissing('_old_input.current_password')->assertSessionMissing('_old_input.password')
+                    ->assertSessionMissing('_old_input.password_confirmation');
+                $this->assertSame($original, $customer->fresh()->password);
+            }
+            $this->patch('/account/password', [
+                'current_password' => $old, 'password' => $new, 'password_confirmation' => $new,
+            ])->assertRedirect('/account')->assertSessionHas('customer_password_updated', true);
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check($new, $customer->fresh()->password));
+        });
+    }
+
+    public function test_customer_password_change_revokes_other_sessions_but_keeps_current_session(): void
+    {
+        $this->withLocalTransaction(function (string $email): void {
+            $old = Str::random(30);
+            $new = Str::random(30);
+            $customer = User::factory()->create(['email' => $email, 'password' => $old]);
+
+            $this->actingAs($customer)->withSession(['customer.auth_version' => 0, 'customer.locale' => 'my']);
+            $this->patch('/account/password', [
+                'current_password' => $old, 'password' => $new, 'password_confirmation' => $new,
+            ])->assertRedirect('/account')
+                ->assertSessionHas('customer.auth_version', 1)
+                ->assertSessionHas('customer_password_updated', true);
+            $this->assertSame(1, $customer->fresh()->auth_version);
+            $this->get('/account')->assertOk();
+            $this->assertAuthenticatedAs($customer);
+
+            $this->actingAs($customer->fresh())->withSession(['customer.auth_version' => 0, 'customer.locale' => 'my']);
+            $this->get('/account')->assertRedirect('/login')->assertSessionHas('customer_notice', 'session_expired')
+                ->assertSessionHas('customer.locale', 'my');
+            $this->assertGuest();
+
+            $this->actingAs($customer->fresh())->withSession(['customer.auth_version' => 0]);
+            $this->postJson('/order/review', [])->assertUnauthorized();
+            $this->assertGuest();
+
+            $this->actingAs($customer->fresh())->withSession(['customer.auth_version' => 0]);
+            $this->get('/')->assertRedirect('/login');
+            $this->assertGuest();
+
+            $this->from('/login')->post('/login', ['email' => $email, 'password' => $old])
+                ->assertRedirect('/login')->assertSessionHas('customer_notice', 'invalid');
+            $this->post('/login', ['email' => $email, 'password' => $new])
+                ->assertRedirect('/')->assertSessionHas('customer.auth_version', 1);
+            $this->get('/account')->assertOk();
+            $this->assertAuthenticatedAs($customer);
+        });
+    }
+
     private function withLocalTransaction(callable $check): void
     {
         $db = DB::connection();

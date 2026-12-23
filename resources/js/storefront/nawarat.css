@@ -62,3 +62,25 @@
 @media(max-width:650px){.nawarat-hero{grid-template-columns:1fr;padding:115px 6% 35px;text-align:center}.nawarat-lead{margin:18px auto 20px}.nawarat-orbit{max-width:390px}.nawarat-guide{padding:40px 5% 24px}.nawarat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nawarat-card-text{padding:12px}.nawarat-card-text h3{font-size:1.1rem;min-height:2.7em;margin:6px 0 12px}.nawarat-read{font-size:.72rem}.nawarat-card-name{font-size:.83rem}.nawarat-detail-inner{padding:105px 5% 28px}.nawarat-detail-grid{grid-template-columns:1fr;gap:26px}.nawarat-detail-image{max-width:460px;width:100%;margin:auto}.nawarat-tradition{padding:16px}.nawarat-pager{gap:5px}.nawarat .nawarat-pager .nawarat-button{padding:8px 9px;font-size:.76rem}.nawarat-belief-note{padding:14px;margin-top:23px;font-size:.84rem}}
 @media(prefers-reduced-motion:reduce){.nawarat-dust i{animation:none;opacity:.4}.nawarat-card,.nawarat-card img,.nawarat-button{transition:none}.nawarat-card:hover,.nawarat-card:hover img{transform:none}}
 @media(max-width:650px){.nawarat-detail-inner{padding-top:45px}.nawarat-hero{padding-top:48px}}
+
+
+/* The catalog already reserves nav height: fit the entire hero and orbit within the available viewport. */
+.nawarat-hero{
+ min-height:calc(100svh - var(--storefront-catalog-nav,82px));
+ padding:clamp(26px,4vh,42px) 7% clamp(32px,4vh,44px);
+ gap:4%; align-items:center;
+}
+.nawarat-orbit{
+ width:min(100%,560px,calc(100svh - var(--storefront-catalog-nav,82px) - 78px));
+ max-width:none;
+ animation:ng-orbit 48s linear infinite;
+}
+.nawarat-orbit-node,.nawarat-orbit-ruby{
+ animation:ng-counter-orbit 48s linear infinite;
+}
+@keyframes ng-orbit {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ng-counter-orbit {from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.nawarat-orbit:hover,.nawarat-orbit:hover .nawarat-orbit-node,.nawarat-orbit:hover .nawarat-orbit-ruby{animation-play-state:paused;}
+@media(max-width:900px){.nawarat-hero{padding:30px 5% 38px;gap:20px;}.nawarat-orbit{width:min(100%,480px);}}
+@media(max-width:650px){.nawarat-hero{min-height:auto;padding:28px 6% 36px;gap:14px}.nawarat-orbit{width:min(100%,390px);}.nawarat-hero-text small{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.nawarat-orbit,.nawarat-orbit-node,.nawarat-orbit-ruby{animation:none;}}

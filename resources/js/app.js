@@ -8,6 +8,7 @@ import '../css/customer-order.css';
 import '../css/customer-inbox.css';
 import '../css/storefront-navigation.css';
 import '../css/myanmar-qa.css';
+import '../css/customer-profile.css';
 
 document.addEventListener('click', (event) => {
     document.querySelectorAll('[data-customer-bell][open]').forEach(bell => {

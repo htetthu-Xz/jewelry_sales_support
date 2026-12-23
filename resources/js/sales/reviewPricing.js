@@ -67,5 +67,8 @@ export function reviewTotals(items, discountText) {
     if (discount > subtotal) {
         return { subtotal, error: 'sale.reviewDiscountTooHigh', due: null };
     }
+    if (discount === subtotal) {
+        return { subtotal, error: 'sale.reviewPositiveDue', due: null };
+    }
     return { subtotal, discount, error: null, due: subtotal - discount };
 }

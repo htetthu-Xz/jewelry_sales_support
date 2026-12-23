@@ -55,13 +55,13 @@ const trr = key => tr('shopRates.'+key);
                     <tbody>
                         <tr v-for="r in d.rows" :key="r.grade.id">
                             <th scope="row"><strong class="shop-rate-grade">{{ name(r.grade) }}</strong><small>{{ trr(r.builtIn?'builtIn':'custom') }}</small></th>
-                            <td><strong class="shop-rate-amount">{{ rate(r)?.amount == null ? trr('noneToday') : money(rate(r).amount) }}</strong><span class="shop-rate-status" :class="'is-'+(rate(r)?.source || 'missing')">{{ trr('status.'+(rate(r)?.source || 'missing')) }}</span></td>
-                            <td><div class="shop-rate-local">
+                            <td :data-label="trr('shop')"><strong class="shop-rate-amount">{{ rate(r)?.amount == null ? trr('noneToday') : money(rate(r).amount) }}</strong><span class="shop-rate-status" :class="'is-'+(rate(r)?.source || 'missing')">{{ trr('status.'+(rate(r)?.source || 'missing')) }}</span></td>
+                            <td :data-label="trr('local')"><div class="shop-rate-local">
                                 <strong v-if="r.local != null">{{ money(r.local) }}</strong><span v-else>{{ trr(r.builtIn?'localUnavailable':'localUnsupported') }}</span>
                                 <span v-if="r.followsLocal" class="shop-rate-status is-setlive">{{ trr('usingLocal') }}</span>
                                 <button v-else-if="role!=='staff' && r.local != null" class="shop-rate-primary" type="button" @click="open(r,'local')">{{ trr('useLocal') }}</button>
                             </div></td>
-                            <td><button v-if="role!=='staff'" class="shop-rate-secondary" type="button" @click="open(r,'manual')">{{ trr(r.shop == null?'setManual':'editManual') }}</button><span v-else>{{tr('team.readOnly')}}</span></td>
+                            <td class="shop-rate-manual-cell"><button v-if="role!=='staff'" class="shop-rate-secondary" type="button" @click="open(r,'manual')">{{ trr(r.shop == null?'setManual':'editManual') }}</button><span v-else>{{tr('team.readOnly')}}</span></td>
                         </tr>
                         <tr v-if="!d.rows.length"><td colspan="4">{{ trr('noActive') }}</td></tr>
                     </tbody>

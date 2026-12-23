@@ -21,7 +21,7 @@ $label = $t('Dismiss message', 'ပိတ်ရန်');
 <section class="co-card co-confirmation"><h2>{{ $t('Quote request received','ဈေးနှုန်းတောင်းဆိုချက် လက်ခံရရှိပါပြီ') }}</h2>
 <p>{{ $t('Reference','တောင်းဆိုချက်အမှတ်') }}: <strong>{{ session('customer_order_display_reference') }}</strong></p>
 <form method="get" action="{{ route('customer.orders.history.show', ['reference' => $sent]) }}"><button type="submit" class="ca-outline">{{ $t('View this order', 'ဤအော်ဒါကို ကြည့်ရန်') }} →</button></form>
-<p>{{ $t('No payment was taken and no pieces were reserved.','ငွေပေးချေခြင်းနှင့် အထည်ချန်ထားခြင်း မရှိသေးပါ။') }}</p></section>
+<p>{{ $t('No payment was taken and no pieces were reserved. Follow the quote in My Orders or Notifications.', 'ငွေချေထားခြင်း၊ အထည်ချန်ထားခြင်း မရှိသေးပါ။ My Orders သို့မဟုတ် အသိပေးချက်များတွင် ဈေးနှုန်းကို စောင့်ကြည့်နိုင်ပါသည်။') }}</p></section>
 @include('partials.customer-toast', ['message' => $t('Quote request sent.','ဈေးနှုန်း တောင်းဆိုပြီးပါပြီ။'), 'dismissLabel' => $label])
 @elseif (!$n)
 <section class="co-card"><h2>{{ $t('No pieces selected yet','အထည် မရွေးရသေးပါ') }}</h2>
@@ -49,7 +49,7 @@ $label = $t('Dismiss message', 'ပိတ်ရန်');
 @endforeach
 </section>
 <aside class="co-next"><h2>{{ $t('What happens next?','ပြီးရင် ဘာဆက်လုပ်မလဲ။') }}</h2>
-<p>{{ $t('The shop checks availability and prepares a quote. Nothing is reserved until you accept it.','ဆိုင်က အထည်ရရှိနိုင်မှုကို စစ်ပြီး ဈေးနှုန်းပေးပါမည်။ ဈေးနှုန်းလက်ခံမှ အထည်ချန်ပါမည်။') }}</p></aside>
+<p>{{ $t('The shop checks availability and sends a quote. Accept it within 3 hours of issue. No payment or reservation is made at this step.', 'ဆိုင်မှ အထည်ရှိမရှိ စစ်ပြီး ဈေးနှုန်းပို့ပါမည်။ ဈေးပို့ပြီး ၃ နာရီအတွင်း လက်ခံပါ။ ယခုအဆင့်တွင် ငွေချေရန်နှင့် အထည်ချန်ထားခြင်း မရှိသေးပါ။') }}</p></aside>
 </div>
 <form class="co-card" method="post" action="{{ route('customer.orders.store') }}" data-order-review>
 @csrf
@@ -58,8 +58,8 @@ $label = $t('Dismiss message', 'ပိတ်ရန်');
 <label class="co-field">{{ $t('Phone number','ဖုန်းနံပါတ်') }}<input name="phone" type="tel" autocomplete="tel" maxlength="24" value="{{ old('phone') }}" placeholder="09 …" required></label>
 @error('phone') <p role="alert" class="co-error">{{ $t('Enter a valid phone number.','မှန်ကန်သည့် ဖုန်းနံပါတ် ထည့်ပါ။') }}</p> @enderror
 <fieldset class="co-options"><legend>{{ $t('How would you like to receive your order?','အထည်ကို ဘယ်လို လက်ခံယူချင်ပါသလဲ။') }}</legend>
-<label><input type="radio" name="fulfilment" value="pickup" @checked(!$cod)><span><strong>{{ $t('Pick up at the shop','ဆိုင်မှာ လာယူမယ်') }}</strong><small>{{ $t('Visit the shop to collect your pieces.','ဆိုင်မှာ အထည်လာယူပါ။') }}</small></span></label>
-<label><input type="radio" name="fulfilment" value="cod" @checked($cod)><span><strong>{{ $t('Free local delivery','မြို့တွင်း အခမဲ့ပို့ဆောင်ရန်') }}</strong><small>{{ $city }} · {{ $t('Cash on delivery','အထည်ရောက်မှ ငွေချေရန်') }}</small></span></label>
+<label><input type="radio" name="fulfilment" value="pickup" @checked(!$cod)><span><strong>{{ $t('Pick up at the shop','ဆိုင်မှာ လာယူမယ်') }}</strong><small>{{ $t('Pay in cash at the shop or by WavePay / KBZPay within 24 hours of accepting. Stock is not reserved just by accepting.', 'ဈေးလက်ခံပြီး ၂၄ နာရီအတွင်း ဆိုင်တွင် ငွေသား သို့မဟုတ် WavePay / KBZPay ဖြင့် ငွေချေနိုင်ပါသည်။ ဈေးလက်ခံရုံဖြင့် အထည်မချန်ထားပါ။') }}</small></span></label>
+<label><input type="radio" name="fulfilment" value="cod" @checked($cod)><span><strong>{{ $t('Free local delivery','မြို့တွင်း အခမဲ့ပို့ဆောင်ရန်') }}</strong><small>{{ $city }} · {{ $t('Cash on delivery','အထည်ရောက်မှ ငွေချေရန်') }} · {{ $t('Within 24 hours of accepting; stock reserved on acceptance.', 'ဈေးလက်ခံပြီး ၂၄ နာရီအတွင်း ပို့ပေးမည်။ ဈေးလက်ခံချိန်တွင် အထည်ချန်ထားမည်။') }}</small></span></label>
 </fieldset>
 @error('fulfilment') <p role="alert" class="co-error">{{ $t('Choose a receiving method.','အထည်လက်ခံယူမည့် နည်းလမ်းကို ရွေးပါ။') }}</p> @enderror
 <div data-delivery-fields @if (!$cod) hidden @endif>

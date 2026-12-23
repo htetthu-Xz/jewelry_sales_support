@@ -13,15 +13,15 @@ use Illuminate\Validation\ValidationException;
 
 final class CompletePickupPayment
 {
-    public static function state(object $acceptance): array
+    public static function state(object $acceptance, bool $lock=false): array
     {
-        $pickup = DB::table('customer_order_pickups')->where('acceptance_id', $acceptance->id)->first();
-        $attempt = DB::table('customer_order_wallet_attempts')->where('acceptance_id', $acceptance->id)->latest('id')->first();
+        $pickup = DB::table('customer_order_pickups')->where('acceptance_id', $acceptance->id)->when($lock,fn($q)=>$q->lockForUpdate())->first();
+        $attempt = DB::table('customer_order_wallet_attempts')->where('acceptance_id', $acceptance->id)->latest('id')->when($lock,fn($q)=>$q->lockForUpdate())->first();
         $overdue = ! CarbonImmutable::parse($acceptance->due_at, 'UTC')->isFuture();
-        $manualIssue = OrderExceptions::paymentIssue($acceptance->order_id);
+        $manualIssue = OrderExceptions::paymentIssue($acceptance->order_id,$lock);
         $status = $pickup?->sale_id ? ($pickup->collected_at ? 'collected' : 'ready_pickup')
             : (($manualIssue || in_array($attempt?->status, ['pending','unresolved'], true)) ? 'payment_review' : ($overdue ? 'payment_expired' : 'accepted'));
-        return ['pickup' => $pickup, 'attempt' => $attempt, 'overdue' => $overdue, 'status' => $status, 'manualIssue' => $manualIssue];
+        return ['pickup' => $pickup, 'attempt' => $attempt, 'overdue' => $overdue, 'status' => $status, 'manualIssue' => $manualIssue, 'stock' => $pickup?->sale_id ? 'sold' : PickupOrderPolicy::readStock($acceptance)];
     }
 
     private function accepted(string $reference, bool $lock = false, ?User $customer = null): array
@@ -30,7 +30,7 @@ final class CompletePickupPayment
             ->when($customer, fn ($q) => $q->where('customer_id', $customer->id))
             ->when($lock, fn ($q) => $q->lockForUpdate())->first();
         abort_unless($order && $order->fulfilment === 'pickup', 404);
-        $acceptance = DB::table('customer_order_acceptances')->where('order_id', $order->id)->whereNull('retired_at')->first();
+        $acceptance = DB::table('customer_order_acceptances')->where('order_id', $order->id)->whereNull('retired_at')->when($lock,fn($q)=>$q->lockForUpdate())->first();
         if ($order->status !== 'accepted' || ! $acceptance) {
             $this->reject('This order does not have an accepted pickup quote.');
         }
@@ -39,11 +39,16 @@ final class CompletePickupPayment
 
     public function submit(User $customer, string $reference, array $input): bool
     {
+        PickupOrderPolicy::expireDue();
         try {
             return DB::transaction(function () use ($customer, $reference, $input) {
+                [, $before] = $this->accepted($reference, false, $customer);
+                $quote = PickupOrderPolicy::quote($before);
+                $items = PickupOrderPolicy::lockedItems($quote);
                 [$order, $acceptance] = $this->accepted($reference, true, $customer);
+                if ((int)$before->id !== (int)$acceptance->id) $this->reject('This order changed. Refresh before paying.');
                 OrderExceptions::requireCurrent($acceptance,isset($input['acceptance_id'])?(int)$input['acceptance_id']:null);
-                $state = self::state($acceptance);
+                $state = self::state($acceptance,true);
                 if (! $customer->hasVerifiedEmail() || $state['manualIssue'] || $state['overdue'] || $state['pickup']?->sale_id || in_array($state['attempt']?->status, ['pending','unresolved'], true)) {
                     $this->reject('Payment reference cannot be submitted for this order right now.');
                 }
@@ -51,11 +56,14 @@ final class CompletePickupPayment
                 if (! $merchant || ! hash_equals(hash('sha256', json_encode($merchant)), $input['merchant_key'])) {
                     $this->reject('Payment account changed or is not configured. Check the current details.');
                 }
+                PickupOrderPolicy::claim($acceptance,$quote,$items);
+                $submittedAt=CarbonImmutable::now('UTC');
+                if ($submittedAt->gte(CarbonImmutable::parse($acceptance->due_at,'UTC'))) $this->reject('The 24-hour payment deadline expired.');
                 DB::table('customer_order_wallet_attempts')->insert([
                     'acceptance_id' => $acceptance->id, 'method' => $input['method'],
                     'reference' => strtoupper(trim($input['transaction_reference'])),
                     'merchant_snapshot' => json_encode($merchant, JSON_THROW_ON_ERROR),
-                    'status' => 'pending', 'submitted_at' => now(),
+                    'status' => 'pending', 'submitted_at' => $submittedAt,
                 ]);
                 return true;
             }, 3);
@@ -69,10 +77,13 @@ final class CompletePickupPayment
         if ($input['decision'] === 'verify') {
             return $this->settle($admin, $reference, $input);
         }
-        return DB::transaction(function () use ($admin, $reference, $input) {
+        $changed = DB::transaction(function () use ($admin, $reference, $input) {
+            [, $before] = $this->accepted($reference);
+            PickupOrderPolicy::lockedItems(PickupOrderPolicy::quote($before));
             [$order, $acceptance] = $this->accepted($reference, true);
+            if ((int)$before->id !== (int)$acceptance->id) $this->reject('This order changed. Refresh before reviewing.');
             OrderExceptions::requireCurrent($acceptance,isset($input['acceptance_id'])?(int)$input['acceptance_id']:null);
-            $state = self::state($acceptance);
+            $state = self::state($acceptance,true);
             $attempt = $state['attempt'];
             if ($state['pickup']?->sale_id || ! $attempt || (int) $attempt->id !== (int) $input['attempt_id'] || ! in_array($attempt->status, ['pending','unresolved'], true)) {
                 $this->reject('This payment review is no longer active.');
@@ -84,13 +95,19 @@ final class CompletePickupPayment
                 'status' => $input['decision'] === 'reject' ? 'rejected' : 'unresolved',
                 'reviewed_by' => $admin->id, 'reviewed_at' => now(), 'reason' => $input['reason'],
             ]);
-            $this->notify($order, CustomerInbox::PICKUP_REVIEW, (int) $attempt->id);
+            if ($input['decision'] === 'reject' && !$state['manualIssue']) {
+                DB::table('customer_order_holds')->where('acceptance_id',$acceptance->id)->delete();
+            }
+            $this->notify($order, CustomerInbox::PICKUP_REVIEW, (int) $attempt->id, $input['decision']);
             return true;
         }, 3);
+        PickupOrderPolicy::expireDue();
+        return $changed;
     }
 
     public function settle(User $admin, string $reference, array $input): bool
     {
+        PickupOrderPolicy::expireDue();
         return DB::transaction(function () use ($admin, $reference, $input) {
             [, $before] = $this->accepted($reference);
             $quote = app(CompleteCodDelivery::class)->quote($before);
@@ -101,7 +118,7 @@ final class CompletePickupPayment
                 $this->reject('This order changed. Reopen it before recording payment.');
             }
             OrderExceptions::requireCurrent($acceptance,isset($input['acceptance_id'])?(int)$input['acceptance_id']:null);
-            $state = self::state($acceptance);
+            $state = self::state($acceptance,true);
             if ($state['pickup']?->sale_id) {
                 return false;
             }
@@ -123,6 +140,7 @@ final class CompletePickupPayment
                 }
                 $payment = app(SalePayments::class)->settle(['method' => 'cash', 'received' => $input['amount']], BigInteger::of($quote['total']));
             }
+            if (!$wallet) PickupOrderPolicy::claim($acceptance,$quote,$items);
             $saleId = app(PostAcceptedOrderSale::class)->post($admin, $order, $acceptance, $quote, $items, $ids, $payment, 'pickup');
             DB::table('customer_order_pickups')->insert([
                 'acceptance_id' => $acceptance->id, 'sale_id' => $saleId,
@@ -143,7 +161,7 @@ final class CompletePickupPayment
         return DB::transaction(function () use ($admin, $reference, $acceptanceId) {
             [$order, $acceptance] = $this->accepted($reference, true);
             OrderExceptions::requireCurrent($acceptance,$acceptanceId);
-            $pickup = self::state($acceptance)['pickup'];
+            $pickup = self::state($acceptance,true)['pickup'];
             if (! $pickup?->sale_id) {
                 $this->reject('Confirm full payment before collection.');
             }
@@ -156,9 +174,9 @@ final class CompletePickupPayment
         }, 3);
     }
 
-    private function notify(object $order, string $kind, ?int $attemptId = null): void
+    private function notify(object $order, string $kind, ?int $attemptId = null, ?string $eventKey = null): void
     {
-        RecordCustomerNotification::dispatch((int) $order->customer_id, $kind, $order->reference, $attemptId)->afterCommit();
+        RecordCustomerNotification::dispatch((int) $order->customer_id, $kind, $order->reference, $attemptId, $eventKey)->afterCommit();
     }
 
     private function reject(string $message): never

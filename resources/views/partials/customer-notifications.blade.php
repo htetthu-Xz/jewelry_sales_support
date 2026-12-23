@@ -28,6 +28,10 @@
                             $nt('Order update', 'အော်ဒါအခြေအနေ'), $nt('Quote ready', 'ဈေးနှုန်း ရရှိပါပြီ'),
                             $nt('Open My Orders to see your quote.', 'ဈေးနှုန်းကြည့်ရန် သင့်အော်ဒါကို ဖွင့်ပါ။'), '◇',
                         ],
+                        \App\Services\CustomerInbox::QUOTE_EXPIRED => [
+                            $nt('Order update', 'အော်ဒါ အခြေအနေ'), $nt('Quote expired', 'ဈေးနှုန်း အချိန်ကုန်ဆုံးပြီ'),
+                            $nt('Request a new quote in My Orders if you still want these pieces.', 'အထည်များကို ဝယ်ယူလိုသေးပါက My Orders တွင် ဈေးနှုန်းအသစ် တောင်းဆိုနိုင်ပါသည်။'), '!',
+                        ],
                         \App\Services\CustomerInbox::COD_DISPATCHED => [
                             $nt('Order update', 'အော်ဒါအသိပေးချက်'), $nt('Out for delivery', 'ပို့ဆောင်နေပါသည်'),
                             $nt('Have the cash ready for handover.', 'လက်ခံချိန်တွင် ပေးချေရန် ငွေသား အဆင်သင့်ထားပါ။'), '→',
@@ -45,8 +49,20 @@
                             $nt('Your paid receipt is in My Orders.','ပြေစာကို My Orders တွင် ကြည့်နိုင်ပါသည်။'), '✓',
                         ],
                         \App\Services\CustomerInbox::PICKUP_REVIEW => [
-                            $nt('Order update','အော်ဒါ အခြေအနေ'), $nt('Payment review updated','ငွေပေးချေမှု အခြေအနေ'),
+                            $nt('Order update','အော်ဒါ အခြေအနေ'), match ($notification->data['event'] ?? null) {
+                                'reject' => $nt('Payment reference rejected','ငွေလွှဲအမှတ်စဉ် ငြင်းပယ်ထားသည်'),
+                                'unresolved' => $nt('Payment review needs attention','ငွေပေးချေမှု ထပ်မံစစ်ဆေးရန် လိုအပ်သည်'),
+                                default => $nt('Payment review updated','ငွေပေးချေမှု အခြေအနေ ပြောင်းလဲခဲ့သည်'),
+                            },
                             $nt('Open My Orders for details.','အသေးစိတ်ကို My Orders တွင် ကြည့်ပါ။'), '!',
+                        ],
+                        \App\Services\CustomerInbox::PICKUP_EXPIRED => [
+                            $nt('Order update','အော်ဒါ အခြေအနေ'), $nt('Payment expired','ငွေချေချိန်ကျော်လွန်'),
+                            $nt('The unpaid order is closed.','ငွေမချေရသေးသော အော်ဒါပိတ်ပြီးပါပြီ။'), '!',
+                        ],
+                        \App\Services\CustomerInbox::PICKUP_SOLD => [
+                            $nt('Order update','အော်ဒါ အခြေအနေ'), $nt('Pieces sold','အထည်ရောင်းပြီးပါပြီ'),
+                            $nt('This order is closed. Do not transfer money.','အော်ဒါပိတ်ပြီးပါပြီ။ ငွေမလွှဲပါနှင့်။'), '!',
                         ],
                         \App\Services\CustomerInbox::ORDER_EXCEPTION => [
                             $nt('Order update','အော်ဒါ အခြေအနေ'), $nt('Order updated','အော်ဒါ ပြင်ဆင်ပြီး'),

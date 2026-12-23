@@ -75,6 +75,30 @@ final class SaleCheckoutTest extends TestCase
         });
     }
 
+    public function test_zero_value_counter_sale_is_rejected_without_selling_stock(): void
+    {
+        $this->localTransaction(function (): void {
+            [$data, $item] = $this->sample();
+            $zero = array_replace_recursive($data, [
+                'discount' => '3', 'expected_total' => '0', 'payment' => ['received' => '0'],
+            ]);
+            $this->postJson('/sales/checkout', $zero)->assertUnprocessable()
+                ->assertJsonValidationErrors('discount')
+                ->assertJsonPath('errors.discount.0', 'Discount must leave a positive amount due.');
+            $this->assertSame('available', $item->fresh()->status);
+            $this->assertDatabaseMissing('sales', ['request_id' => $data['request_id']]);
+            $this->assertDatabaseMissing('sale_pieces', ['inventory_item_id' => $item->id]);
+
+            $positive = array_replace_recursive($data, [
+                'discount' => '2', 'expected_total' => '1', 'payment' => ['received' => '1'],
+            ]);
+            $reply = $this->postJson('/sales/checkout', $positive)->assertOk();
+            $this->assertSame('sold', $item->fresh()->status);
+            $this->get($reply->json('receipt'))->assertOk()->assertViewHas('payload', fn (array $payload): bool => $payload['total'] === '1');
+            $this->postJson('/sales/checkout', $positive)->assertOk()->assertJsonPath('receipt', $reply->json('receipt'));
+        });
+    }
+
     public function test_authorization_missing_rate_and_request_validation_block_checkout(): void
     {
         $this->postJson('/sales/checkout', [])->assertUnauthorized();

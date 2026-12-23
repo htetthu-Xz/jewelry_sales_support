@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['internal.session'=>\App\Http\Middleware\EnsureInternalSession::class]);
+        $middleware->web(append: [\App\Http\Middleware\EnsureCustomerSession::class]);
         $middleware->redirectGuestsTo(fn (Request $request): string => $request->routeIs('customer.*', 'verification.*')
             ? route('customer.login') : route('login'));
 

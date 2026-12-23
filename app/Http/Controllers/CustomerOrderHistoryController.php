@@ -17,6 +17,7 @@ final class CustomerOrderHistoryController extends Controller
             $request->session()->put('customer.locale', $lang);
         }
 
+        \App\Services\PickupOrderPolicy::expireDue((int)$request->user()->id);
         $owned = DB::table('customer_order_requests')->where('customer_order_requests.customer_id', $request->user()->getKey())
             ->leftJoin('customer_order_acceptances as a', function ($join) {$join->on('a.order_id','=','customer_order_requests.id')->whereNull('a.retired_at');})
             ->leftJoin('customer_order_cod_deliveries as d', 'd.acceptance_id', '=', 'a.id')
@@ -43,7 +44,7 @@ final class CustomerOrderHistoryController extends Controller
                     $a = DB::table('customer_order_acceptances')->where('order_id', $order->id)->whereNull('retired_at')->first();
                     if ($a) {
                         $state = \App\Services\CompletePickupPayment::state($a);
-                        $order->display_status = $state['status'];
+                        $order->display_status = $state['status']==='accepted' && in_array($state['stock'],['blocked','unavailable'],true) ? 'payment_blocked' : $state['status'];
                     }
                 }
                 $order->pieces = json_decode($order->pieces, true, flags: JSON_THROW_ON_ERROR);

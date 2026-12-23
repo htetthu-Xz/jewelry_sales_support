@@ -163,3 +163,28 @@
 .sale-customer-fields label { display:block; margin-bottom:.3rem; font-size:.83rem; font-weight:700; }
 .sale-customer .sale-preview-hint { margin:.45rem 0 0; }
 @media (max-width:480px) { .sale-customer-fields { grid-template-columns:1fr; } }
+
+/* Keep the existing review action reachable while selecting pieces on narrow screens. */
+.sale-draft-count { display:none; }
+@media (max-width:1050px) {
+    .sale-preview-grid:has(.sale-draft-footer.is-docked) { padding-bottom:145px; }
+    .dash-main:has(.sale-draft-footer.is-docked) { scroll-padding-bottom:145px; }
+    .sale-draft-footer.is-docked {
+        position:fixed; inset:auto 0 0 256px; z-index:3;
+        display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
+        gap:.4rem .8rem; padding:12px clamp(12px,3vw,24px) max(12px,env(safe-area-inset-bottom));
+        border-top:1px solid #cbaa91; background:#fcf7f2; box-shadow:0 -4px 14px #39271a15;
+    }
+    .sale-draft-footer.is-docked .sale-draft-count { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+    .sale-draft-count strong { min-width:24px; min-height:24px; display:grid; place-items:center; padding:2px 5px; background:#efe1d1; border-radius:6px; font-family:Arial,sans-serif; }
+    .sale-draft-footer.is-docked .sale-review { margin:0; padding:10px 24px; font-size:clamp(14px,2vw,18px); min-height:44px; }
+    .sale-draft-footer.is-docked .sale-preview-hint { grid-column:1/-1; margin:0; }
+}
+@media (max-width:760px) {
+    .sale-draft-footer.is-docked { inset-inline-start:0; }
+}
+@media (max-width:450px) {
+    .sale-draft-footer.is-docked { gap:6px; }
+    .sale-draft-footer.is-docked .sale-draft-count { font-size:.8rem; }
+    .sale-draft-footer.is-docked .sale-review { padding-inline:12px; }
+}

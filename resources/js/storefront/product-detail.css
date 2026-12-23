@@ -34,3 +34,10 @@
     .piece-gallery-main{max-height:min(390px,100vw)}
     .storefront .piece-information h1{font-size:clamp(1.8rem,7vw,2.65rem)}
 }
+
+/* Match the gallery frame to square product photography without cropping. */
+.piece-gallery { width:min(100%,420px); justify-self:center; }
+.piece-gallery-main { aspect-ratio:1; max-height:none; object-fit:contain; background:#eee2d2; }
+@media(max-width:720px) {
+    .piece-gallery { width:min(100%,390px); }
+}

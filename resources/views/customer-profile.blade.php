@@ -30,8 +30,8 @@
         <p class="mo-profile-subtitle">{{ $t('Manage your profile and follow your orders.', 'ပရိုဖိုင်နှင့် အော်ဒါများကို ကြည့်ရှုနိုင်ပါသည်။') }}</p>
         <div class="ca-profile-grid mo-profile-card">
             <section class="ca-profile-identity" aria-labelledby="profile-name">
-                <div class="ca-profile-monogram" aria-hidden="true">{{ mb_strtoupper($initials) }}</div>
                 <p class="ca-kicker">{{ $t('Your profile', 'သင့်ပရိုဖိုင်') }}</p>
+                <div class="ca-profile-monogram" aria-hidden="true">{{ mb_strtoupper($initials) }}</div>
                 <h1 id="profile-name">{{ $customer->name }}</h1>
                 <p class="ca-profile-email">{{ $customer->email }}</p>
                 @if ($verified)
@@ -46,12 +46,17 @@
                         <button class="ca-outline" type="submit">{{ $t('Resend verification link', 'အတည်ပြုလင့်ခ် ပြန်ပို့ရန်') }}</button>
                     </form>
                 @endif
+            <form class="ca-profile-signout mo-profile-signout" method="post" action="{{ route('customer.logout') }}">
+                    @csrf
+                    <button class="ca-outline" type="submit">{{ $t('Sign out', 'အကောင့်မှထွက်ရန်') }} <span aria-hidden="true">↗</span></button>
+                </form>
             </section>
+            <div class="mo-profile-actions">
             <form class="mo-profile-orders" method="get" action="{{ route('customer.orders.history') }}">
-                <button type="submit"><span><strong>{{ $t('My Orders', 'ကျွန်ုပ်၏ အော်ဒါများ') }}</strong><small>{{ $t('Track quote requests and orders.', 'သင့်အော်ဒါနှင့် ဈေးနှုန်းတောင်းဆိုချက်များကို ကြည့်ရှုရန်။') }}</small></span><span aria-hidden="true">→</span></button>
+                <button type="submit"><span class="profile-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 4V2m6 2V2M8 9h8m-8 4h8m-8 4h5"/></svg></span><span class="profile-action-copy"><strong>{{ $t('My Orders', 'ကျွန်ုပ်၏ အော်ဒါများ') }}</strong><small>{{ $t('Track quote requests and orders.', 'သင့်အော်ဒါနှင့် ဈေးနှုန်းတောင်းဆိုချက်များကို ကြည့်ရှုရန်။') }}</small></span><span class="profile-action-arrow" aria-hidden="true">→</span></button>
             </form>
             <details class="ca-profile-security mo-profile-security" @if ($errors->any()) open @endif>
-                <summary><span>{{ $t('Change password', 'စကားဝှက် ပြောင်းရန်') }}</span><span aria-hidden="true">⌄</span></summary>
+                <summary><span class="profile-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg></span><span class="profile-action-copy"><strong>{{ $t('Change password', 'စကားဝှက် ပြောင်းရန်') }}</strong><small>{{ $t('Update your account password.', 'သင့်အကောင့်ကို လုံခြုံအောင် စကားဝှက်အသစ် သတ်မှတ်ရန်') }}</small></span><span class="profile-action-arrow" aria-hidden="true">⌄</span></summary>
                 <p>{{ $t('Enter your current password to set a new one.', 'စကားဝှက်အသစ် သတ်မှတ်ရန် လက်ရှိစကားဝှက်ကို ထည့်ပါ။') }}</p>
                 <form method="post" action="{{ route('customer.password.update') }}">
                     @csrf
@@ -62,15 +67,12 @@
                             <input id="profile-{{ $field }}" type="password" name="{{ $field }}" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" @if($field !== 'current_password') minlength="8" maxlength="72" @endif required @error($field) aria-invalid="true" aria-describedby="profile-error-{{ $field }}" @enderror>
                             <button type="button" hidden data-password-toggle data-hide-label="{{ $t('Hide', 'ဖျောက်ရန်') }}" aria-controls="profile-{{ $field }}" aria-pressed="false">{{ $t('Show', 'ပြရန်') }}</button>
                         </div>
-                        @error($field)<p class="ca-profile-field-error" id="profile-error-{{ $field }}" role="alert">{{ $my ? 'စကားဝှက်ကို ပြန်စစ်ပါ။' : $message }}</p>@enderror
+                        @error($field)<p class="ca-profile-field-error" id="profile-error-{{ $field }}" role="alert">{{ $message }}</p>@enderror
                     @endforeach
                     <button class="ca-submit" type="submit">{{ $t('Update password', 'စကားဝှက် သိမ်းရန်') }}</button>
                 </form>
             </details>
-            <form class="ca-profile-signout mo-profile-signout" method="post" action="{{ route('customer.logout') }}">
-                    @csrf
-                    <button class="ca-outline" type="submit">{{ $t('Sign out', 'အကောင့်မှထွက်ရန်') }} <span aria-hidden="true">↗</span></button>
-                </form>
+            </div>
         </div>
     </main>
     @if (session('customer_password_updated'))

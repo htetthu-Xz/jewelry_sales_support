@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureCustomerSession;
 use App\Http\Requests\LoginRequest;
 use App\Jobs\SendCustomerVerificationEmail;
 use App\Models\User;
 use App\Services\ShopReceiptProfile;
+use App\Support\CustomerValidationMessages;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -50,6 +54,7 @@ class CustomerAccessController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
+        $request->session()->put(EnsureCustomerSession::VERSION_KEY, (int) $request->user()->auth_version);
         $intended = $request->session()->pull('url.intended');
         $verificationPath = '/email/verify/'.$request->user()->getKey().'/';
         $prefix = $request->getSchemeAndHttpHost().$verificationPath;
@@ -81,17 +86,18 @@ class CustomerAccessController extends Controller
         $values = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'password' => $this->passwordRules(),
-        ]);
+            'password' => $this->passwordRules($request),
+        ], CustomerValidationMessages::for($request));
 
         try {
             $customer = User::query()->create($values);
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['email' => 'This email is already in use.']);
+            throw ValidationException::withMessages(['email' => CustomerValidationMessages::text($request, 'This email is already in use.', 'ဤအီးမေးလ်လိပ်စာဖြင့် အကောင့်ဖွင့်ထားပြီးဖြစ်ပါသည်။')]);
         }
 
         Auth::login($customer->refresh());
         $request->session()->regenerate();
+        $request->session()->put(EnsureCustomerSession::VERSION_KEY, (int) $customer->auth_version);
         $request->session()->forget('url.intended');
 
         return redirect()->route('customer.account')->with('customer_notice', $this->queueVerification($customer));
@@ -125,15 +131,33 @@ class CustomerAccessController extends Controller
     {
         $values = $request->validate([
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => [...$this->passwordRules(), 'confirmed', 'different:current_password'],
-        ]);
+            'password' => [...$this->passwordRules($request), 'confirmed', 'different:current_password'],
+        ], CustomerValidationMessages::for($request));
 
-        $request->user()->forceFill([
-            'password' => $values['password'],
-            'remember_token' => Str::random(60),
-        ])->save();
+        $actor = $request->user();
+        $version = DB::transaction(function () use ($actor, $request, $values): int {
+            $customer = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
+            if ($customer->is_admin || (int) $customer->auth_version !== (int) $actor->auth_version
+                || ! Hash::check($values['current_password'], $customer->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => CustomerValidationMessages::text($request,
+                        'The current password is incorrect or the account changed.',
+                        'လက်ရှိစကားဝှက် မမှန်ပါ သို့မဟုတ် အကောင့်အခြေအနေ ပြောင်းလဲသွားပါသည်။'),
+                ]);
+            }
 
+            $customer->forceFill([
+                'password' => $values['password'],
+                'remember_token' => Str::random(60),
+                'auth_version' => $customer->auth_version + 1,
+            ])->save();
+
+            return (int) $customer->auth_version;
+        }, 3);
+
+        $actor->refresh();
         $request->session()->regenerate(true);
+        $request->session()->put(EnsureCustomerSession::VERSION_KEY, $version);
 
         return redirect()->route('customer.account')->with('customer_password_updated', true);
     }
@@ -180,11 +204,11 @@ class CustomerAccessController extends Controller
         return route($fallbackRoute);
     }
 
-    private function passwordRules(): array
+    private function passwordRules(Request $request): array
     {
-        return ['bail', 'required', 'string', 'min:8', 'max:72', function ($attribute, $value, $fail): void {
+        return ['bail', 'required', 'string', 'min:8', 'max:72', function ($attribute, $value, $fail) use ($request): void {
             if (strlen($value) > 72) {
-                $fail('The password is too long.');
+                $fail(CustomerValidationMessages::text($request, 'The password is too long.', 'စကားဝှက် ရှည်လွန်းပါသည်။ ပိုတိုသော စကားဝှက် ထည့်ပါ။'));
             }
         }];
     }

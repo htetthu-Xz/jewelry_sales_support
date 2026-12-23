@@ -269,6 +269,8 @@ async function confirmSale({ discount: rebate, due, received } = {}) {
                 customerError.value = errors['customer.phone'] ? 'phone' : 'name';
                 await nextTick();
                 document.getElementById('sale-customer-' + customerError.value)?.focus();
+            } else if (errors.discount?.includes('Discount must leave a positive amount due.')) {
+                checkoutError.value = 'sale.reviewPositiveDue';
             } else {
                 checkoutError.value = 'sale.checkoutRejected';
             }
@@ -573,7 +575,8 @@ async function submitScan(raw, signal) {
                         <p v-if="stoneSetIssue(item)" class="sale-stone-warning" role="status">{{ tr(stoneSetIssue(item)) }}</p>
                     </div>
                 </div>
-                <footer class="sale-draft-footer">
+                <footer class="sale-draft-footer" :class="{ 'is-docked': draft.length > 0 }">
+                    <div v-if="draft.length" class="sale-draft-count">{{ tr('sale.currentDraft') }} <strong>{{ amount(draft.length) }}</strong></div>
                     <button ref="reviewButton" type="button" class="sale-review" :disabled="!canReview || openingReview"
                         :aria-busy="openingReview" @click="openReview">
                         <span v-if="openingReview" class="sale-review-spinner" aria-hidden="true"></span>

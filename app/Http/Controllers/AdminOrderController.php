@@ -13,11 +13,29 @@ use Illuminate\Support\Facades\DB;
 
 final class AdminOrderController extends Controller
 {
+    private const GROUPS = [
+        'attention' => ['requested', 'payment_review', 'payment_expired', 'overdue', 'cancellation_pending', 'delivery_failed'],
+        'progress' => ['quoted', 'accepted', 'scheduled', 'dispatched', 'ready_pickup'],
+        'complete' => ['collected', 'delivered'],
+        'closed' => ['expired', 'cancelled', 'closed', 'payment_closed', 'stock_closed'],
+    ];
+
     public function index(Request $request, ShopReceiptProfile $profiles): Response
     {
-        $filters = $request->validate(['status' => 'nullable|in:requested,quoted,expired,scheduled,dispatched,overdue,delivered,accepted,payment_review,payment_expired,ready_pickup,collected,cancelled,closed,payment_closed,delivery_failed,cancellation_pending', 'q' => 'nullable|string|max:100']);
+        \App\Services\PickupOrderPolicy::expireDue();
+        $filters = $request->validate([
+            'group' => 'nullable|in:all,attention,progress,complete,closed',
+            'status' => 'nullable|in:'.implode(',', array_merge(...array_values(self::GROUPS))),
+            'period' => 'nullable|in:today,week,month',
+            'q' => 'nullable|string|max:100',
+        ]);
+        $group = $filters['group'] ?? 'all';
         $status = $filters['status'] ?? null;
+        $period = $filters['period'] ?? null;
         $term = trim($filters['q'] ?? '');
+        if ($group !== 'all' && $status !== null && ! in_array($status, self::GROUPS[$group], true)) {
+            $status = null;
+        }
         $ordersWithExpiry = DB::table('customer_order_requests as o')
             ->select('o.*')->addSelect(['quote_expires' => AdminOrderQuote::latestExpiry('o.id')]);
         $base = DB::query()->fromSub($ordersWithExpiry, 'o')->join('users as u', 'u.id', '=', 'o.customer_id')
@@ -40,14 +58,28 @@ final class AdminOrderController extends Controller
                 WHEN a.due_at <= ? THEN 'payment_expired'
                 ELSE 'accepted' END ELSE o.status END";
         $now = now();
-        $counts = (clone $base)->selectRaw("$shown AS display_status, COUNT(*) AS total", [$now, $now, $now])
-            ->groupBy('display_status')->pluck('total', 'display_status')->all();
-        $query = (clone $base)->when($status, fn ($q) => $q->whereRaw("($shown) = ?", [$now, $now, $now, $status]));
+        $query = clone $base;
         if ($term !== '') {
             $id = OrderDisplayReference::toId(strtoupper($term));
             $pattern = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(fn ($q) => $q->whereRaw("u.name LIKE ? ESCAPE '!'", [$pattern])
                 ->when($id !== null, fn ($q) => $q->orWhere('o.id', $id)));
+        }
+        if ($period !== null) {
+            $today = CarbonImmutable::now('Asia/Yangon')->startOfDay();
+            $days = match ($period) { 'today' => 1, 'week' => 7, 'month' => 30 };
+            $query->where('o.created_at', '>=', $today->subDays($days - 1)->utc())
+                ->where('o.created_at', '<', $today->addDay()->utc());
+        }
+        // Counts reflect search/date, before narrowing to a workflow group or status.
+        $counts = (clone $query)->selectRaw("$shown AS display_status, COUNT(*) AS total", [$now, $now, $now])
+            ->groupBy('display_status')->pluck('total', 'display_status')->all();
+        if ($status !== null) {
+            $query->whereRaw("($shown) = ?", [$now, $now, $now, $status]);
+        } elseif ($group !== 'all') {
+            $members = self::GROUPS[$group];
+            $marks = implode(',', array_fill(0, count($members), '?'));
+            $query->whereRaw("($shown) IN ($marks)", [$now, $now, $now, ...$members]);
         }
         $orders = $query->select('o.id', 'o.reference', 'o.status', 'o.pieces', 'o.fulfilment', 'o.created_at', 'u.name')
             ->selectRaw("$shown AS display_status", [$now, $now, $now])
@@ -60,11 +92,15 @@ final class AdminOrderController extends Controller
                 'pieces' => array_column(json_decode($order->pieces, true, flags: JSON_THROW_ON_ERROR), 'name'),
             ]);
 
-        return $this->screen('admin-orders', $profiles, ['orders' => $orders, 'counts' => $counts, 'status' => $status, 'query' => $term]);
+        return $this->screen('admin-orders', $profiles, [
+            'orders' => $orders, 'counts' => $counts, 'groups' => self::GROUPS,
+            'group' => $group, 'status' => $status, 'period' => $period, 'query' => $term,
+        ]);
     }
 
     public function show(Request $request, ShopReceiptProfile $profiles, AdminOrderQuote $quotes, StorefrontController $catalog, string $reference): Response
     {
+        \App\Services\PickupOrderPolicy::expireDue();
         $order = DB::table('customer_order_requests')->where('reference', $reference)->first();
         abort_unless($order, 404);
         $customer = DB::table('users')->where('id', $order->customer_id)->first(['name', 'email_verified_at']);
@@ -115,7 +151,7 @@ final class AdminOrderController extends Controller
                 'receipt' => $receipt ? route('sales.history.receipt', $receipt, false) : null,
             ] : null,
             'pickup' => $pickup ? [
-                'status' => $pickup['status'], 'attempt' => $pickup['attempt'], 'manualIssue'=>$pickup['manualIssue'],
+                'status' => $pickup['status'], 'stock' => $pickup['stock'], 'attempt' => $pickup['attempt'], 'manualIssue'=>$pickup['manualIssue'],
                 'receipt' => $pickupReceipt ? route('sales.history.receipt', $pickupReceipt, false) : null,
                 'cash' => route('admin.orders.pickup.cash', $reference, false),
                 'review' => route('admin.orders.pickup.review', $reference, false),
@@ -124,11 +160,11 @@ final class AdminOrderController extends Controller
             'exception' => [
                 'orderStatus'=>$order->status,'cancellation'=>$cancel,'events'=>$events,'paid'=>$paid,
                 'manualIssue'=>$pickup['manualIssue'] ?? null,
-                'canFlagPayment'=>$pickup && !$paid,
+                'canFlagPayment'=>$pickup && !$paid && (in_array($pickup['stock'],['available','reserved'],true)||$pickup['manualIssue']),
                 'paymentIssueUrl'=>route('admin.orders.payment-issue',$reference,false),
                 'paymentUnresolved'=>($pickup['manualIssue'] ?? null) || in_array(($pickup['attempt'] ?? null)?->status,['pending','unresolved'],true),
                 'activeAcceptance'=>$acceptance?->id, 'canRevise'=>$active && $cancel?->status !== 'pending',
-                'canReopen'=>$acceptance && !$paid && !$delivery && !($pickup['manualIssue'] ?? null) && !in_array(($pickup['attempt'] ?? null)?->status,['pending','unresolved'],true),
+                'canReopen'=>$acceptance && !$paid && !$delivery && !($pickup['overdue'] ?? false) && !($pickup['manualIssue'] ?? null) && !in_array(($pickup['attempt'] ?? null)?->status,['pending','unresolved'],true),
                 'canCloseUnavailable'=>in_array($order->status,['requested','quoted'],true) && \App\Services\OrderExceptions::allUnavailable($order),
                 'canCloseExpired'=>$pickup && $pickup['status']==='payment_expired',
                 'canFailDelivery'=>$isCod && !$paid,

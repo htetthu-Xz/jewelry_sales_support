@@ -4,12 +4,13 @@
     $title = $register ? $t('Create an account', 'အကောင့်ဖွင့်ပါ') : $t('Sign in', 'အကောင့်ဝင်ပါ');
     $notice = match (session('customer_notice')) {
         'throttled' => $t('Too many attempts. Try again in a minute.', 'အကြိမ်များလွန်းနေပါသည်။ တစ်မိနစ်ကြာမှ ပြန်စမ်းပါ။'),
+        'session_expired' => $t('Your password changed. Sign in again.', 'စကားဝှက် ပြောင်းလဲထားသဖြင့် အကောင့်ပြန်ဝင်ပါ။'),
         'invalid' => $t('Email or password did not match.', 'အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ပါ။'),
         'verification_queued' => $t('Check your email shortly for the verification link.', 'အီးမေးလ် အတည်ပြုရန် ပို့ထားသောလင့်ခ်ကို စစ်ပါ။'),
         'verification_failed' => $t('Could not send the verification email. Please try again.', 'အတည်ပြုအီးမေးလ် ပို့မရပါ။ ပြန်စမ်းပါ။'),
         default => null,
     };
-    $noticeIsError = in_array(session('customer_notice'), ['invalid', 'throttled', 'verification_failed'], true);
+    $noticeIsError = in_array(session('customer_notice'), ['invalid', 'throttled', 'verification_failed', 'session_expired'], true);
     $pageRoute = match ($screen) { 'register' => 'customer.register', default => 'customer.login' };
 @endphp
 <!doctype html>
@@ -44,8 +45,8 @@
                 @endif
                 @if ($errors->any())
                     <ul class="ca-notice ca-error" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $my ? 'ဖြည့်သွင်းထားသော အချက်အလက်ကို ပြန်စစ်ပါ။' : $error }}</li>
+                        @foreach ($errors->getMessages() as $field => $messages)
+                            <li id="customer-error-{{ $field }}">{{ $messages[0] }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -55,13 +56,13 @@
                         @csrf
                         @if ($register)
                             <label for="customer-name">{{ $t('Full name', 'အမည်အပြည့်အစုံ') }}</label>
-                            <input id="customer-name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="100" required @error('name') aria-invalid="true" @enderror>
+                            <input id="customer-name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="100" required @error('name') aria-invalid="true" aria-describedby="customer-error-name" @enderror>
                         @endif
                         <label for="customer-email">{{ $t('Email address', 'အီးမေးလ်') }}</label>
-                        <input id="customer-email" name="email" type="email" value="{{ old('email') }}" placeholder="you@example.com" autocomplete="{{ $register ? 'email' : 'username' }}" maxlength="255" required @error('email') aria-invalid="true" @enderror>
+                        <input id="customer-email" name="email" type="email" value="{{ old('email') }}" placeholder="you@example.com" autocomplete="{{ $register ? 'email' : 'username' }}" maxlength="255" required @error('email') aria-invalid="true" aria-describedby="customer-error-email" @enderror>
                         <label for="customer-password">{{ $t('Password', 'စကားဝှက်') }}</label>
                         <div class="ca-password">
-                            <input id="customer-password" name="password" type="password" autocomplete="{{ $register ? 'new-password' : 'current-password' }}" @if ($register) minlength="8" maxlength="72" @endif required @error('password') aria-invalid="true" @enderror>
+                            <input id="customer-password" name="password" type="password" autocomplete="{{ $register ? 'new-password' : 'current-password' }}" @if ($register) minlength="8" maxlength="72" @endif required @error('password') aria-invalid="true" aria-describedby="customer-error-password" @enderror>
                             <button type="button" hidden data-password-toggle data-hide-label="{{ $t('Hide', 'ဖျောက်ရန်') }}" aria-controls="customer-password" aria-pressed="false">{{ $t('Show', 'ပြရန်') }}</button>
                         </div>
                         <button class="ca-submit" type="submit">{{ $title }}</button>

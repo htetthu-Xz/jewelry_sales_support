@@ -16,6 +16,7 @@ final class PostSale
 
     public function confirm(int $cashier, array $request): string
     {
+        PickupOrderPolicy::expireDue();
         $hash = hash('sha256', json_encode($request, JSON_THROW_ON_ERROR));
 
         return DB::transaction(function () use ($cashier, $request, $hash): string {
@@ -85,6 +86,9 @@ final class PostSale
                 throw ValidationException::withMessages(['discount' => 'Discount cannot exceed the subtotal.']);
             }
             $due = $subtotal->minus($discount);
+            if (! $due->isGreaterThan(BigInteger::zero())) {
+                throw ValidationException::withMessages(['discount' => 'Discount must leave a positive amount due.']);
+            }
             if ((string) $due !== $request['expected_total']) {
                 $this->conflict('rate');
             }
@@ -107,6 +111,7 @@ final class PostSale
             DB::table('sale_payments')->insert($payment + ['sale_id' => $sale]);
             InventoryItem::query()->whereKey($items->modelKeys())->update(['status' => 'sold', 'updated_at' => $now]);
 
+            PickupOrderPolicy::closeCompeting($items->modelKeys());
             return $receipt;
         }, 3);
     }

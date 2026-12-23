@@ -11,6 +11,14 @@ use Tests\TestCase;
 
 final class CustomerOrderHistoryTest extends TestCase
 {
+    public function test_development_runner_consumes_customer_queues_and_runs_expiry_scheduler(): void
+    {
+        $commands = collect(\Illuminate\Foundation\DevCommands::commands())->keyBy('name');
+        $this->assertStringContainsString('customer-notifications,customer-verification,default', $commands['queue']['command']);
+        $this->assertStringContainsString('schedule:work', $commands['scheduler']['command']);
+        $this->assertSame('customer-notifications', config('queue.customer_notifications_queue'));
+    }
+
     public function test_customer_owns_order_history_and_inbox_and_reads_updates_after_queue_runs(): void
     {
         $this->get('/account/orders')->assertRedirect('/login');
@@ -79,6 +87,21 @@ final class CustomerOrderHistoryTest extends TestCase
             $this->actingAs($owner)->post($action)->assertRedirect($orderUrl);
             $this->assertNotNull($orderNotification->fresh()->read_at);
             $this->get($orderUrl)->assertSee('data-unread-count="1"', false);
+
+            // Distinct decisions on the same reference must not suppress each other.
+            foreach (['unresolved', 'reject', 'reject'] as $decision) {
+                \Illuminate\Support\Facades\Bus::dispatch(new \App\Jobs\RecordCustomerNotification(
+                    $owner->id, CustomerInbox::PICKUP_REVIEW, $reference, 123, $decision
+                ));
+            }
+            for ($i = 0; $i < 3; $i++) {
+                app('queue.worker')->runNextJob('database', $queue, new WorkerOptions(sleep: 0));
+            }
+            $reviews = $owner->notifications()->where('type', CustomerInbox::PICKUP_REVIEW)->get();
+            $this->assertCount(2, $reviews);
+            $this->assertEqualsCanonicalizing(['unresolved', 'reject'], $reviews->map(fn ($n) => $n->data['event'])->all());
+            $this->get('/account?lang=en')->assertSee('data-unread-count="3"', false)
+                ->assertSee('Payment reference rejected')->assertSee('Payment review needs attention');
         } finally {
             $db->rollBack();
         }

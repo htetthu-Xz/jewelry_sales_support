@@ -73,3 +73,18 @@
 .dashboard-history-link { text-decoration:none; font-weight:600; }
 .dashboard-history-link:hover { background:#efdfd0; }
 .dashboard-transactions-panel th[scope="row"] { overflow-wrap:anywhere; }
+
+/* Gold rate values remain visible when the panel is too narrow for a table. */
+.dashboard-rates-panel { container-type:inline-size; }
+.dashboard-rates-panel .dashboard-panel-heading { flex-wrap:wrap; }
+.dashboard-rates-panel .dashboard-rate-actions { flex-wrap:wrap; }
+.dashboard-rates-panel .dashboard-panel-subtitle { margin-top:0; }
+@container (max-width: 450px) {
+    .dashboard-rates-panel table { display:block; }
+    .dashboard-rates-panel thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .dashboard-rates-panel tbody { display:block; }
+    .dashboard-rates-panel tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:10px 8px; border-bottom:1px solid #dbcac0; }
+    .dashboard-rates-panel tbody th { grid-column:1/-1; padding:0; border:0; white-space:normal; }
+    .dashboard-rates-panel tbody td { padding:0; border:0; text-align:start; font-size:clamp(.75rem,2.9vw,.9rem); }
+    .dashboard-rates-panel td::before { content:attr(data-label); display:block; font-size:.72rem; color:#685246; font-weight:500; white-space:normal; }
+}

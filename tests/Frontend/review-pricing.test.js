@@ -39,7 +39,10 @@ test('charges must be set, explicit zero is accepted, and no missing rate is pri
 test('invalid or excessive discounts never display an amount due', () => {
     const items = [{ total: 100n }];
     assert.equal(reviewTotals(items, '').due, 100n);
-    assert.equal(reviewTotals(items, '100').due, 0n);
+    assert.equal(reviewTotals(items, '99').due, 1n);
+    assert.equal(reviewTotals(items, '100').due, null);
+    assert.equal(reviewTotals(items, '100').error, 'sale.reviewPositiveDue');
+    assert.equal(reviewTotals([{ total: 0n }], '').error, 'sale.reviewPositiveDue');
     assert.equal(reviewTotals(items, '101').error, 'sale.reviewDiscountTooHigh');
     for (const discount of ['-1', '2.5', '1e2', 'a', '1'.repeat(31)]) {
         assert.equal(reviewTotals(items, discount).due, null);

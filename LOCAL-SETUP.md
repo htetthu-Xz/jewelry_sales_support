@@ -1,6 +1,8 @@
 # Local Setup
 
-Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748dedafc89. Vue 3.5.47, Vite 8.0.0 and Tailwind CSS serve the public storefront at the root. Admin sign-in is at /admin/login; customer sign-in is at /login and registration is at /register. See [storefront homepage](docs/storefront-homepage.md).
+> **Current run guide (23 Dec 2026):** [README.md](README.md) is the authoritative installation/startup checklist. The remaining sections retain historical development notes; older stage-specific statements are not current limitations. Latest implemented flow includes pickup cash/verified wallet references, same-city free COD, admin/manager/staff roles, customer receipts, quote and pickup expiry scheduling, and password-session revocation. Current Vite is 8.4.5. For local Laragon use the actual trusted HTTPS host, the combined queue worker and a separate scheduler. Do not seed or reset the existing database.
+
+Laravel 13 scaffold from laravel/laravel commit 9a374465724e2e6d2d6c93ed4a607748dedafc89. Vue 3.5.47, Vite 8.4.5 and Tailwind CSS serve the public storefront at the root. Admin sign-in is at /admin/login; customer sign-in is at /login and registration is at /register. See [storefront homepage](docs/storefront-homepage.md).
 
 ## Current scope
 
@@ -48,10 +50,10 @@ The additive `users.is_admin` migration was applied on the verified local databa
 Registration and resend enqueue verification email on the `customer-verification` queue. Regular customer sign-in redirects to Home with a one-time sign-in confirmation. A valid verification link resumes verification after sign-in, then redirects to Home with a one-time confirmation. My Account opens the customer profile with password change and Sign out; it does not provide email editing. Local development uses the existing MySQL `jobs` table with `QUEUE_CONNECTION=database`. Start one worker from the project directory while testing:
 
 ```powershell
-php artisan queue:work database --queue=customer-verification --sleep=1 --timeout=45
+php artisan queue:work database --queue=customer-notifications,customer-verification,default --sleep=1 --timeout=45 --tries=3
 ```
 
-Run the worker again after stopping it or rebooting Windows. Restart it after changing application code or mail configuration. Local `MAIL_MAILER=log` writes email to the Laravel log rather than delivering it to an inbox. The worker uses `APP_URL` for links; set it to the browser's intended storefront URL, using HTTPS in production. Verification links expire starting when the worker generates them. Jobs skip deleted, verified, or changed-email accounts and retry delivery failures; inspect failed jobs with `php artisan queue:failed`. Keep a supervised worker for this queue when deploying.
+`composer dev` / `php artisan dev` now listens to the notification, verification and default queues automatically and runs the existing pickup expiry scheduler. If Laragon serves the application without the dev command, run the separate worker above. Do not run only the default queue or only verification; in-site notifications and quote emails would remain pending. Run the worker again after stopping it or rebooting Windows. Restart it after changing application code or mail configuration. Local `MAIL_MAILER=log` writes email to the Laravel log rather than delivering it to an inbox. The worker uses `APP_URL` for links; set it to the browser's intended storefront URL, using HTTPS in production. Verification links expire starting when the worker generates them. Jobs skip deleted, verified, or changed-email accounts and retry delivery failures; inspect failed jobs with `php artisan queue:failed`. Keep a supervised worker for this queue when deploying.
 
 ## Customer quote requests
 
@@ -97,7 +99,7 @@ Do not run the combined worker solely to replace an already running verification
 
 Admin Orders is available at `/admin/orders`; search by the complete short order reference or customer name. On a verified local MySQL checkout, apply only the additive `2026_12_22_000003_create_customer_order_quotes_table.php` migration if pending. Quote pricing uses the shop selling rate for each purity, gross weight for plain gold or net gold for stone-set pieces, recorded gemstone values, explicit wastage and workmanship, and the order discount. Missing rates, unpriceable or unavailable pieces, and unconfirmed COD eligibility block sending. The review price is recalculated at submission. Active quotes cannot be sent twice. After expiry, only the verified customer can reopen the same order with Request a new quote. That moves it to Awaiting quote; Admin can then issue an immutable new version with a fresh three-hour window. Renewal creates no duplicate order, hold, or payment. Quotes last three hours and do not reserve stock or create sales or payments.
 
-Both the in-site notification and quote email are queued on `customer-notifications`; restart the local worker after code changes. Local mail uses the log transport; testing uses only the in-memory array transport. Customer quote emails link to the owner-scoped order after sign-in. Dealing with partially unavailable requests and accepting a quote to reserve stock are separate steps.
+Both the in-site notification and quote email are queued on `customer-notifications`; the scheduler also queues one in-site expiry notice per latest expired quote after its three-hour window. It does not renew or issue a quote. A customer must still request a new quote. The additive migration `2026_12_23_000001_add_quote_expiry_notification_marker.php` records the queued notice atomically; `php artisan orders:notify-expired-quotes` is the one-off check. Restart the local worker after code changes. Local mail uses the log transport; testing uses only the in-memory array transport. Customer quote emails link to the owner-scoped order after sign-in. Dealing with partially unavailable requests and accepting a quote to reserve stock are separate steps.
 
 ## Customer quote acceptance and unpaid voucher (local)
 
@@ -108,3 +110,11 @@ The on-screen Unpaid voucher retains the accepted quote total and shows a 24-hou
 ## Administrator provisioning
 
 After running the project's migrations, use `php artisan admin:create` in an interactive terminal to create an active administrator. Enter the full name, email, password and password confirmation; password input is hidden. The command rejects existing email addresses rather than changing existing accounts, records CLI provisioning in the internal account audit, and allows the new administrator to sign in at `/admin/login`. Passwords are hashed and never passed as command-line options. No accounts are automatically seeded.
+
+
+## Pickup payment window (23 December 2026)
+Order screens and payment submission/settlement enforce the original 24-hour server deadline. For automatic background cleanup and notification delivery without a page visit, run Laravel's scheduler in a separate terminal:
+```powershell
+php artisan schedule:work
+```
+For a one-off maintenance pass: `php artisan orders:expire-pickups`. On a deployed server use the usual once-per-minute `schedule:run` cron alongside the existing queue worker. The command never expires paid pickups or references awaiting review. It does not issue a refund.
